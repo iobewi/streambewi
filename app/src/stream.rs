@@ -179,8 +179,7 @@ impl SharedStream {
     }
 
     pub(crate) fn writable(&self) -> usize {
-        self.inner
-            .lock(|cell| cell.borrow().writable())
+        self.inner.lock(|cell| cell.borrow().writable())
     }
 
     /// A held-session USB recovery must be able to write a complete fresh prebuffer
@@ -202,7 +201,9 @@ impl SharedStream {
     }
 
     fn push_frame(&self, frame: &[u8]) -> bool {
-        let accepted = self.inner.lock(|cell| cell.borrow_mut().try_push_exact(frame));
+        let accepted = self
+            .inner
+            .lock(|cell| cell.borrow_mut().try_push_exact(frame));
         if accepted {
             self.note_producer_activity();
         }
@@ -979,7 +980,10 @@ where
         let want = if draining {
             buf.len()
         } else {
-            stream.writable().saturating_sub(FRAME_LOOKAHEAD).min(buf.len())
+            stream
+                .writable()
+                .saturating_sub(FRAME_LOOKAHEAD)
+                .min(buf.len())
         };
         if want == 0 {
             continue;
