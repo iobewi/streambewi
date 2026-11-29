@@ -218,7 +218,8 @@ impl SharedStream {
     pub(crate) fn recovery_start(&self) -> Option<u64> {
         self.inner.lock(|cell| {
             let stream = cell.borrow();
-            (stream.writable() as u64 >= PREBUFFER_BYTES + FRAME_LOOKAHEAD as u64 + MAX_FRAME_LEN as u64)
+            (stream.writable() as u64
+                >= PREBUFFER_BYTES + FRAME_LOOKAHEAD as u64 + MAX_FRAME_LEN as u64)
                 .then(|| stream.written())
         })
     }
@@ -314,7 +315,8 @@ impl SharedStream {
         self.generation.fetch_add(1, Ordering::AcqRel);
         self.inner.lock(|cell| {
             cell.borrow_mut().end_session();
-            self.resume.lock(|resume| resume.borrow_mut().clear_origins());
+            self.resume
+                .lock(|resume| resume.borrow_mut().clear_origins());
         });
         self.last_push.lock(|last| last.set(0));
         self.progress().0
