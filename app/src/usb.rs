@@ -634,7 +634,7 @@ mod tests {
         // The producer waits for room for a long time (the host reads ahead of the stream, or not at
         // all): that is not silence of the stream.
         embassy_futures::block_on(embassy_futures::join::join(
-            stream.wait_for_room(CONSUMER_IDLE_LIMIT),
+            stream.wait_for_room(1, CONSUMER_IDLE_LIMIT),
             async {
                 Timer::after(Duration::from_millis(120)).await;
                 assert!(stream.producer_idle() < Duration::from_millis(40));
