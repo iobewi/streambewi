@@ -2271,6 +2271,11 @@ dependencies = [
 ]
 
 [[package]]
+name = "iobewi-mp3-framer"
+version = "0.1.0"
+source = "git+https://github.com/iobewi/rust-mcu-libs?rev=3e6c8b6ea587b27c51da0ee576a812b11dac2f23#3e6c8b6ea587b27c51da0ee576a812b11dac2f23"
+
+[[package]]
 name = "iobewi-net-io"
 version = "0.1.0"
 source = "git+https://github.com/iobewi/rust-mcu-libs?rev=f9a2a9a4099dd43c3e9eb0b1410fc3a523286f53#f9a2a9a4099dd43c3e9eb0b1410fc3a523286f53"
@@ -2304,7 +2309,7 @@ dependencies = [
 [[package]]
 name = "iobewi-rolling-stream"
 version = "0.1.0"
-source = "git+https://github.com/iobewi/rust-mcu-libs?rev=f9a2a9a4099dd43c3e9eb0b1410fc3a523286f53#f9a2a9a4099dd43c3e9eb0b1410fc3a523286f53"
+source = "git+https://github.com/iobewi/rust-mcu-libs?rev=3e6c8b6ea587b27c51da0ee576a812b11dac2f23#3e6c8b6ea587b27c51da0ee576a812b11dac2f23"
 
 [[package]]
 name = "iobewi-state"
@@ -3318,6 +3323,7 @@ dependencies = [
  "iobewi-indicator",
  "iobewi-log",
  "iobewi-log-config",
+ "iobewi-mp3-framer",
  "iobewi-net-io",
  "iobewi-rolling-stream",
  "iobewi-state",

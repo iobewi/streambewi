@@ -18,6 +18,7 @@ use embassy_sync::blocking_mutex::{Mutex, raw::CriticalSectionRawMutex};
 use embassy_time::{Duration, Instant, Timer, with_timeout};
 use iobewi_fat16::{FileSource, ReadStatus, SECTOR_SIZE};
 use iobewi_http_client::{HeadError, Target, get, read_head};
+use iobewi_mp3_framer::{FrameInfo, Framer, MAX_FRAME_LEN};
 use iobewi_net_io::{Close, Connector, ErrorType};
 
 /// Bind the offset a host resumes at to the live edge (see `crate::stream_policy::Resume`). `false` restores the
@@ -30,6 +31,41 @@ pub static STREAM: SharedStream = SharedStream::new();
 
 /// Largest chunk read from the network and pushed into the window at once.
 const CHUNK_BYTES: usize = 2048;
+/// Maximum bytes already buffered before a new input chunk is supplied to the framer.
+const FRAME_LOOKAHEAD: usize = MAX_FRAME_LEN + 3;
+/// Bound the wait for an independent MP3 frame after a known gap.
+const MAX_JOIN_SKIPS: u8 = 8;
+
+struct FrameJoin {
+    skipped: u8,
+    needs_origin: bool,
+}
+
+impl FrameJoin {
+    const fn new() -> Self {
+        Self {
+            skipped: 0,
+            needs_origin: true,
+        }
+    }
+
+    fn gap(&mut self) {
+        self.skipped = 0;
+        self.needs_origin = true;
+    }
+
+    fn allows(&mut self, main_data_begin: u16) -> bool {
+        if !self.needs_origin || main_data_begin == 0 || self.skipped >= MAX_JOIN_SKIPS {
+            self.needs_origin = false;
+            true
+        } else {
+            self.skipped += 1;
+            false
+        }
+    }
+}
+/// A continuously full window for this long means the consumer is not making progress.
+pub(crate) const CONSUMER_IDLE_LIMIT: Duration = Duration::from_secs(2);
 
 /// Longest the producer waits for the next bytes of the stream while it wants them.
 ///
@@ -134,8 +170,8 @@ pub struct SharedStream {
     hold: AtomicBool,
     /// Incremented by every station change; a USB stall cycle started before it must not act after it.
     generation: AtomicU32,
-    /// Ticks of the last accepted push (0: nothing pushed yet); a critical section, since the target
-    /// has no 64-bit atomics.
+    /// Ticks of the last producer activity (push, deliberate throttling or drain read).
+    /// A critical section, since the target has no 64-bit atomics.
     last_push: Mutex<CriticalSectionRawMutex, Cell<u64>>,
 }
 
@@ -174,35 +210,71 @@ impl SharedStream {
     }
 
     pub(crate) fn writable(&self) -> usize {
-        self.inner
-            .lock(|cell| cell.borrow().writable().min(CHUNK_BYTES))
+        self.inner.lock(|cell| cell.borrow().writable())
     }
 
+    /// A held-session USB recovery must be able to write a complete fresh prebuffer
+    /// without depending on further reads from the disconnected host.
+    pub(crate) fn recovery_start(&self) -> Option<u64> {
+        self.inner.lock(|cell| {
+            let stream = cell.borrow();
+            (stream.writable() as u64
+                >= PREBUFFER_BYTES + FRAME_LOOKAHEAD as u64 + MAX_FRAME_LEN as u64)
+                .then(|| stream.written())
+        })
+    }
+
+    #[cfg(test)]
     pub(crate) fn push(&self, input: &[u8]) -> usize {
         let pushed = self.inner.lock(|cell| cell.borrow_mut().push(input));
         if pushed > 0 {
-            let now = Instant::now().as_ticks().max(1);
-            self.last_push.lock(|last| last.set(now));
+            self.note_producer_activity();
         }
         pushed
     }
 
-    /// Wait until the window has room for the producer (the reader is behind).
-    ///
-    /// A producer held back by a slow or absent reader is throttled, not starved by the network: it
-    /// counts as active while it waits, so that `producer_idle` measures silence of the stream only.
-    /// Otherwise a host that reads ahead of the live edge, or does not read at all, would make the
-    /// producer look dead and the device would leave the bus and never come back (a fresh prebuffer
-    /// cannot be written into a full window).
-    pub(crate) async fn wait_for_room(&self) {
-        while self.writable() == 0 {
-            let now = Instant::now().as_ticks().max(1);
-            self.last_push.lock(|last| last.set(now));
-            Timer::after(Duration::from_millis(5)).await;
+    fn push_frame(&self, frame: &[u8], info: FrameInfo) -> bool {
+        let accepted = self.inner.lock(|cell| {
+            let mut stream = cell.borrow_mut();
+            let position = stream.written();
+            if !stream.try_push_exact(frame) {
+                return false;
+            }
+            self.resume.lock(|resume| {
+                resume
+                    .borrow_mut()
+                    .record_frame(position, info.main_data_begin == 0);
+            });
+            true
+        });
+        if accepted {
+            self.note_producer_activity();
         }
+        accepted
     }
 
-    /// How long the producer has delivered nothing; `Duration::MAX` before the first byte.
+    fn note_producer_activity(&self) {
+        let now = Instant::now().as_ticks().max(1);
+        self.last_push.lock(|last| last.set(now));
+    }
+
+    /// Wait for room, but never stop consuming the HTTP body indefinitely (#47).
+    /// A single producer owns the window: while it is full, any real forward read
+    /// frees room. Duplicate reads and metadata probes do not.
+    /// Return false if the window stayed full for the whole limit.
+    pub(crate) async fn wait_for_room(&self, minimum: usize, limit: Duration) -> bool {
+        let started = Instant::now();
+        while self.writable() < minimum {
+            if started.elapsed() >= limit {
+                return false;
+            }
+            self.note_producer_activity();
+            Timer::after(Duration::from_millis(5)).await;
+        }
+        true
+    }
+
+    /// Time since producer activity; `Duration::MAX` before the first byte.
     pub fn producer_idle(&self) -> Duration {
         match self.last_push.lock(|last| last.get()) {
             0 => Duration::MAX,
@@ -243,6 +315,8 @@ impl SharedStream {
         self.generation.fetch_add(1, Ordering::AcqRel);
         self.inner.lock(|cell| {
             cell.borrow_mut().end_session();
+            self.resume
+                .lock(|resume| resume.borrow_mut().clear_origins());
         });
         self.last_push.lock(|last| last.set(0));
         self.progress().0
@@ -262,6 +336,19 @@ pub struct SharedStreamSource {
 impl SharedStreamSource {
     pub const fn new(stream: &'static SharedStream) -> Self {
         Self { stream }
+    }
+
+    /// Called only by the disk wrapper on an explicit metadata-to-head open pattern.
+    /// A rapid re-read is not a new open.
+    pub(crate) fn retry_head_after_idle(&self, limit: Duration) -> bool {
+        if !matches!(self.stream.since_last_read(), Some(elapsed) if elapsed >= limit) {
+            return false;
+        }
+        let reopened = self.with_file(|file| file.retry_head());
+        if reopened {
+            log::info!("stream: REBASE on explicit head retry");
+        }
+        reopened
     }
 
     fn with_file<R>(&self, f: impl FnOnce(&mut StreamFile<'_>) -> R) -> R {
@@ -895,8 +982,25 @@ async fn pump<R: embedded_io_async::Read>(stream: &'static SharedStream, body: &
 where
     R::Error: core::fmt::Debug,
 {
+    let _ = pump_with_limits(stream, body, CONSUMER_IDLE_LIMIT, READ_TIMEOUT).await;
+}
+
+async fn pump_with_limits<R: embedded_io_async::Read>(
+    stream: &'static SharedStream,
+    body: &mut R,
+    idle_limit: Duration,
+    read_limit: Duration,
+) -> Option<ReadStop<R::Error>>
+where
+    R::Error: core::fmt::Debug,
+{
     let mut buf = [0u8; CHUNK_BYTES];
+    // One framer per HTTP body: no partial frame crosses connection or station boundaries.
+    let mut framer = Framer::new();
+    let mut join = FrameJoin::new();
     let mut last_progress_log = Instant::now();
+    let mut draining = false;
+    let mut discarded = 0u64;
     // Bytes this connection delivered: the stream is ready for the status LED once it passed the
     // prebuffer. A local counter, one comparison per chunk; the registry is touched once.
     let mut delivered = 0u64;
@@ -904,41 +1008,80 @@ where
     #[cfg(feature = "qual")]
     let started = Instant::now();
 
-    loop {
+    let stop = loop {
         #[cfg(feature = "qual")]
         if qual_drop_due(stream, started) {
-            break;
+            break None;
         }
-        stream.wait_for_room().await;
+        if draining && stream.writable() > FRAME_LOOKAHEAD {
+            draining = false;
+            log::info!("stream: consumer active, discarded={} bytes", discarded);
+            discarded = 0;
+        }
+        if !draining && !stream.wait_for_room(FRAME_LOOKAHEAD + 1, idle_limit).await {
+            draining = true;
+            log::info!("stream: consumer inactive, draining HTTP body");
+        }
 
-        let want = core::cmp::min(stream.writable(), buf.len());
+        let want = if draining {
+            buf.len()
+        } else {
+            stream
+                .writable()
+                .saturating_sub(FRAME_LOOKAHEAD)
+                .min(buf.len())
+        };
         if want == 0 {
             continue;
         }
 
-        match read_bounded(body, &mut buf[..want], READ_TIMEOUT).await {
+        match read_bounded(body, &mut buf[..want], read_limit).await {
             Err(ReadStop::Closed) => {
                 log::info!("stream: server closed connection");
-                break;
+                break Some(ReadStop::Closed);
             }
             Err(ReadStop::Silent) => {
                 // Half-open connection: drop it (the socket is removed and the pool slot freed)
                 // and let the reconnection open a new one.
                 log::warn!(
                     "stream: no data for {} s, abandoning the connection",
-                    READ_TIMEOUT.as_secs()
+                    read_limit.as_secs()
                 );
-                break;
+                break Some(ReadStop::Silent);
             }
             Ok(n) => {
                 let before = stream.progress().0;
-                let pushed = stream.push(&buf[..n]);
+                let mut pushed = 0usize;
+                // Even during drain, keep parsing so the next retained byte is a
+                // confirmed frame boundary. Never append a partial frame.
+                let was_synchronized = framer.is_synchronized();
+                framer.push(&buf[..n], |frame, info| {
+                    if draining {
+                        join.gap();
+                    } else if join.allows(info.main_data_begin) {
+                        if stream.push_frame(frame, info) {
+                            pushed += frame.len();
+                            return;
+                        }
+                        join.gap();
+                    }
+                    discarded = discarded.saturating_add(frame.len() as u64);
+                });
+                if was_synchronized && !framer.is_synchronized() {
+                    join.gap();
+                }
+                if draining {
+                    stream.note_producer_activity();
+                    Timer::after(Duration::from_millis(1)).await;
+                    continue;
+                }
                 let (written, consumed) = stream.progress();
                 if !ready {
                     delivered += pushed as u64;
                     if delivered >= PREBUFFER_BYTES {
                         ready = true;
                         crate::status::stream_ready();
+                        log::info!("stream: fresh prebuffer accepted, ready");
                     }
                 }
 
@@ -955,16 +1098,66 @@ where
                     );
                 }
 
-                if pushed == 0 {
-                    Timer::after(Duration::from_millis(5)).await;
-                }
+                // Yield even when the body has a backlog or only partial headers.
+                Timer::after(Duration::from_millis(1)).await;
             }
             Err(ReadStop::Failed(err)) => {
                 log::info!("stream: body read error {:?}", err);
-                break;
+                break Some(ReadStop::Failed(err));
             }
         }
+    };
+    if draining {
+        log::info!("stream: drain ended, discarded={} bytes", discarded);
     }
+    stop
+}
+
+#[cfg(test)]
+pub(crate) async fn feed_test_mp3(stream: &'static SharedStream, frames: usize, tag: u8) {
+    struct Audio {
+        remaining: usize,
+        offset: usize,
+        tag: u8,
+    }
+
+    impl embedded_io_async::ErrorType for Audio {
+        type Error = core::convert::Infallible;
+    }
+
+    impl embedded_io_async::Read for Audio {
+        async fn read(&mut self, buf: &mut [u8]) -> Result<usize, Self::Error> {
+            let count = buf.len().min(self.remaining);
+            for byte in &mut buf[..count] {
+                *byte = match self.offset % 384 {
+                    0 => 0xff,
+                    1 => 0xfb,
+                    2 => 0x94,
+                    3..=5 => 0,
+                    _ => self.tag,
+                };
+                self.offset += 1;
+            }
+            self.remaining -= count;
+            Ok(count)
+        }
+    }
+
+    let mut audio = Audio {
+        remaining: frames * 384 + 4,
+        offset: 0,
+        tag,
+    };
+    assert_eq!(
+        pump_with_limits(
+            stream,
+            &mut audio,
+            Duration::from_millis(10),
+            Duration::from_millis(100),
+        )
+        .await,
+        Some(ReadStop::Closed)
+    );
 }
 
 #[cfg(test)]
@@ -1000,6 +1193,23 @@ mod tests {
         let start = std::time::Instant::now();
         let out = embassy_futures::block_on(f);
         (out, start.elapsed())
+    }
+
+    #[test]
+    fn join_prefers_zero_reservoir_but_has_a_finite_fallback() {
+        let mut join = FrameJoin::new();
+        assert!(!join.allows(17));
+        assert!(join.allows(0));
+        assert!(join.allows(511));
+        join.gap();
+        for _ in 0..MAX_JOIN_SKIPS {
+            assert!(!join.allows(511));
+        }
+        assert!(join.allows(511));
+        assert!(join.allows(511));
+        join.gap();
+        assert!(!join.allows(1));
+        assert!(join.allows(0));
     }
 
     #[test]
@@ -1085,7 +1295,7 @@ mod tests {
                 }
             };
             let producing = async {
-                stream.wait_for_room().await;
+                assert!(stream.wait_for_room(1, CONSUMER_IDLE_LIMIT).await);
                 let mut buf = [0u8; 64];
                 read_bounded(
                     &mut Body::After(Duration::from_millis(20), 5),
@@ -1098,6 +1308,249 @@ mod tests {
         });
         assert_eq!(out, Ok(5));
         assert!(took >= std::time::Duration::from_millis(110), "{took:?}");
+    }
+
+    fn saturated() -> (&'static SharedStream, SharedStreamSource) {
+        let stream = fresh();
+        let mut source = SharedStreamSource::new(stream);
+        let data = [0x55; CHUNK_BYTES];
+        for _ in 0..40 {
+            assert_eq!(stream.push(&data), data.len());
+        }
+        source.begin_session();
+        while stream.push(&data) > 0 {}
+        assert_eq!(stream.writable(), 0);
+        (stream, source)
+    }
+
+    #[test]
+    fn inactive_consumer_drains_body_without_moving_the_window() {
+        let (stream, mut source) = saturated();
+        let before = stream.progress();
+        let mut conn = MockConn {
+            script: &Script::default(),
+            data: payload(257),
+            pos: 0,
+            request: alloc::vec::Vec::new(),
+        };
+        let (stop, _) = run(pump_with_limits(
+            stream,
+            &mut conn,
+            Duration::from_millis(15),
+            Duration::from_millis(100),
+        ));
+        assert_eq!(stop, Some(ReadStop::Closed));
+        assert_eq!(conn.pos, conn.data.len());
+        assert_eq!(stream.progress(), before);
+        let mut sector = [0; SECTOR_SIZE];
+        assert_eq!(source.read_file_sector(0, &mut sector), ReadStatus::Ready);
+        assert_eq!(sector, [0x55; SECTOR_SIZE]);
+        assert_eq!(source.read_file_sector(0, &mut sector), ReadStatus::Ready);
+        assert_eq!(sector, [0x55; SECTOR_SIZE]);
+    }
+
+    #[test]
+    fn inactive_consumer_still_observes_network_timeout() {
+        let (stream, _) = saturated();
+        let before = stream.progress();
+        let (stop, took) = run(pump_with_limits(
+            stream,
+            &mut Body::Silent,
+            Duration::from_millis(20),
+            Duration::from_millis(60),
+        ));
+        assert_eq!(stop, Some(ReadStop::Silent));
+        assert!(took >= std::time::Duration::from_millis(70), "{took:?}");
+        assert!(took < std::time::Duration::from_secs(2), "{took:?}");
+        assert_eq!(stream.progress(), before);
+    }
+
+    #[test]
+    fn chunked_end_and_truncation_during_drain_preserve_the_window() {
+        for (wire, truncated) in [
+            (&b"4\r\nABCD\r\n0\r\n\r\n"[..], false),
+            (&b"4\r\nABCD\r\n8\r\nXY"[..], true),
+        ] {
+            let (stream, _) = saturated();
+            let before = stream.progress();
+            let mut conn = MockConn {
+                script: &Script::default(),
+                data: wire.to_vec(),
+                pos: 0,
+                request: alloc::vec::Vec::new(),
+            };
+            let mut head = [0; 64];
+            let mut body = edge_http::io::Body::new(BodyType::Chunked, &mut head, 0, &mut conn);
+            let (stop, _) = run(pump_with_limits(
+                stream,
+                &mut body,
+                Duration::from_millis(10),
+                Duration::from_millis(100),
+            ));
+            if truncated {
+                assert!(matches!(stop, Some(ReadStop::Failed(_))));
+            } else {
+                assert!(matches!(stop, Some(ReadStop::Closed)));
+            }
+            assert_eq!(stream.progress(), before);
+            assert_eq!(conn.pos, wire.len());
+        }
+    }
+
+    #[test]
+    fn reconnect_while_full_drains_then_resumes_on_the_new_body() {
+        let (stream, source) = saturated();
+        let before = stream.progress();
+        // The old connection closes with the window still full.
+        let (stop, _) = run(pump_with_limits(
+            stream,
+            &mut Body::Closed,
+            Duration::from_millis(10),
+            Duration::from_millis(100),
+        ));
+        assert_eq!(stop, Some(ReadStop::Closed));
+        assert_eq!(stream.progress(), before);
+        // A replacement connection also starts full. Its first read occurs in
+        // drain mode and the consumer resumes during it.
+        let mut body = ResumeDuringDrain { source, reads: 0 };
+        let (stop, _) = run(pump_with_limits(
+            stream,
+            &mut body,
+            Duration::from_millis(10),
+            Duration::from_millis(100),
+        ));
+        assert_eq!(stop, Some(ReadStop::Closed));
+        assert_eq!(body.reads, 3);
+        assert_eq!(
+            stream.progress(),
+            (before.0 + 768, before.1 + 8 * SECTOR_SIZE as u64)
+        );
+    }
+
+    /// The host resumes inside the first drain read. Only that in-flight read
+    /// is dropped; the following read must be retained on the same connection.
+    struct ResumeDuringDrain {
+        source: SharedStreamSource,
+        reads: usize,
+    }
+
+    impl ErrorType for ResumeDuringDrain {
+        type Error = Infallible;
+    }
+
+    impl Read for ResumeDuringDrain {
+        async fn read(&mut self, buf: &mut [u8]) -> Result<usize, Infallible> {
+            self.reads += 1;
+            match self.reads {
+                1 => {
+                    assert_eq!(buf.len(), CHUNK_BYTES);
+                    let mut sector = [0; SECTOR_SIZE];
+                    for index in 0..8 {
+                        assert_eq!(
+                            self.source.read_file_sector(index, &mut sector),
+                            ReadStatus::Ready
+                        );
+                        assert_eq!(sector, [0x55; SECTOR_SIZE]);
+                    }
+                    buf[..388].fill(0x77);
+                    buf[..4].copy_from_slice(&[0xff, 0xfb, 0x94, 0]);
+                    buf[384..388].copy_from_slice(&[0xff, 0xfb, 0x94, 0]);
+                    Ok(388)
+                }
+                2 => {
+                    buf[..768].fill(0x99);
+                    buf[..2].fill(0);
+                    buf[380..384].copy_from_slice(&[0xff, 0xfb, 0x94, 0]);
+                    buf[384..386].fill(0);
+                    buf[764..768].copy_from_slice(&[0xff, 0xfb, 0x94, 0]);
+                    Ok(768)
+                }
+                _ => Ok(0),
+            }
+        }
+    }
+
+    #[test]
+    fn room_after_drain_allows_sequential_append_without_rebase() {
+        let (stream, mut source) = saturated();
+        let (written, _) = stream.progress();
+        let base = stream.inner.lock(|c| c.borrow().session().unwrap().base);
+        let mut body = ResumeDuringDrain { source, reads: 0 };
+        let (stop, _) = run(pump_with_limits(
+            stream,
+            &mut body,
+            Duration::from_millis(10),
+            Duration::from_millis(100),
+        ));
+        assert_eq!(stop, Some(ReadStop::Closed));
+        assert_eq!(body.reads, 3);
+        assert_eq!(stream.progress().0, written + 768);
+        assert_eq!(
+            stream.inner.lock(|c| c.borrow().session().unwrap().base),
+            base
+        );
+        let mut sector = [0; SECTOR_SIZE];
+        assert_eq!(source.read_file_sector(0, &mut sector), ReadStatus::Ready);
+        assert_eq!(sector, [0x55; SECTOR_SIZE]);
+        let appended = ((written - base) / SECTOR_SIZE as u64) as u32;
+        assert_eq!(
+            source.read_file_sector(appended, &mut sector),
+            ReadStatus::Ready
+        );
+        let mut expected = [0x99; SECTOR_SIZE];
+        expected[..4].copy_from_slice(&[0xff, 0xfb, 0x94, 0]);
+        expected[4..6].fill(0);
+        expected[384..388].copy_from_slice(&[0xff, 0xfb, 0x94, 0]);
+        expected[388..390].fill(0);
+        assert_eq!(sector, expected);
+    }
+
+    #[test]
+    fn real_producer_wrap_drain_reopen_and_station_change() {
+        let stream = fresh();
+        run(feed_test_mp3(stream, 400, 0x31));
+        assert_eq!(stream.progress().0, 400 * 384);
+        let mut source = SharedStreamSource::new(stream);
+        source.begin_session();
+        let mut first = [0; SECTOR_SIZE];
+        assert_eq!(source.read_file_sector(0, &mut first), ReadStatus::Ready);
+        assert_eq!(&first[..4], &[0xff, 0xfb, 0x94, 0]);
+        let before = stream.progress();
+        run(feed_test_mp3(stream, 100, 0x42));
+        let after = stream.progress();
+        assert!(after.0 > before.0);
+        assert_eq!(after.1, before.1);
+        let mut sector = [0; SECTOR_SIZE];
+        assert_eq!(source.read_file_sector(0, &mut sector), ReadStatus::Ready);
+        assert_eq!(sector, first);
+        run(Timer::after(Duration::from_millis(2)));
+        assert!(source.retry_head_after_idle(Duration::from_millis(1)));
+        let new_base = stream.inner.lock(|c| c.borrow().session().unwrap().base);
+        assert!(new_base > before.1);
+        assert_eq!(source.read_file_sector(0, &mut sector), ReadStatus::Ready);
+        assert_eq!(&sector[..4], &[0xff, 0xfb, 0x94, 0]);
+        let reopened = sector;
+        assert_eq!(source.read_file_sector(0, &mut sector), ReadStatus::Ready);
+        assert_eq!(sector, reopened);
+        let station_start = stream.begin_station_change();
+        run(feed_test_mp3(stream, 200, 0x63));
+        assert!(stream.progress().0 >= station_start + PREBUFFER_BYTES);
+        source.begin_session();
+        assert_eq!(source.read_file_sector(0, &mut sector), ReadStatus::Ready);
+        assert_eq!(&sector[..4], &[0xff, 0xfb, 0x94, 0]);
+        assert_eq!(sector[10], 0x63);
+    }
+
+    #[test]
+    fn saturated_window_cannot_start_held_session_recovery() {
+        let (stream, mut source) = saturated();
+        assert_eq!(stream.recovery_start(), None);
+        let mut sector = [0; SECTOR_SIZE];
+        let mut index = 0;
+        while source.read_file_sector(index, &mut sector) == ReadStatus::Ready {
+            index += 1;
+        }
+        assert_eq!(stream.recovery_start(), Some(stream.progress().0));
     }
 
     /// What a client of the window sees: sectors from the start of the session, until one is not ready.
@@ -1114,8 +1567,24 @@ mod tests {
         out
     }
 
+    // MPEG-1 Layer III, 128 kbps, 48 kHz, 384-byte structural frames.
+    // The final four bytes confirm the last full frame; not decodable audio.
     fn payload(len: usize) -> alloc::vec::Vec<u8> {
-        (0..len).map(|i| (i * 7 % 251) as u8).collect()
+        let mut bytes: alloc::vec::Vec<u8> = (0..len).map(|i| (i * 7 % 251) as u8).collect();
+        for frame in bytes.chunks_mut(384) {
+            if frame.len() >= 4 {
+                frame[..4].copy_from_slice(&[0xff, 0xfb, 0x94, 0]);
+                if frame.len() >= 6 {
+                    frame[4] = 0;
+                    frame[5] &= 0x7f;
+                }
+            }
+        }
+        bytes
+    }
+
+    fn confirmed_len(len: usize) -> usize {
+        len.saturating_sub(4) / 384 * 384
     }
 
     /// `data` as an HTTP chunked body, in chunks of the given sizes, then the last chunk.
@@ -1257,9 +1726,9 @@ mod tests {
         let mut body = edge_http::io::Body::new(BodyType::Chunked, &mut buf[..], early, &mut rest);
         run(pump(stream, &mut body));
         let got = window_bytes(stream);
-        assert_eq!(got.len(), 4000 / SECTOR_SIZE * SECTOR_SIZE);
+        assert_eq!(got.len(), confirmed_len(4000) / SECTOR_SIZE * SECTOR_SIZE);
         assert_eq!(got[..], audio[..got.len()]);
-        assert_eq!(stream.progress().0, 4000);
+        assert_eq!(stream.progress().0, confirmed_len(4000) as u64);
     }
 
     #[test]
@@ -1276,7 +1745,12 @@ mod tests {
             "http://radio.example:8000/live.mp3",
         ));
         assert_eq!(delay, secs(1));
-        assert_eq!(window_bytes(stream)[..], audio[..]);
+        let got = window_bytes(stream);
+        assert_eq!(
+            got.len(),
+            confirmed_len(audio.len()) / SECTOR_SIZE * SECTOR_SIZE
+        );
+        assert_eq!(got[..], audio[..got.len()]);
         assert_eq!(tcp.connects.borrow()[0], ("radio.example".into(), 8000));
         let request = tcp.requests.borrow()[0].clone();
         assert!(
@@ -1311,7 +1785,7 @@ mod tests {
             "https://a.example:8443/j",
         ));
         assert_eq!(delay, secs(1));
-        assert_eq!(stream.progress().0, 3000);
+        assert_eq!(stream.progress().0, confirmed_len(3000) as u64);
         let got = window_bytes(stream);
         assert_eq!(got[..], audio[..got.len()]);
         // 48 headers in all (47 + Transfer-Encoding) still stream.
@@ -1323,7 +1797,7 @@ mod tests {
             stream,
             "https://a.example:8443/j",
         ));
-        assert_eq!(stream.progress().0, 3000);
+        assert_eq!(stream.progress().0, confirmed_len(3000) as u64);
         let got = window_bytes(stream);
         assert_eq!(got[..], audio[..got.len()]);
         // 49: refused explicitly, no audio, retried.
@@ -1376,7 +1850,7 @@ mod tests {
 
     #[test]
     fn a_redirect_to_another_https_host_is_a_new_tls_connection_to_that_host() {
-        let audio = payload(1024);
+        let audio = payload(1540);
         let tls = Script::serving(&[
             b"HTTP/1.1 302 Found\r\nLocation: https://cdn.example:8443/s?k=v\r\nContent-Length: 0\r\n\r\n",
             &ok_chunked(&audio),
@@ -1392,20 +1866,25 @@ mod tests {
             tls.requests.borrow()[1]
                 .starts_with("GET /s?k=v HTTP/1.1\r\nHost: cdn.example:8443\r\n")
         );
-        assert_eq!(window_bytes(stream)[..], audio[..]);
+        let got = window_bytes(stream);
+        assert_eq!(
+            got.len(),
+            confirmed_len(audio.len()) / SECTOR_SIZE * SECTOR_SIZE
+        );
+        assert_eq!(got[..], audio[..got.len()]);
     }
 
     #[test]
     fn every_redirect_status_is_followed_and_http_may_upgrade_to_https() {
         for status in [301, 302, 303, 307, 308] {
-            let audio = payload(512);
+            let audio = payload(1540);
             let redirect = alloc::format!(
                 "HTTP/1.1 {status} X\r\nLocation: https://secure.example/live\r\n\r\n"
             );
             let tcp = Script::serving(&[redirect.as_bytes()]);
             let tls = Script::default();
             let stream = fresh();
-            let mut body = b"HTTP/1.1 200 OK\r\nContent-Length: 512\r\n\r\n".to_vec();
+            let mut body = b"HTTP/1.1 200 OK\r\nContent-Length: 1540\r\n\r\n".to_vec();
             body.extend(&audio);
             *tls.responses.borrow_mut() = alloc::vec![body];
             let (delay, _) = run(attempt(&tcp, &tls, stream, "http://a.example/live"));
@@ -1415,7 +1894,9 @@ mod tests {
                 ("secure.example".into(), 443),
                 "{status}"
             );
-            assert_eq!(window_bytes(stream)[..], audio[..], "{status}");
+            let got = window_bytes(stream);
+            assert_eq!(got.len(), 1536);
+            assert_eq!(got[..], audio[..1536], "{status}");
         }
     }
 
@@ -1554,8 +2035,8 @@ mod tests {
         assert!(failures.line().is_none(), "the 6th is silent");
 
         // The station answers: the count ends, and what it was is returned for the summary.
-        let audio = payload(512);
-        let mut response = b"HTTP/1.1 200 OK\r\nContent-Length: 512\r\n\r\n".to_vec();
+        let audio = payload(1540);
+        let mut response = b"HTTP/1.1 200 OK\r\nContent-Length: 1540\r\n\r\n".to_vec();
         response.extend(&audio);
         let tcp = Script::serving(&[&response]);
         let (delay, _) = run(attempt_counting(
@@ -1567,7 +2048,12 @@ mod tests {
         ));
         assert_eq!(delay, secs(1));
         assert_eq!(failures.count(), 0, "back to normal");
-        assert_eq!(window_bytes(stream)[..], audio[..]);
+        let got = window_bytes(stream);
+        assert_eq!(
+            got.len(),
+            confirmed_len(audio.len()) / SECTOR_SIZE * SECTOR_SIZE
+        );
+        assert_eq!(got[..], audio[..got.len()]);
         assert_eq!(
             failures.line(),
             Some(1),
@@ -1597,8 +2083,8 @@ mod tests {
         ));
         assert_eq!(failures.count(), 2);
         // A redirect that is followed is not a failure of the station.
-        let audio = payload(512);
-        let mut ok = b"HTTP/1.1 200 OK\r\nContent-Length: 512\r\n\r\n".to_vec();
+        let audio = payload(1540);
+        let mut ok = b"HTTP/1.1 200 OK\r\nContent-Length: 1540\r\n\r\n".to_vec();
         ok.extend(&audio);
         let redirect = Script::serving(&[
             b"HTTP/1.1 302 Found\r\nLocation: http://b.example/live\r\n\r\n",

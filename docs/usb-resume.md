@@ -22,8 +22,75 @@ origin of an MSC session once, on its first audio read, when the stream could no
 | Later reads | Same mapping (`offset - shift`) for re-reads and multi-sector commands, until the window moves past them (`Expired`) |
 | Seeks later in a session | The unchanged policy: wait if near, zeroes beyond `FAR_AHEAD_BYTES`. The origin never moves again |
 
-Invariants of a session: at most one rebase; the offset-to-stream mapping never changes after the first audio
-read; a sector already served answers the same bytes; no byte of a sector before the origin is presented as audio.
+Invariants of a logical file session: the first audio read can commit its origin (including the remembered-offset
+rebase). Within the committed mapping, a retained sector answers the same bytes; expired sectors are not
+presented as audio. A recognized reopening starts a new logical file session, even if the USB connection
+itself stays up.
+
+Terminology:
+
+| Concept | Meaning |
+|---|---|
+| Production position (written/live) | Absolute count of bytes accepted into the rolling window, not bytes received from HTTP |
+| Consumption position (read_end/consumed) | Highest successfully read absolute byte end in the current window session |
+| File origin and shift | Mapping from logical file offsets into the rolling window |
+| MSC connection | USB attachment and protocol lifecycle; not necessarily one logical file session |
+| Reopening / REBASE | A new logical mapping under the explicit policies described here |
+| Drain | Read and discard excess network bytes without advancing the production position |
+| Starvation recovery | Detach after a pending read under a silent producer, then wait for a fresh prebuffer before reattaching |
+
+StreamBeWI is a live radio adapter, not a time-shift cache. Temporal audio continuity is not guaranteed;
+stable retained bytes within a committed mapping and recovery of the audible service are the goals.
+
+## Inactive consumer and head-only retry (#47)
+
+The network pump uses `iobewi-mp3-framer` for each HTTP body, including during drain.
+Only complete, structurally confirmed MP3 frames are inserted via `try_push_exact()`.
+It reserves room for the maximum buffered framer tail before each normal read; after two seconds
+without sufficient room (`CONSUMER_IDLE_LIMIT`) it consumes the body and discards whole frames.
+The retained bytes and virtual offsets do not move during drain. On forward consumer progress,
+normal writes resume. A connection or station change drops the incomplete framer tail.
+Genuine EOF, body errors and read timeout remain visible during drain.
+
+This is a live radio, not a time-shift recorder. At a new HTTP body or after discarded frames,
+the producer prefers a frame with `main_data_begin == 0`. It skips at most eight dependent frames
+before accepting a complete frame regardless of the reservoir, avoiding an unbounded wait on
+stations that never reset it. Observable loss of framer synchronization between input chunks
+also resets this policy. Loss and reacquisition within a single input chunk cannot be detected
+through the current framer API; that limitation is accepted pending material evidence (R2).
+This is a best-effort decoder restart, not a decoding guarantee.
+
+A sparse, bounded index records accepted frame starts (one candidate per 1 KiB bucket, 128 buckets).
+New logical sessions choose a known frame boundary within 4 KiB ahead of the default retained
+origin, preferring a zero-reservoir candidate. If no candidate is available the original byte origin
+is used. The positive displacement is fixed throughout the session, including repeated reads and
+remembered-offset handling. Station change invalidates the index. Existing head retry recognition
+and expired-sector reopening remain in effect. No extra audio cache or USB detach is introduced.
+
+Audible first-PLAY recovery, including STOP and HTTPS PAUSE, remains to be qualified; neither
+structural framing nor the bounded reservoir policy proves audio decoding.
+
+The product disk wrapper recognizes the observed Metronic root/FAT/root/file-head sequence. A new
+such sequence after at least two seconds without a file read (`HEAD_REOPEN_IDLE_LIMIT`, independent of
+the saturation timeout despite the same initial value) can restart a **head-only** session
+(one to `HEAD_SECTORS` sectors consumed, at most 4 KiB, no shifted origin), only if the
+effective origin (rolling base plus MP3 displacement) can move forward by at least a sector.
+The candidate is computed before any session mutation; refusal preserves the current mapping and read end. Q47-06 showed that a refused open may read
+three sectors before stopping; the previous single-sector guard prevented every subsequent retry. Immediate or isolated re-reads keep the same bytes, and a session that progressed
+beyond the recognition zone cannot use this retry rule. Existing expired-sector-zero reopening is unchanged.
+This is a bounded-memory recovery opportunity, not a guarantee that a reader accepts the new content.
+No USB detach is requested by either policy. The existing starvation recovery is only eligible when
+the held session has enough free space for the complete recovery prebuffer; a far-ahead pending
+read against a full window must not initiate an unrecoverable disconnect. The capacity guard
+reserves 65,536 + 1,444 + 1,441 bytes. A host test exercises the real framed producer and link
+supervisor at this boundary, without consumer progress during the detach.
+
+For qualification (R5), a newly connected HTTP body may remain Connected but not Ready during
+STOP/PAUSE while accepted bytes are below 64 KiB. After PLAY, verify the `fresh prebuffer accepted,
+ready` log, health.stream=ready and steady green LED with healthy Wi-Fi (unless a higher-priority
+warning applies). Record actual sound and LED independently; do not infer either from successful
+MSC commands. Preserve the qualified Wi-Fi #113 revision in the classical hardware candidate;
+the OTA-based PR still retains its historical Wi-Fi dependencies.
 
 Not addressed here, tracked in #31: the host stopping after its first 16 audio sectors (also seen without a
 rebase, with valid MP3 data and correct answers), and the rare absence of enumeration.
