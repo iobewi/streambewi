@@ -15,6 +15,7 @@ use embassy_sync::blocking_mutex::{Mutex, raw::CriticalSectionRawMutex};
 use embassy_time::{Duration, Instant, Timer, with_timeout};
 use iobewi_fat16::{FileSource, ReadStatus, SECTOR_SIZE};
 use iobewi_http_client::{HeadError, Target, get, read_head};
+use iobewi_mp3_framer::{Framer, MAX_FRAME_LEN};
 use iobewi_net_io::{Close, Connector, ErrorType};
 use streambewi_core::{
     PREBUFFER_BYTES, Resume, Stream, StreamFile, is_ready, new_stream, progress,
@@ -30,6 +31,8 @@ pub static STREAM: SharedStream = SharedStream::new();
 
 /// Largest chunk read from the network and pushed into the window at once.
 const CHUNK_BYTES: usize = 2048;
+/// Maximum bytes already buffered before a new input chunk is supplied to the framer.
+const FRAME_LOOKAHEAD: usize = MAX_FRAME_LEN + 3;
 /// A continuously full window for this long means the consumer is not making progress.
 pub(crate) const CONSUMER_IDLE_LIMIT: Duration = Duration::from_secs(2);
 
@@ -177,7 +180,7 @@ impl SharedStream {
 
     pub(crate) fn writable(&self) -> usize {
         self.inner
-            .lock(|cell| cell.borrow().writable().min(CHUNK_BYTES))
+            .lock(|cell| cell.borrow().writable())
     }
 
     /// A held-session USB recovery must be able to write a complete fresh prebuffer
@@ -189,12 +192,21 @@ impl SharedStream {
         })
     }
 
+    #[cfg(test)]
     pub(crate) fn push(&self, input: &[u8]) -> usize {
         let pushed = self.inner.lock(|cell| cell.borrow_mut().push(input));
         if pushed > 0 {
             self.note_producer_activity();
         }
         pushed
+    }
+
+    fn push_frame(&self, frame: &[u8]) -> bool {
+        let accepted = self.inner.lock(|cell| cell.borrow_mut().try_push_exact(frame));
+        if accepted {
+            self.note_producer_activity();
+        }
+        accepted
     }
 
     fn note_producer_activity(&self) {
@@ -206,9 +218,9 @@ impl SharedStream {
     /// A single producer owns the window: while it is full, any real forward read
     /// frees room. Duplicate reads and metadata probes do not.
     /// Return false if the window stayed full for the whole limit.
-    pub(crate) async fn wait_for_room(&self, limit: Duration) -> bool {
+    pub(crate) async fn wait_for_room(&self, minimum: usize, limit: Duration) -> bool {
         let started = Instant::now();
-        while self.writable() == 0 {
+        while self.writable() < minimum {
             if started.elapsed() >= limit {
                 return false;
             }
@@ -937,6 +949,8 @@ where
     R::Error: core::fmt::Debug,
 {
     let mut buf = [0u8; CHUNK_BYTES];
+    // One framer per HTTP body: no partial frame crosses connection or station boundaries.
+    let mut framer = Framer::new();
     let mut last_progress_log = Instant::now();
     let mut draining = false;
     let mut discarded = 0u64;
@@ -952,12 +966,12 @@ where
         if qual_drop_due(stream, started) {
             break None;
         }
-        if draining && stream.writable() > 0 {
+        if draining && stream.writable() > FRAME_LOOKAHEAD {
             draining = false;
             log::info!("stream: consumer active, discarded={} bytes", discarded);
             discarded = 0;
         }
-        if !draining && !stream.wait_for_room(idle_limit).await {
+        if !draining && !stream.wait_for_room(FRAME_LOOKAHEAD + 1, idle_limit).await {
             draining = true;
             log::info!("stream: consumer inactive, draining HTTP body");
         }
@@ -965,7 +979,7 @@ where
         let want = if draining {
             buf.len()
         } else {
-            stream.writable().min(buf.len())
+            stream.writable().saturating_sub(FRAME_LOOKAHEAD).min(buf.len())
         };
         if want == 0 {
             continue;
@@ -986,19 +1000,22 @@ where
                 break Some(ReadStop::Silent);
             }
             Ok(n) => {
+                let before = stream.progress().0;
+                let mut pushed = 0usize;
+                // Even during drain, keep parsing so the next retained byte is a
+                // confirmed frame boundary. Never append a partial frame.
+                framer.push(&buf[..n], |frame, _info| {
+                    if !draining && stream.push_frame(frame) {
+                        pushed += frame.len();
+                    } else {
+                        discarded = discarded.saturating_add(frame.len() as u64);
+                    }
+                });
                 if draining {
-                    // Do not overwrite any retained sector or advance virtual offsets.
-                    // If the consumer resumed during this read, at most this one chunk
-                    // is discarded before the next iteration starts retaining again.
                     stream.note_producer_activity();
-                    discarded = discarded.saturating_add(n as u64);
-                    // A ready body may complete reads immediately (e.g. a TCP backlog).
-                    // Yield so USB and station changes can make progress.
                     Timer::after(Duration::from_millis(1)).await;
                     continue;
                 }
-                let before = stream.progress().0;
-                let pushed = stream.push(&buf[..n]);
                 let (written, consumed) = stream.progress();
                 if !ready {
                     delivered += pushed as u64;
@@ -1021,9 +1038,8 @@ where
                     );
                 }
 
-                if pushed == 0 {
-                    Timer::after(Duration::from_millis(5)).await;
-                }
+                // Yield even when the body has a backlog or only partial headers.
+                Timer::after(Duration::from_millis(1)).await;
             }
             Err(ReadStop::Failed(err)) => {
                 log::info!("stream: body read error {:?}", err);
@@ -1155,7 +1171,7 @@ mod tests {
                 }
             };
             let producing = async {
-                assert!(stream.wait_for_room(CONSUMER_IDLE_LIMIT).await);
+                assert!(stream.wait_for_room(1, CONSUMER_IDLE_LIMIT).await);
                 let mut buf = [0u8; 64];
                 read_bounded(
                     &mut Body::After(Duration::from_millis(20), 5),
@@ -1283,7 +1299,7 @@ mod tests {
         assert_eq!(body.reads, 3);
         assert_eq!(
             stream.progress(),
-            (before.0 + SECTOR_SIZE as u64, before.1 + SECTOR_SIZE as u64)
+            (before.0 + 768, before.1 + 8 * SECTOR_SIZE as u64)
         );
     }
 
@@ -1305,18 +1321,23 @@ mod tests {
                 1 => {
                     assert_eq!(buf.len(), CHUNK_BYTES);
                     let mut sector = [0; SECTOR_SIZE];
-                    assert_eq!(
-                        self.source.read_file_sector(0, &mut sector),
-                        ReadStatus::Ready
-                    );
-                    assert_eq!(sector, [0x55; SECTOR_SIZE]);
-                    buf[..SECTOR_SIZE].fill(0x77);
-                    Ok(SECTOR_SIZE)
+                    for index in 0..8 {
+                        assert_eq!(
+                            self.source.read_file_sector(index, &mut sector),
+                            ReadStatus::Ready
+                        );
+                        assert_eq!(sector, [0x55; SECTOR_SIZE]);
+                    }
+                    buf[..388].fill(0x77);
+                    buf[..4].copy_from_slice(&[0xff, 0xfb, 0x94, 0]);
+                    buf[384..388].copy_from_slice(&[0xff, 0xfb, 0x94, 0]);
+                    Ok(388)
                 }
                 2 => {
-                    assert_eq!(buf.len(), SECTOR_SIZE);
-                    buf.fill(0x99);
-                    Ok(SECTOR_SIZE)
+                    buf[..768].fill(0x99);
+                    buf[380..384].copy_from_slice(&[0xff, 0xfb, 0x94, 0]);
+                    buf[764..768].copy_from_slice(&[0xff, 0xfb, 0x94, 0]);
+                    Ok(768)
                 }
                 _ => Ok(0),
             }
@@ -1337,7 +1358,7 @@ mod tests {
         ));
         assert_eq!(stop, Some(ReadStop::Closed));
         assert_eq!(body.reads, 3);
-        assert_eq!(stream.progress().0, written + SECTOR_SIZE as u64);
+        assert_eq!(stream.progress().0, written + 768);
         assert_eq!(
             stream.inner.lock(|c| c.borrow().session().unwrap().base),
             base
@@ -1350,7 +1371,10 @@ mod tests {
             source.read_file_sector(appended, &mut sector),
             ReadStatus::Ready
         );
-        assert_eq!(sector, [0x99; SECTOR_SIZE]);
+        let mut expected = [0x99; SECTOR_SIZE];
+        expected[..4].copy_from_slice(&[0xff, 0xfb, 0x94, 0]);
+        expected[384..388].copy_from_slice(&[0xff, 0xfb, 0x94, 0]);
+        assert_eq!(sector, expected);
     }
 
     #[test]
@@ -1379,8 +1403,20 @@ mod tests {
         out
     }
 
+    // MPEG-1 Layer III, 128 kbps, 48 kHz, 384-byte structural frames.
+    // The final four bytes confirm the last full frame; not decodable audio.
     fn payload(len: usize) -> alloc::vec::Vec<u8> {
-        (0..len).map(|i| (i * 7 % 251) as u8).collect()
+        let mut bytes: alloc::vec::Vec<u8> = (0..len).map(|i| (i * 7 % 251) as u8).collect();
+        for frame in bytes.chunks_mut(384) {
+            if frame.len() >= 4 {
+                frame[..4].copy_from_slice(&[0xff, 0xfb, 0x94, 0]);
+            }
+        }
+        bytes
+    }
+
+    fn confirmed_len(len: usize) -> usize {
+        len.saturating_sub(4) / 384 * 384
     }
 
     /// `data` as an HTTP chunked body, in chunks of the given sizes, then the last chunk.
@@ -1522,9 +1558,9 @@ mod tests {
         let mut body = edge_http::io::Body::new(BodyType::Chunked, &mut buf[..], early, &mut rest);
         run(pump(stream, &mut body));
         let got = window_bytes(stream);
-        assert_eq!(got.len(), 4000 / SECTOR_SIZE * SECTOR_SIZE);
+        assert_eq!(got.len(), confirmed_len(4000) / SECTOR_SIZE * SECTOR_SIZE);
         assert_eq!(got[..], audio[..got.len()]);
-        assert_eq!(stream.progress().0, 4000);
+        assert_eq!(stream.progress().0, confirmed_len(4000) as u64);
     }
 
     #[test]
@@ -1541,7 +1577,12 @@ mod tests {
             "http://radio.example:8000/live.mp3",
         ));
         assert_eq!(delay, secs(1));
-        assert_eq!(window_bytes(stream)[..], audio[..]);
+        let got = window_bytes(stream);
+        assert_eq!(
+            got.len(),
+            confirmed_len(audio.len()) / SECTOR_SIZE * SECTOR_SIZE
+        );
+        assert_eq!(got[..], audio[..got.len()]);
         assert_eq!(tcp.connects.borrow()[0], ("radio.example".into(), 8000));
         let request = tcp.requests.borrow()[0].clone();
         assert!(
@@ -1576,7 +1617,7 @@ mod tests {
             "https://a.example:8443/j",
         ));
         assert_eq!(delay, secs(1));
-        assert_eq!(stream.progress().0, 3000);
+        assert_eq!(stream.progress().0, confirmed_len(3000) as u64);
         let got = window_bytes(stream);
         assert_eq!(got[..], audio[..got.len()]);
         // 48 headers in all (47 + Transfer-Encoding) still stream.
@@ -1588,7 +1629,7 @@ mod tests {
             stream,
             "https://a.example:8443/j",
         ));
-        assert_eq!(stream.progress().0, 3000);
+        assert_eq!(stream.progress().0, confirmed_len(3000) as u64);
         let got = window_bytes(stream);
         assert_eq!(got[..], audio[..got.len()]);
         // 49: refused explicitly, no audio, retried.
@@ -1641,7 +1682,7 @@ mod tests {
 
     #[test]
     fn a_redirect_to_another_https_host_is_a_new_tls_connection_to_that_host() {
-        let audio = payload(1024);
+        let audio = payload(1540);
         let tls = Script::serving(&[
             b"HTTP/1.1 302 Found\r\nLocation: https://cdn.example:8443/s?k=v\r\nContent-Length: 0\r\n\r\n",
             &ok_chunked(&audio),
@@ -1657,20 +1698,25 @@ mod tests {
             tls.requests.borrow()[1]
                 .starts_with("GET /s?k=v HTTP/1.1\r\nHost: cdn.example:8443\r\n")
         );
-        assert_eq!(window_bytes(stream)[..], audio[..]);
+        let got = window_bytes(stream);
+        assert_eq!(
+            got.len(),
+            confirmed_len(audio.len()) / SECTOR_SIZE * SECTOR_SIZE
+        );
+        assert_eq!(got[..], audio[..got.len()]);
     }
 
     #[test]
     fn every_redirect_status_is_followed_and_http_may_upgrade_to_https() {
         for status in [301, 302, 303, 307, 308] {
-            let audio = payload(512);
+            let audio = payload(1540);
             let redirect = alloc::format!(
                 "HTTP/1.1 {status} X\r\nLocation: https://secure.example/live\r\n\r\n"
             );
             let tcp = Script::serving(&[redirect.as_bytes()]);
             let tls = Script::default();
             let stream = fresh();
-            let mut body = b"HTTP/1.1 200 OK\r\nContent-Length: 512\r\n\r\n".to_vec();
+            let mut body = b"HTTP/1.1 200 OK\r\nContent-Length: 1540\r\n\r\n".to_vec();
             body.extend(&audio);
             *tls.responses.borrow_mut() = alloc::vec![body];
             let (delay, _) = run(attempt(&tcp, &tls, stream, "http://a.example/live"));
@@ -1680,7 +1726,9 @@ mod tests {
                 ("secure.example".into(), 443),
                 "{status}"
             );
-            assert_eq!(window_bytes(stream)[..], audio[..], "{status}");
+            let got = window_bytes(stream);
+            assert_eq!(got.len(), 1536);
+            assert_eq!(got[..], audio[..1536], "{status}");
         }
     }
 
@@ -1819,8 +1867,8 @@ mod tests {
         assert!(failures.line().is_none(), "the 6th is silent");
 
         // The station answers: the count ends, and what it was is returned for the summary.
-        let audio = payload(512);
-        let mut response = b"HTTP/1.1 200 OK\r\nContent-Length: 512\r\n\r\n".to_vec();
+        let audio = payload(1540);
+        let mut response = b"HTTP/1.1 200 OK\r\nContent-Length: 1540\r\n\r\n".to_vec();
         response.extend(&audio);
         let tcp = Script::serving(&[&response]);
         let (delay, _) = run(attempt_counting(
@@ -1832,7 +1880,12 @@ mod tests {
         ));
         assert_eq!(delay, secs(1));
         assert_eq!(failures.count(), 0, "back to normal");
-        assert_eq!(window_bytes(stream)[..], audio[..]);
+        let got = window_bytes(stream);
+        assert_eq!(
+            got.len(),
+            confirmed_len(audio.len()) / SECTOR_SIZE * SECTOR_SIZE
+        );
+        assert_eq!(got[..], audio[..got.len()]);
         assert_eq!(
             failures.line(),
             Some(1),
@@ -1862,8 +1915,8 @@ mod tests {
         ));
         assert_eq!(failures.count(), 2);
         // A redirect that is followed is not a failure of the station.
-        let audio = payload(512);
-        let mut ok = b"HTTP/1.1 200 OK\r\nContent-Length: 512\r\n\r\n".to_vec();
+        let audio = payload(1540);
+        let mut ok = b"HTTP/1.1 200 OK\r\nContent-Length: 1540\r\n\r\n".to_vec();
         ok.extend(&audio);
         let redirect = Script::serving(&[
             b"HTTP/1.1 302 Found\r\nLocation: http://b.example/live\r\n\r\n",
