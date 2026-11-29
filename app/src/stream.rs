@@ -18,7 +18,7 @@ use embassy_sync::blocking_mutex::{Mutex, raw::CriticalSectionRawMutex};
 use embassy_time::{Duration, Instant, Timer, with_timeout};
 use iobewi_fat16::{FileSource, ReadStatus, SECTOR_SIZE};
 use iobewi_http_client::{HeadError, Target, get, read_head};
-use iobewi_mp3_framer::{Framer, MAX_FRAME_LEN};
+use iobewi_mp3_framer::{FrameInfo, Framer, MAX_FRAME_LEN};
 use iobewi_net_io::{Close, Connector, ErrorType};
 
 /// Bind the offset a host resumes at to the live edge (see `crate::stream_policy::Resume`). `false` restores the
@@ -33,6 +33,37 @@ pub static STREAM: SharedStream = SharedStream::new();
 const CHUNK_BYTES: usize = 2048;
 /// Maximum bytes already buffered before a new input chunk is supplied to the framer.
 const FRAME_LOOKAHEAD: usize = MAX_FRAME_LEN + 3;
+/// Bound the wait for an independent MP3 frame after a known gap.
+const MAX_JOIN_SKIPS: u8 = 8;
+
+struct FrameJoin {
+    skipped: u8,
+    needs_origin: bool,
+}
+
+impl FrameJoin {
+    const fn new() -> Self {
+        Self {
+            skipped: 0,
+            needs_origin: true,
+        }
+    }
+
+    fn gap(&mut self) {
+        self.skipped = 0;
+        self.needs_origin = true;
+    }
+
+    fn allows(&mut self, main_data_begin: u16) -> bool {
+        if !self.needs_origin || main_data_begin == 0 || self.skipped >= MAX_JOIN_SKIPS {
+            self.needs_origin = false;
+            true
+        } else {
+            self.skipped += 1;
+            false
+        }
+    }
+}
 /// A continuously full window for this long means the consumer is not making progress.
 pub(crate) const CONSUMER_IDLE_LIMIT: Duration = Duration::from_secs(2);
 
@@ -187,7 +218,8 @@ impl SharedStream {
     pub(crate) fn recovery_start(&self) -> Option<u64> {
         self.inner.lock(|cell| {
             let stream = cell.borrow();
-            (stream.writable() as u64 >= PREBUFFER_BYTES).then(|| stream.written())
+            (stream.writable() as u64 >= PREBUFFER_BYTES + FRAME_LOOKAHEAD as u64 + MAX_FRAME_LEN as u64)
+                .then(|| stream.written())
         })
     }
 
@@ -200,10 +232,20 @@ impl SharedStream {
         pushed
     }
 
-    fn push_frame(&self, frame: &[u8]) -> bool {
-        let accepted = self
-            .inner
-            .lock(|cell| cell.borrow_mut().try_push_exact(frame));
+    fn push_frame(&self, frame: &[u8], info: FrameInfo) -> bool {
+        let accepted = self.inner.lock(|cell| {
+            let mut stream = cell.borrow_mut();
+            let position = stream.written();
+            if !stream.try_push_exact(frame) {
+                return false;
+            }
+            self.resume.lock(|resume| {
+                resume
+                    .borrow_mut()
+                    .record_frame(position, info.main_data_begin == 0);
+            });
+            true
+        });
         if accepted {
             self.note_producer_activity();
         }
@@ -272,6 +314,7 @@ impl SharedStream {
         self.generation.fetch_add(1, Ordering::AcqRel);
         self.inner.lock(|cell| {
             cell.borrow_mut().end_session();
+            self.resume.lock(|resume| resume.borrow_mut().clear_origins());
         });
         self.last_push.lock(|last| last.set(0));
         self.progress().0
@@ -952,6 +995,7 @@ where
     let mut buf = [0u8; CHUNK_BYTES];
     // One framer per HTTP body: no partial frame crosses connection or station boundaries.
     let mut framer = Framer::new();
+    let mut join = FrameJoin::new();
     let mut last_progress_log = Instant::now();
     let mut draining = false;
     let mut discarded = 0u64;
@@ -1008,12 +1052,17 @@ where
                 let mut pushed = 0usize;
                 // Even during drain, keep parsing so the next retained byte is a
                 // confirmed frame boundary. Never append a partial frame.
-                framer.push(&buf[..n], |frame, _info| {
-                    if !draining && stream.push_frame(frame) {
-                        pushed += frame.len();
-                    } else {
-                        discarded = discarded.saturating_add(frame.len() as u64);
+                framer.push(&buf[..n], |frame, info| {
+                    if draining {
+                        join.gap();
+                    } else if join.allows(info.main_data_begin) {
+                        if stream.push_frame(frame, info) {
+                            pushed += frame.len();
+                            return;
+                        }
+                        join.gap();
                     }
+                    discarded = discarded.saturating_add(frame.len() as u64);
                 });
                 if draining {
                     stream.note_producer_activity();
@@ -1090,6 +1139,23 @@ mod tests {
         let start = std::time::Instant::now();
         let out = embassy_futures::block_on(f);
         (out, start.elapsed())
+    }
+
+    #[test]
+    fn join_prefers_zero_reservoir_but_has_a_finite_fallback() {
+        let mut join = FrameJoin::new();
+        assert!(!join.allows(17));
+        assert!(join.allows(0));
+        assert!(join.allows(511));
+        join.gap();
+        for _ in 0..MAX_JOIN_SKIPS {
+            assert!(!join.allows(511));
+        }
+        assert!(join.allows(511));
+        assert!(join.allows(511));
+        join.gap();
+        assert!(!join.allows(1));
+        assert!(join.allows(0));
     }
 
     #[test]
@@ -1339,7 +1405,9 @@ mod tests {
                 }
                 2 => {
                     buf[..768].fill(0x99);
+                    buf[..2].fill(0);
                     buf[380..384].copy_from_slice(&[0xff, 0xfb, 0x94, 0]);
+                    buf[384..386].fill(0);
                     buf[764..768].copy_from_slice(&[0xff, 0xfb, 0x94, 0]);
                     Ok(768)
                 }
@@ -1377,7 +1445,9 @@ mod tests {
         );
         let mut expected = [0x99; SECTOR_SIZE];
         expected[..4].copy_from_slice(&[0xff, 0xfb, 0x94, 0]);
+        expected[4..6].fill(0);
         expected[384..388].copy_from_slice(&[0xff, 0xfb, 0x94, 0]);
+        expected[388..390].fill(0);
         assert_eq!(sector, expected);
     }
 
@@ -1414,6 +1484,10 @@ mod tests {
         for frame in bytes.chunks_mut(384) {
             if frame.len() >= 4 {
                 frame[..4].copy_from_slice(&[0xff, 0xfb, 0x94, 0]);
+                if frame.len() >= 6 {
+                    frame[4] = 0;
+                    frame[5] &= 0x7f;
+                }
             }
         }
         bytes
