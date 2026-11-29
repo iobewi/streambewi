@@ -1054,6 +1054,7 @@ where
                 let mut pushed = 0usize;
                 // Even during drain, keep parsing so the next retained byte is a
                 // confirmed frame boundary. Never append a partial frame.
+                let was_synchronized = framer.is_synchronized();
                 framer.push(&buf[..n], |frame, info| {
                     if draining {
                         join.gap();
@@ -1066,6 +1067,9 @@ where
                     }
                     discarded = discarded.saturating_add(frame.len() as u64);
                 });
+                if was_synchronized && !framer.is_synchronized() {
+                    join.gap();
+                }
                 if draining {
                     stream.note_producer_activity();
                     Timer::after(Duration::from_millis(1)).await;
@@ -1077,6 +1081,7 @@ where
                     if delivered >= PREBUFFER_BYTES {
                         ready = true;
                         crate::status::stream_ready();
+                        log::info!("stream: fresh prebuffer accepted, ready");
                     }
                 }
 
@@ -1106,6 +1111,53 @@ where
         log::info!("stream: drain ended, discarded={} bytes", discarded);
     }
     stop
+}
+
+#[cfg(test)]
+pub(crate) async fn feed_test_mp3(stream: &'static SharedStream, frames: usize, tag: u8) {
+    struct Audio {
+        remaining: usize,
+        offset: usize,
+        tag: u8,
+    }
+
+    impl embedded_io_async::ErrorType for Audio {
+        type Error = core::convert::Infallible;
+    }
+
+    impl embedded_io_async::Read for Audio {
+        async fn read(&mut self, buf: &mut [u8]) -> Result<usize, Self::Error> {
+            let count = buf.len().min(self.remaining);
+            for byte in &mut buf[..count] {
+                *byte = match self.offset % 384 {
+                    0 => 0xff,
+                    1 => 0xfb,
+                    2 => 0x94,
+                    3..=5 => 0,
+                    _ => self.tag,
+                };
+                self.offset += 1;
+            }
+            self.remaining -= count;
+            Ok(count)
+        }
+    }
+
+    let mut audio = Audio {
+        remaining: frames * 384 + 4,
+        offset: 0,
+        tag,
+    };
+    assert_eq!(
+        pump_with_limits(
+            stream,
+            &mut audio,
+            Duration::from_millis(10),
+            Duration::from_millis(100),
+        )
+        .await,
+        Some(ReadStop::Closed)
+    );
 }
 
 #[cfg(test)]
@@ -1451,6 +1503,42 @@ mod tests {
         expected[384..388].copy_from_slice(&[0xff, 0xfb, 0x94, 0]);
         expected[388..390].fill(0);
         assert_eq!(sector, expected);
+    }
+
+    #[test]
+    fn real_producer_wrap_drain_reopen_and_station_change() {
+        let stream = fresh();
+        run(feed_test_mp3(stream, 400, 0x31));
+        assert_eq!(stream.progress().0, 400 * 384);
+        let mut source = SharedStreamSource::new(stream);
+        source.begin_session();
+        let mut first = [0; SECTOR_SIZE];
+        assert_eq!(source.read_file_sector(0, &mut first), ReadStatus::Ready);
+        assert_eq!(&first[..4], &[0xff, 0xfb, 0x94, 0]);
+        let before = stream.progress();
+        run(feed_test_mp3(stream, 100, 0x42));
+        let after = stream.progress();
+        assert!(after.0 > before.0);
+        assert_eq!(after.1, before.1);
+        let mut sector = [0; SECTOR_SIZE];
+        assert_eq!(source.read_file_sector(0, &mut sector), ReadStatus::Ready);
+        assert_eq!(sector, first);
+        run(Timer::after(Duration::from_millis(2)));
+        assert!(source.retry_head_after_idle(Duration::from_millis(1)));
+        let new_base = stream.inner.lock(|c| c.borrow().session().unwrap().base);
+        assert!(new_base > before.1);
+        assert_eq!(source.read_file_sector(0, &mut sector), ReadStatus::Ready);
+        assert_eq!(&sector[..4], &[0xff, 0xfb, 0x94, 0]);
+        let reopened = sector;
+        assert_eq!(source.read_file_sector(0, &mut sector), ReadStatus::Ready);
+        assert_eq!(sector, reopened);
+        let station_start = stream.begin_station_change();
+        run(feed_test_mp3(stream, 200, 0x63));
+        assert!(stream.progress().0 >= station_start + PREBUFFER_BYTES);
+        source.begin_session();
+        assert_eq!(source.read_file_sector(0, &mut sector), ReadStatus::Ready);
+        assert_eq!(&sector[..4], &[0xff, 0xfb, 0x94, 0]);
+        assert_eq!(sector[10], 0x63);
     }
 
     #[test]

@@ -634,6 +634,64 @@ mod tests {
     }
 
     #[test]
+    fn framed_recovery_rejoins_without_consumer_progress_at_capacity_boundary() {
+        use iobewi_fat16::FileSource;
+
+        let stream: &'static SharedStream = Box::leak(Box::new(SharedStream::new()));
+        let stall: &'static Signal<CriticalSectionRawMutex, ()> =
+            Box::leak(Box::new(Signal::new()));
+        let link: &'static FakeLink = Box::leak(Box::new(FakeLink(Default::default())));
+        let mut source = SharedStreamSource::new(stream);
+        for _ in 0..80 {
+            assert_eq!(stream.push(&[0x55; 1024]), 1024);
+        }
+        source.begin_session();
+        let mut sector = [0; SECTOR_SIZE];
+        let mut index = 0;
+        while source.read_file_sector(index, &mut sector) == ReadStatus::Ready {
+            index += 1;
+        }
+        let consumed = stream.progress().1;
+        // Leave exactly the guard's minimum writable space.
+        let minimum = PREBUFFER_BYTES as usize + 1444 + 1441;
+        let prefix = stream.writable() - minimum;
+        assert_eq!(stream.push(&vec![0x55; prefix]), prefix);
+        let start = stream.recovery_start().unwrap();
+        let supervisor = LinkSupervisor {
+            stream,
+            stall,
+            link,
+            hold: Duration::from_millis(20),
+            poll: Duration::from_millis(5),
+        };
+        stall.signal(());
+        let result = embassy_futures::block_on(embassy_time::with_timeout(
+            Duration::from_secs(3),
+            embassy_futures::join::join(supervisor.cycle(), async {
+                Timer::after(Duration::from_millis(30)).await;
+                assert_eq!(*link.0.lock().unwrap(), vec![false]);
+                crate::stream::feed_test_mp3(stream, 171, 0x66).await;
+                assert_eq!(stream.progress().1, consumed);
+            }),
+        ));
+        assert!(result.is_ok(), "recovery must not depend on host reads");
+        assert_eq!(*link.0.lock().unwrap(), vec![false, true]);
+        assert!(stream.progress().0 >= start + PREBUFFER_BYTES);
+        source.end_session();
+        source.begin_session();
+        assert_eq!(stream.progress().1, consumed);
+        assert_eq!(source.read_file_sector(index, &mut sector), ReadStatus::Ready);
+        assert_eq!(sector, [0x55; SECTOR_SIZE]);
+        let first_fresh = index + (prefix / SECTOR_SIZE) as u32;
+        assert_eq!(
+            source.read_file_sector(first_fresh, &mut sector),
+            ReadStatus::Ready
+        );
+        let offset = prefix % SECTOR_SIZE;
+        assert_eq!(&sector[offset..offset + 4], &[0xff, 0xfb, 0x94, 0]);
+    }
+
+    #[test]
     fn a_throttled_producer_is_not_a_stalled_one() {
         use iobewi_fat16::FileSource;
         let stream: &'static SharedStream = Box::leak(Box::new(SharedStream::new()));
