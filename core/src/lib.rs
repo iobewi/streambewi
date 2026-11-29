@@ -360,7 +360,10 @@ mod tests {
             let count = (target - base) as usize;
             assert_eq!(file.stream.push(&vec![0x91; count]), count);
             if advance != 0 {
-                file.resume.as_deref_mut().unwrap().record_frame(target, true);
+                file.resume
+                    .as_deref_mut()
+                    .unwrap()
+                    .record_frame(target, true);
             }
             let before = file.stream.session();
             let delta = file.resume.as_ref().unwrap().origin_delta;
@@ -368,7 +371,10 @@ mod tests {
             assert_eq!(accepted, advance >= 512, "advance={advance}");
             if accepted {
                 let next = file.stream.session().unwrap();
-                assert_eq!(next.base + file.resume.as_ref().unwrap().origin_delta, target);
+                assert_eq!(
+                    next.base + file.resume.as_ref().unwrap().origin_delta,
+                    target
+                );
                 assert_eq!(next.read_end, next.base);
             } else {
                 assert_eq!(file.stream.session(), before);
