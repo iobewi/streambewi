@@ -55,7 +55,10 @@ Genuine EOF, body errors and read timeout remain visible during drain.
 This is a live radio, not a time-shift recorder. At a new HTTP body or after discarded frames,
 the producer prefers a frame with `main_data_begin == 0`. It skips at most eight dependent frames
 before accepting a complete frame regardless of the reservoir, avoiding an unbounded wait on
-stations that never reset it. This is a best-effort decoder restart, not a decoding guarantee.
+stations that never reset it. Observable loss of framer synchronization between input chunks
+also resets this policy. Loss and reacquisition within a single input chunk cannot be detected
+through the current framer API; that limitation is accepted pending material evidence (R2).
+This is a best-effort decoder restart, not a decoding guarantee.
 
 A sparse, bounded index records accepted frame starts (one candidate per 1 KiB bucket, 128 buckets).
 New logical sessions choose a known frame boundary within 4 KiB ahead of the default retained
@@ -71,13 +74,23 @@ The product disk wrapper recognizes the observed Metronic root/FAT/root/file-hea
 such sequence after at least two seconds without a file read (`HEAD_REOPEN_IDLE_LIMIT`, independent of
 the saturation timeout despite the same initial value) can restart a **head-only** session
 (one to `HEAD_SECTORS` sectors consumed, at most 4 KiB, no shifted origin), only if the
-retained origin can move forward by at least a sector. Q47-06 showed that a refused open may read
+effective origin (rolling base plus MP3 displacement) can move forward by at least a sector.
+The candidate is computed before any session mutation; refusal preserves the current mapping and read end. Q47-06 showed that a refused open may read
 three sectors before stopping; the previous single-sector guard prevented every subsequent retry. Immediate or isolated re-reads keep the same bytes, and a session that progressed
 beyond the recognition zone cannot use this retry rule. Existing expired-sector-zero reopening is unchanged.
 This is a bounded-memory recovery opportunity, not a guarantee that a reader accepts the new content.
 No USB detach is requested by either policy. The existing starvation recovery is only eligible when
 the held session has enough free space for the complete recovery prebuffer; a far-ahead pending
-read against a full window must not initiate an unrecoverable disconnect.
+read against a full window must not initiate an unrecoverable disconnect. The capacity guard
+reserves 65,536 + 1,444 + 1,441 bytes. A host test exercises the real framed producer and link
+supervisor at this boundary, without consumer progress during the detach.
+
+For qualification (R5), a newly connected HTTP body may remain Connected but not Ready during
+STOP/PAUSE while accepted bytes are below 64 KiB. After PLAY, verify the `fresh prebuffer accepted,
+ready` log, health.stream=ready and steady green LED with healthy Wi-Fi (unless a higher-priority
+warning applies). Record actual sound and LED independently; do not infer either from successful
+MSC commands. Preserve the qualified Wi-Fi #113 revision in the classical hardware candidate;
+the OTA-based PR still retains its historical Wi-Fi dependencies.
 
 Not addressed here, tracked in #31: the host stopping after its first 16 audio sectors (also seen without a
 rebase, with valid MP3 data and correct answers), and the rare absence of enumeration.

@@ -210,19 +210,17 @@ impl<'a> StreamFile<'a> {
         let origin_delta = self.resume.as_ref().map_or(0, |r| r.origin_delta);
         let consumed = session.read_end.saturating_sub(session.base + origin_delta);
         let head_bytes = u64::from(HEAD_SECTORS) * SECTOR_SIZE as u64;
-        if !self
-            .resume
-            .as_ref()
-            .is_some_and(|r| r.enabled && r.shift == 0)
-            || consumed == 0
-            || consumed > head_bytes
-            || self
-                .stream
-                .written()
-                .saturating_sub(PREBUFFER_BYTES)
-                .saturating_sub(session.base)
-                < SECTOR_SIZE as u64
-        {
+        let Some(resume) = self.resume.as_ref().filter(|r| r.enabled && r.shift == 0) else {
+            return false;
+        };
+        if consumed == 0 || consumed > head_bytes {
+            return false;
+        }
+        let written = self.stream.written();
+        let base = written.saturating_sub(PREBUFFER_BYTES);
+        let next = base + resume.origins.choose(base, written);
+        let current = session.base + origin_delta;
+        if next.saturating_sub(current) < SECTOR_SIZE as u64 {
             return false;
         }
         self.begin_session();
@@ -340,6 +338,57 @@ mod tests {
         assert_eq!(first[0], tag(base, 1));
         assert_eq!(read(&mut file, 0).1, first);
         assert_eq!(file.stream.session().unwrap().read_end, base + 1212);
+    }
+
+    #[test]
+    fn retry_requires_effective_progress_before_mutating_session() {
+        for advance in [0u64, 511, 512, 1024] {
+            let mut stream = tagged(80 * 1024);
+            let mut resume = Resume::new(true);
+            let base = stream.written() - PREBUFFER_BYTES;
+            // Initial effective origin is three buckets ahead of the default base.
+            let old = base + 3072;
+            resume.record_frame(old, true);
+            let mut file = StreamFile::with_resume(&mut stream, &mut resume);
+            file.begin_session();
+            let first = read(&mut file, 0).1;
+            let session = file.stream.session().unwrap();
+            // Advance the conventional base beyond the old candidate.
+            let target = old + advance;
+            let count = (target - base) as usize;
+            assert_eq!(file.stream.push(&vec![0x91; count]), count);
+            if advance != 0 {
+                file.resume.as_deref_mut().unwrap().record_frame(target, true);
+            }
+            let before = file.stream.session();
+            let delta = file.resume.as_ref().unwrap().origin_delta;
+            let accepted = file.retry_head();
+            assert_eq!(accepted, advance >= 512, "advance={advance}");
+            if accepted {
+                let next = file.stream.session().unwrap();
+                assert_eq!(next.base + file.resume.as_ref().unwrap().origin_delta, target);
+                assert_eq!(next.read_end, next.base);
+            } else {
+                assert_eq!(file.stream.session(), before);
+                assert_eq!(file.resume.as_ref().unwrap().origin_delta, delta);
+                assert_eq!(read(&mut file, 0).1, first);
+                assert_eq!(file.stream.session(), Some(session));
+            }
+        }
+    }
+
+    #[test]
+    fn sparse_index_wraps_and_station_clear_invalidates_candidates() {
+        let mut resume = Resume::new(true);
+        for bucket in 0..300u64 {
+            resume.record_frame(bucket * ORIGIN_BUCKET + 37, true);
+        }
+        let base = 250 * ORIGIN_BUCKET;
+        let written = 300 * ORIGIN_BUCKET;
+        assert_eq!(resume.origins.choose(base, written), 37);
+        assert_eq!(resume.origins.choose(40 * ORIGIN_BUCKET, written), 0);
+        resume.clear_origins();
+        assert_eq!(resume.origins.choose(base, written), 0);
     }
 
     #[test]
