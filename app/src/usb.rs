@@ -665,7 +665,10 @@ mod tests {
         source.end_session();
         source.begin_session();
         assert_eq!(stream.progress().1, consumed);
-        assert_eq!(source.read_file_sector(index, &mut sector), ReadStatus::Ready);
+        assert_eq!(
+            source.read_file_sector(index, &mut sector),
+            ReadStatus::Ready
+        );
         assert_eq!(sector, [0x55; SECTOR_SIZE]);
         let first_fresh = index + (prefix / SECTOR_SIZE) as u32;
         assert_eq!(
