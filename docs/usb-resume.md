@@ -52,11 +52,20 @@ The retained bytes and virtual offsets do not move during drain. On forward cons
 normal writes resume. A connection or station change drops the incomplete framer tail.
 Genuine EOF, body errors and read timeout remain visible during drain.
 
-This is a live radio, not a time-shift recorder. Complete frames prevent byte-level truncation at
-the join but do not guarantee that a new frame's bit reservoir is available. The existing session
-origin is still a byte position, not a frame-aligned or reservoir-independent origin. Audible first-PLAY
-recovery, including STOP and HTTPS PAUSE, remains to be qualified; this integration alone is not
-proof that #47 is resolved.
+This is a live radio, not a time-shift recorder. At a new HTTP body or after discarded frames,
+the producer prefers a frame with `main_data_begin == 0`. It skips at most eight dependent frames
+before accepting a complete frame regardless of the reservoir, avoiding an unbounded wait on
+stations that never reset it. This is a best-effort decoder restart, not a decoding guarantee.
+
+A sparse, bounded index records accepted frame starts (one candidate per 1 KiB bucket, 128 buckets).
+New logical sessions choose a known frame boundary within 4 KiB ahead of the default retained
+origin, preferring a zero-reservoir candidate. If no candidate is available the original byte origin
+is used. The positive displacement is fixed throughout the session, including repeated reads and
+remembered-offset handling. Station change invalidates the index. Existing head retry recognition
+and expired-sector reopening remain in effect. No extra audio cache or USB detach is introduced.
+
+Audible first-PLAY recovery, including STOP and HTTPS PAUSE, remains to be qualified; neither
+structural framing nor the bounded reservoir policy proves audio decoding.
 
 The product disk wrapper recognizes the observed Metronic root/FAT/root/file-head sequence. A new
 such sequence after at least two seconds without a file read (`HEAD_REOPEN_IDLE_LIMIT`, independent of
