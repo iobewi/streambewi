@@ -3,6 +3,7 @@
 > **Deux candidats matériels distincts.** Ce document décrit le **candidat 1** (PR à `720eb7e`) et reste inchangé.
 > Le **candidat 2** (correctif R1-P1, PR à `0e759b7`), campagne arrêtée par l'opérateur, est décrit dans
 > [candidat-2.md](candidat-2.md).
+> Le **candidat 3** (PR à `ac5ab8a`) est décrit dans [candidat-3.md](candidat-3.md).
 
 **Conclusion : Q47-06 est en échec (blocage durable après STOP). La campagne est suspendue à la demande de
 l'opérateur pour soumettre le constat à la revue. La disponibilité du service audio après STOP n'est pas
