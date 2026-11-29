@@ -44,13 +44,19 @@ stable retained bytes within a committed mapping and recovery of the audible ser
 
 ## Inactive consumer and head-only retry (#47)
 
-The network pump waits for room for at most two seconds of continuous saturation
-(`CONSUMER_IDLE_LIMIT`). It then reads and
-discards HTTP body bytes while the window remains full. The retained bytes and virtual offsets do not
-move. On forward consumer progress, normal writes resume (at most one in-flight drain chunk can be
-discarded). This is a live radio, not a time-shift recorder: audio received during prolonged inactivity
-is skipped, and the next append may introduce an MP3 discontinuity. Hardware playback qualification
-is required. Genuine EOF, body errors and read timeout remain visible during drain.
+The network pump uses `iobewi-mp3-framer` for each HTTP body, including during drain.
+Only complete, structurally confirmed MP3 frames are inserted via `try_push_exact()`.
+It reserves room for the maximum buffered framer tail before each normal read; after two seconds
+without sufficient room (`CONSUMER_IDLE_LIMIT`) it consumes the body and discards whole frames.
+The retained bytes and virtual offsets do not move during drain. On forward consumer progress,
+normal writes resume. A connection or station change drops the incomplete framer tail.
+Genuine EOF, body errors and read timeout remain visible during drain.
+
+This is a live radio, not a time-shift recorder. Complete frames prevent byte-level truncation at
+the join but do not guarantee that a new frame's bit reservoir is available. The existing session
+origin is still a byte position, not a frame-aligned or reservoir-independent origin. Audible first-PLAY
+recovery, including STOP and HTTPS PAUSE, remains to be qualified; this integration alone is not
+proof that #47 is resolved.
 
 The product disk wrapper recognizes the observed Metronic root/FAT/root/file-head sequence. A new
 such sequence after at least two seconds without a file read (`HEAD_REOPEN_IDLE_LIMIT`, independent of
