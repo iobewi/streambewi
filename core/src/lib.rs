@@ -168,11 +168,11 @@ impl Resume {
     pub fn shift(&self) -> u64 {
         self.shift
     }
-    pub(crate) fn record_frame(&mut self, position: u64, independent: bool) {
+    pub fn record_frame(&mut self, position: u64, independent: bool) {
         self.origins.record(position, independent);
     }
 
-    pub(crate) fn clear_origins(&mut self) {
+    pub fn clear_origins(&mut self) {
         self.origins = FrameOrigins::new();
         self.origin_delta = 0;
     }
