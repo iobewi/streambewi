@@ -18,6 +18,8 @@ jobs:
         run: node tools/qual/check-catalog.cjs && node --check app/src/ui.js
       - run: cargo +stable clippy -p streambewi-core -p streambewi --locked --target x86_64-unknown-linux-gnu --all-targets -- -D warnings
       - run: cargo +stable test -p streambewi-core -p streambewi --locked --target x86_64-unknown-linux-gnu
+      - run: cargo +stable clippy -p streambewi-core -p streambewi --features opening-diag --locked --target x86_64-unknown-linux-gnu --all-targets -- -D warnings
+      - run: cargo +stable test -p streambewi-core -p streambewi --features opening-diag --locked --target x86_64-unknown-linux-gnu
 
   esp32s3:
     runs-on: ubuntu-latest
@@ -57,6 +59,10 @@ jobs:
       # Same source, instrumentation on: it must keep compiling and linking (bench qualification image).
       - name: Qualification build (instrumentation on)
         run: FEATURES=qual scripts/build-image.sh ci-out/qual
+      - name: Classic qualification without opening diagnostics
+        run: FEATURES=usb-debug,board-devkitc-1 scripts/build-image.sh ci-out/classic
+      - name: Classic qualification with opening diagnostics
+        run: FEATURES=usb-debug,board-devkitc-1,opening-diag scripts/build-image.sh ci-out/opening-diag
       - uses: actions/upload-artifact@v4
         with:
           name: streambewi-esp32s3-ci
