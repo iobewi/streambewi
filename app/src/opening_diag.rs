@@ -76,19 +76,27 @@ impl Trace {
     }
 
     fn push(&mut self, kind: Kind) {
+        self.push_at(kind, Instant::now().as_millis());
+    }
+
+    fn push_at(&mut self, kind: Kind, ms: u64) {
         if self.budget == 0 {
             if self.epoch != 0 && !self.budget_exhausted {
                 self.budget_exhausted = true;
-                self.enqueue(Kind::Outcome("EVENT_BUDGET_EXHAUSTED"));
+                self.enqueue(Kind::Outcome("EVENT_BUDGET_EXHAUSTED"), ms);
             }
             return;
         }
         self.budget -= 1;
-        self.enqueue(kind);
+        self.enqueue(kind, ms);
     }
 
-    fn enqueue(&mut self, kind: Kind) {
-        let ms = Instant::now().as_millis();
+    fn quiet(&self, now: u64) -> bool {
+        !self.command_active
+            && now.saturating_sub(self.last_usb_activity.max(self.last_event)) >= 3000
+    }
+
+    fn enqueue(&mut self, kind: Kind, ms: u64) {
         self.last_event = ms;
         if self
             .records
@@ -198,7 +206,7 @@ fn drain_one() {
     let (record, raw, dropped) = TRACE.lock(|cell| {
         let mut t = cell.borrow_mut();
         let now = Instant::now().as_millis();
-        if t.command_active || now.saturating_sub(t.last_usb_activity.max(t.last_event)) < 3000 {
+        if !t.quiet(now) {
             return (None, None, 0);
         }
         let record = t.records.pop_front();
@@ -257,5 +265,53 @@ pub(crate) async fn drain() -> ! {
     loop {
         Timer::after(Duration::from_millis(100)).await;
         drain_one();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn event_budget_reports_exhaustion_once() {
+        let mut t = Trace::new();
+        t.epoch = 1;
+        t.budget = EVENT_BUDGET;
+        for _ in 0..EVENT_BUDGET + 5 {
+            t.push_at(Kind::Mode("test"), 10);
+        }
+        assert_eq!(t.records.len(), EVENT_BUDGET + 1);
+        assert!(t.budget_exhausted);
+        assert_eq!(t.dropped, 0);
+        let last = t.records.back().unwrap();
+        assert!(matches!(
+            last.kind,
+            Kind::Outcome("EVENT_BUDGET_EXHAUSTED")
+        ));
+        assert_eq!(last.epoch, 1);
+    }
+
+    #[test]
+    fn full_queue_reports_loss_of_budget_marker() {
+        let mut t = Trace::new();
+        t.epoch = 1;
+        for _ in 0..EVENTS {
+            t.enqueue(Kind::Mode("test"), 0);
+        }
+        t.push_at(Kind::Mode("test"), 1);
+        t.push_at(Kind::Mode("test"), 2);
+        assert_eq!(t.dropped, 1);
+        assert!(t.budget_exhausted);
+    }
+
+    #[test]
+    fn exhausted_budget_does_not_make_an_active_reader_quiet() {
+        let mut t = Trace::new();
+        t.last_event = 100;
+        t.last_usb_activity = 5000;
+        assert!(!t.quiet(7999));
+        assert!(t.quiet(8000));
+        t.command_active = true;
+        assert!(!t.quiet(10000));
     }
 }
