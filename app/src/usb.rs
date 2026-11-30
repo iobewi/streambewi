@@ -188,7 +188,10 @@ impl ReadPolicy for StreamReadPolicy {
     fn read_finished(&mut self, _outcome: ReadOutcome) {
         self.stream.finish_audio_command();
         #[cfg(feature = "opening-diag")]
-        opening_diag::record(Kind::Finish);
+        opening_diag::record(Kind::Finish(match _outcome {
+            ReadOutcome::Completed => "Completed",
+            ReadOutcome::Aborted => "Aborted",
+        }));
     }
 
     fn unavailable(&mut self, status: ReadStatus, _sector_elapsed: Duration) -> ReadAction {
