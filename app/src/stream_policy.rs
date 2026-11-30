@@ -124,6 +124,7 @@ struct AudioCommand {
     first: bool,
     pin: u64,
     end_offset: u64,
+    pending_offset: Option<u64>,
     invalidated: bool,
 }
 
@@ -190,6 +191,7 @@ impl Resume {
                 .unwrap_or(stream.written())
                 .max(stream.oldest_position()),
             end_offset: u64::from(end) * SECTOR_SIZE as u64,
+            pending_offset: None,
             invalidated: false,
         });
     }
@@ -265,12 +267,19 @@ impl Resume {
         };
         if let Some(command) = self.command.as_mut() {
             command.pin = pin;
+            command.pending_offset = pending.then_some(offset);
             // A pending retry is not a new opening. Never remap after an
             // unavailable sector, either: MSC may already have sent zeroes.
             command.first = false;
         }
         if ready && self.command.is_some() {
             self.committed = true;
+        }
+    }
+
+    pub(crate) fn abandon_pending_sector(&mut self, stream: &Stream) {
+        if let Some(offset) = self.command.and_then(|command| command.pending_offset) {
+            self.pin_sector(stream, offset, false, false);
         }
     }
 
@@ -441,9 +450,13 @@ impl FileSource for StreamFile<'_> {
                     .saturating_add(r.origin_delta)
                     .saturating_add(offset)
                     .saturating_add(SECTOR_SIZE as u64);
-                let unreachable = end > self.stream.written()
-                    && end > session.read_end.saturating_add(MAX_LEAD_BYTES)
-                    && r.mode == BufferMode::Protected;
+                let written = self.stream.written();
+                let limit = if r.mode == BufferMode::Overwrite {
+                    written.saturating_add(FAR_AHEAD_BYTES)
+                } else {
+                    session.read_end.saturating_add(MAX_LEAD_BYTES)
+                };
+                let unreachable = end > written && end > limit;
                 if unreachable && index < FILE_SECTORS - TAIL_GUARD_SECTORS {
                     let written = self.stream.written();
                     let base = written.saturating_sub(PREBUFFER_BYTES);
@@ -495,6 +508,25 @@ impl FileSource for StreamFile<'_> {
             }
             out.fill(0);
             return ReadStatus::Ready;
+        }
+        // A protected session cannot produce beyond its fixed lead without
+        // a successful read. Do not wait for an impossible sector in READ(10).
+        if let Some(r) = self.resume.as_deref_mut()
+            && r.command_active()
+            && r.mode == BufferMode::Protected
+            && let Some(session) = self.stream.session()
+        {
+            let end = session
+                .base
+                .saturating_add(mapped)
+                .saturating_add(SECTOR_SIZE as u64);
+            if end > self.stream.written()
+                && end > session.read_end.saturating_add(MAX_LEAD_BYTES)
+            {
+                r.pin_sector(self.stream, file_offset, false, false);
+                out.fill(0);
+                return ReadStatus::Expired;
+            }
         }
         let previous_end = self.stream.session().map(|session| session.read_end);
         let mut status = self.stream.read(mapped, out);
