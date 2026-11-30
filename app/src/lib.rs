@@ -15,13 +15,13 @@ macro_rules! mk_static {
     }};
 }
 
-#[cfg(feature = "opening-diag")]
-mod opening_diag;
 pub mod boot_policy;
 pub mod brightness;
 pub mod diag;
 pub mod fetch;
 pub mod logging;
+#[cfg(feature = "opening-diag")]
+mod opening_diag;
 pub mod provisioning;
 pub mod settings;
 pub mod setup;
