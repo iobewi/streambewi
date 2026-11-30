@@ -318,8 +318,14 @@ impl SharedStream {
     /// frees room. Duplicate reads and metadata probes do not.
     /// Return false if the window stayed full for the whole limit.
     pub(crate) async fn wait_for_room(&self, minimum: usize, limit: Duration) -> bool {
-        let started = Instant::now();
+        let mut started = Instant::now();
+        let mut consumed = self.progress().1;
         while self.writable() < minimum {
+            let current = self.progress().1;
+            if current != consumed {
+                consumed = current;
+                started = Instant::now();
+            }
             if started.elapsed() >= limit {
                 return false;
             }
@@ -1435,7 +1441,7 @@ mod tests {
         assert!(
             stream
                 .resume
-                .lock(|r| r.borrow().mode == BufferMode::Overwrite)
+                .lock(|r| r.borrow().mode == BufferMode::Protected)
         );
         for index in 1..=streambewi_core::HEAD_SECTORS {
             assert_eq!(
@@ -1699,7 +1705,7 @@ mod tests {
         assert!(
             stream
                 .resume
-                .lock(|r| r.borrow().mode == BufferMode::Overwrite)
+                .lock(|r| r.borrow().mode == BufferMode::Protected)
         );
         let origin = stream.progress().1 - SECTOR_SIZE as u64;
         let offset = (origin - before) as usize;
