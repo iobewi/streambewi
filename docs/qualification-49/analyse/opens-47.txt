@@ -1,0 +1,15 @@
+== candidat-1.gz: openings with metadata pattern: 13; walked 6; abandoned in head 7
+   walked: ms from first head read to first read beyond 4 KiB: min 169 median 198 max 238
+   abandoned t=11333486 file sectors read=1 last read +28 ms: 261,261
+   abandoned t=11870802 file sectors read=3 last read +84 ms: 261,261-263,261-262
+   abandoned t=11877012 file sectors read=3 last read +74 ms: 261,261-263,261-262
+   abandoned t=11885133 file sectors read=3 last read +82 ms: 261,261-263,261-262
+   abandoned t=12044040 file sectors read=3 last read +82 ms: 261,261-263,261-262
+   abandoned t=12044626 file sectors read=3 last read +70 ms: 261,261-263,261-262
+   abandoned t=12059073 file sectors read=3 last read +69 ms: 261,261-263,261-262
+== candidat-2.gz: openings with metadata pattern: 23; walked 21; abandoned in head 2
+   walked: ms from first head read to first read beyond 4 KiB: min 149 median 178 max 323
+   abandoned t=530958 file sectors read=1 last read +16 ms: 261,261
+   abandoned t=996433 file sectors read=1 last read +38 ms: 261,261
+== candidat-3.gz: openings with metadata pattern: 23; walked 23; abandoned in head 0
+   walked: ms from first head read to first read beyond 4 KiB: min 129 median 155 max 229

@@ -4,6 +4,9 @@
 Recommandation : **maintenir #31 et #33 ouvertes** (section 12). Aucune correction logicielle ; décision au
 mainteneur. Aucune issue fermée, `main` inchangée.
 
+Suites : [analyse des ouvertures abandonnées](analyse/ouvertures-abandonnees.md) et
+[préparation de la clôture](cloture.md).
+
 ## 1. Candidat matériel
 
 | Élément | Valeur |
