@@ -10,7 +10,9 @@ use embassy_time::{Duration, Instant, Timer};
 use embassy_usb::Handler;
 use embassy_usb::{Builder, driver::Driver};
 use iobewi_fat16::{ReadOnlyBlockDevice, ReadStatus, SECTOR_SIZE, VirtualFat16};
-use iobewi_usb_msc::{InquiryIdentity, MscClass, ReadAction, ReadCommand, ReadOutcome, ReadPolicy, State as MscState};
+use iobewi_usb_msc::{
+    InquiryIdentity, MscClass, ReadAction, ReadCommand, ReadOutcome, ReadPolicy, State as MscState,
+};
 
 use crate::provisioning;
 #[cfg(test)]
@@ -148,6 +150,17 @@ impl Drop for StreamReadPolicy {
     }
 }
 
+// The virtual file fills every data cluster; metadata never pins audio.
+fn audio_range(command: ReadCommand) -> Option<(u32, u32)> {
+    let geometry = FAT16_CONFIG.geometry().expect("valid FAT16 config");
+    let first = command.lba.max(geometry.data_start_lba);
+    let end = command
+        .lba
+        .saturating_add(command.blocks)
+        .min(geometry.total_sectors);
+    (first < end).then(|| (first - geometry.data_start_lba, end - geometry.data_start_lba))
+}
+
 impl ReadPolicy for StreamReadPolicy {
     fn command_started(&mut self) {
         self.command_start = Instant::now();
@@ -158,12 +171,8 @@ impl ReadPolicy for StreamReadPolicy {
 
     fn read_started(&mut self, command: ReadCommand) {
         self.command_started();
-        let geometry = FAT16_CONFIG.geometry().expect("valid FAT16 config");
-        if command.blocks > 0
-            && command.lba.saturating_add(command.blocks) > geometry.data_start_lba
-            && command.lba < geometry.total_sectors
-        {
-            self.stream.begin_audio_command();
+        if let Some((first, end)) = audio_range(command) {
+            self.stream.begin_audio_command(first, end);
         }
     }
 
