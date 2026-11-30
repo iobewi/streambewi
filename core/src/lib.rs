@@ -153,6 +153,8 @@ struct AudioCommand {
 ///   audio. A read of sector 0 there is the host reopening the file: the origin returns to sector 0.
 /// - **Later reads** use the same offset-to-stream mapping until the window moves past them (then `Expired`).
 pub struct Resume {
+    #[cfg(feature = "opening-diag")]
+    diagnostic_synthetic: bool,
     pub mode: BufferMode,
     command: Option<AudioCommand>,
     enabled: bool,
@@ -172,6 +174,8 @@ pub struct Resume {
 impl Resume {
     pub const fn new(enabled: bool) -> Self {
         Self {
+            #[cfg(feature = "opening-diag")]
+            diagnostic_synthetic: false,
             mode: BufferMode::Protected,
             command: None,
             enabled,
@@ -392,6 +396,61 @@ impl<'a> StreamFile<'a> {
     }
 }
 
+#[cfg(feature = "opening-diag")]
+#[derive(Clone, Copy, Debug)]
+pub struct OpeningSnapshot {
+    pub base: Option<u64>,
+    pub origin: Option<u64>,
+    pub mapped: Option<u64>,
+    pub shift: u64,
+    pub read_end: u64,
+    pub written: u64,
+    pub oldest: u64,
+    pub mode: BufferMode,
+    pub committed: bool,
+    pub confirmed: bool,
+    pub independent: bool,
+    pub synthetic: bool,
+}
+
+#[cfg(feature = "opening-diag")]
+impl StreamFile<'_> {
+    pub fn opening_snapshot(&self, index: u32) -> OpeningSnapshot {
+        let session = self.stream.session();
+        let resume = self.resume.as_ref();
+        let delta = resume.map_or(0, |r| r.origin_delta);
+        let shift = resume.map_or(0, |r| r.shift);
+        let origin = session.and_then(|s| s.base.checked_add(delta));
+        let mapped = origin.and_then(|p| {
+            p.checked_add((u64::from(index) * SECTOR_SIZE as u64).checked_sub(shift)?)
+        });
+        let (confirmed, independent) = resume
+            .and_then(|r| {
+                let position = origin?;
+                let slot = ((position / ORIGIN_BUCKET) % ORIGIN_SLOTS as u64) as usize;
+                Some((
+                    r.origins.positions[slot] == position,
+                    r.origins.positions[slot] == position && r.origins.independent[slot],
+                ))
+            })
+            .unwrap_or((false, false));
+        OpeningSnapshot {
+            base: session.map(|s| s.base),
+            origin,
+            mapped,
+            shift,
+            read_end: session.map_or(0, |s| s.read_end),
+            written: self.stream.written(),
+            oldest: self.stream.oldest_position(),
+            mode: resume.map_or(BufferMode::Protected, |r| r.mode),
+            committed: resume.is_some_and(|r| r.committed),
+            confirmed,
+            independent,
+            synthetic: resume.is_some_and(|r| r.diagnostic_synthetic),
+        }
+    }
+}
+
 impl FileSource for StreamFile<'_> {
     fn begin_session(&mut self) {
         let session = self.stream.begin_session();
@@ -405,6 +464,10 @@ impl FileSource for StreamFile<'_> {
     }
 
     fn read_file_sector(&mut self, index: u32, out: &mut [u8; SECTOR_SIZE]) -> ReadStatus {
+        #[cfg(feature = "opening-diag")]
+        if let Some(r) = self.resume.as_deref_mut() {
+            r.diagnostic_synthetic = false;
+        }
         let file_offset = index as u64 * SECTOR_SIZE as u64;
         if self
             .resume
@@ -538,6 +601,10 @@ impl FileSource for StreamFile<'_> {
             // answer with zeroes now instead of blocking the MSC for hours.
             if let Some(r) = self.resume.as_deref_mut() {
                 r.pin_sector(self.stream, file_offset, false, false);
+            }
+            #[cfg(feature = "opening-diag")]
+            if let Some(r) = self.resume.as_deref_mut() {
+                r.diagnostic_synthetic = true;
             }
             out.fill(0);
             return ReadStatus::Ready;
