@@ -520,8 +520,7 @@ impl FileSource for StreamFile<'_> {
                 .base
                 .saturating_add(mapped)
                 .saturating_add(SECTOR_SIZE as u64);
-            if end > self.stream.written()
-                && end > session.read_end.saturating_add(MAX_LEAD_BYTES)
+            if end > self.stream.written() && end > session.read_end.saturating_add(MAX_LEAD_BYTES)
             {
                 r.pin_sector(self.stream, file_offset, false, false);
                 out.fill(0);
@@ -593,7 +592,15 @@ mod tests {
         assert_eq!(read(&mut file, index).0, ReadStatus::Expired);
         assert_eq!(file.stream.session(), before);
         assert_eq!(file.resume.as_ref().unwrap().rebases, 0);
-        assert!(file.resume.as_ref().unwrap().command.unwrap().pending_offset.is_none());
+        assert!(
+            file.resume
+                .as_ref()
+                .unwrap()
+                .command
+                .unwrap()
+                .pending_offset
+                .is_none()
+        );
     }
 
     #[test]
@@ -613,7 +620,10 @@ mod tests {
             assert_eq!(status, ReadStatus::Ready);
             if index == 4096 {
                 assert_eq!(data, [0x91; SECTOR_SIZE]);
-                assert_eq!(file.resume.as_ref().unwrap().shift(), u64::from(index) * 512);
+                assert_eq!(
+                    file.resume.as_ref().unwrap().shift(),
+                    u64::from(index) * 512
+                );
                 assert_eq!(file.resume.as_ref().unwrap().rebases, 1);
             } else {
                 assert_eq!(data, [0; SECTOR_SIZE]);
