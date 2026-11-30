@@ -3,6 +3,8 @@
 //! CONFIGURED and the stream is ready (on some boards the USB pins are shared with the serial
 //! port Improv uses).
 
+#[cfg(feature = "opening-diag")]
+use crate::opening_diag::{self, Kind};
 use embassy_futures::join::join3;
 use embassy_sync::{blocking_mutex::raw::CriticalSectionRawMutex, signal::Signal};
 use embassy_time::{Duration, Instant, Timer};
@@ -176,6 +178,8 @@ impl ReadPolicy for StreamReadPolicy {
 
     fn read_started(&mut self, command: ReadCommand) {
         self.command_started();
+        #[cfg(feature = "opening-diag")]
+        opening_diag::record(Kind::Command(command.lba, command.blocks));
         if let Some((first, end)) = audio_range(command) {
             self.stream.begin_audio_command(first, end);
         }
@@ -183,6 +187,8 @@ impl ReadPolicy for StreamReadPolicy {
 
     fn read_finished(&mut self, _outcome: ReadOutcome) {
         self.stream.finish_audio_command();
+        #[cfg(feature = "opening-diag")]
+        opening_diag::record(Kind::Finish);
     }
 
     fn unavailable(&mut self, status: ReadStatus, _sector_elapsed: Duration) -> ReadAction {
@@ -190,6 +196,10 @@ impl ReadPolicy for StreamReadPolicy {
             self.stall.signal(());
         }
         let action = decide(status, self.command_start.elapsed());
+        #[cfg(feature = "opening-diag")]
+        if action == ReadAction::ZeroFill {
+            opening_diag::record(Kind::Outcome("ZeroFill"));
+        }
         if action == ReadAction::ZeroFill && status == ReadStatus::Pending {
             self.stream.abandon_pending_sector();
         }
