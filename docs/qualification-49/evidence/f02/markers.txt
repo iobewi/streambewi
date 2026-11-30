@@ -1,0 +1,8 @@
+added Adroit as id 3; selecting (08:02:16)
+operator: Adroit OK, ready (08:04:26)
+operator r1: sound back, perfect (08:10:12)
+operator r2: '2 OK, ready' (08:13:48)
+operator r3: ok, ready (08:17:20)
+operator r4: NO sound after reset; player shows only file number, stopped; LED green. One PLAY press -> sound back (08:24:22)
+F02 suspended after r4 FAIL; resets used 4/5; session closed 08:26:33
+F03 authorization received (08:27:42)

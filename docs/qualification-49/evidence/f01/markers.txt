@@ -1,0 +1,5 @@
+operator r1: sound came back; time not measured (07:43:28)
+operator r2: sound came back alone, stable ('2 ok'), LED blue to green RAS; ready for r3 (07:50:04). Operator also pasted IDLab timestamped console: r1 rst 08:37:37 / session start 08:37:53; r2 rst 08:43:38 / session start 08:43:44 (operator local time)
+operator r3: '3 OK' (sound back, stable) (07:52:00)
+operator r4: '4 OK' (sound back, stable) (07:58:59)
+operator r5 OK; F02 authorization received (08:01:39)

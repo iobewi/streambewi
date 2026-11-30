@@ -1,0 +1,12 @@
+1796024171210	session open mode=console skipped 2578 buffered bytes, resets already used 0
+1796024257723	console.reset #1 r1 sending, uart offset 152
+1796024257866	console.reset #1 returned after 0.1s
+1796024618317	console.reset #2 r2 sending, uart offset 2734
+1796024618464	console.reset #2 returned after 0.1s
+1796025004073	console.reset #3 r3 sending, uart offset 5313
+1796025004214	console.reset #3 returned after 0.1s
+1796025294524	console.reset #4 r4 sending, uart offset 7819
+1796025294662	console.reset #4 returned after 0.1s
+1796025545913	console.reset #5 r5 sending, uart offset 10246
+1796025546051	console.reset #5 returned after 0.1s
+1796025656984	stop

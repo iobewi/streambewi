@@ -1,0 +1,35 @@
+INFO - streambewi::stream: stream: live=1024896 consumed=944640 lead=80256
+INFO - streambewi::stream: stream: live=1986432 consumed=1906176 lead=80256
+INFO - streambewi::stream: stream: live=2949888 consumed=2869248 lead=80640
+INFO - streambewi::stream: stream: live=3911808 consumed=3831296 lead=80512
+INFO - streambewi::stream: stream: live=4874112 consumed=4793856 lead=80256
+INFO - streambewi::stream: stream: live=5836800 consumed=5756416 lead=80384
+INFO - streambewi::stream: stream: live=6799488 consumed=6718976 lead=80512
+INFO - streambewi::stream: stream: live=7761792 consumed=7681536 lead=80256
+INFO - streambewi::stream: stream: live=8724480 consumed=8644096 lead=80384
+INFO - streambewi::stream: stream: live=9687552 consumed=9607168 lead=80384
+INFO - streambewi::stream: stream: live=10649472 consumed=10569216 lead=80256
+INFO - streambewi::stream: stream: live=11612928 consumed=11532800 lead=80128
+INFO - streambewi::stream: stream: live=12576384 consumed=12495872 lead=80512
+INFO - streambewi::stream: stream: live=13537152 consumed=13456896 lead=80256
+INFO - streambewi::stream: stream: live=14500224 consumed=14419968 lead=80256
+INFO - streambewi::stream: stream: live=15462912 consumed=15382528 lead=80384
+INFO - streambewi::stream: stream: live=16425984 consumed=16345600 lead=80384
+INFO - streambewi::stream: stream: live=17388672 consumed=17308160 lead=80512
+INFO - streambewi::stream: stream: live=18350208 consumed=18269696 lead=80512
+INFO - streambewi::stream: stream: live=19314048 consumed=19233792 lead=80256
+INFO - streambewi::stream: stream: live=20275584 consumed=20195328 lead=80256
+INFO - streambewi::stream: stream: consumer inactive, draining HTTP body
+INFO - streambewi::provisioning: wifi: ready
+INFO - streambewi::stream: net: got IP <ip-carte>/24
+INFO - streambewi::stream: stream: connecting attempt=1 to http://icecast.radiofrance.fr
+INFO - streambewi::status: status: LED green pulsing (state rev 10)
+INFO - streambewi::stream: stream: HTTP status=200 content_length=None chunked=true
+INFO - streambewi::stream: stream: fresh prebuffer accepted, ready
+INFO - streambewi::stream: stream: live=66432 consumed=0 lead=66432
+INFO - streambewi::status: status: LED green steady (state rev 12)
+INFO - streambewi::usb: stream: prebuffer bytes=86784
+INFO - streambewi::usb: usb: enabling MSC for Metronic
+INFO - streambewi::stream: stream: session start live=99072
+INFO - streambewi::stream: stream: live=1023744 consumed=943104 lead=80640
+INFO - streambewi::stream: stream: live=1982976 consumed=1902592 lead=80384

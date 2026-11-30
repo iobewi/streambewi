@@ -1,0 +1,16 @@
+21:23:39 token accepted, mode console generation 2aa542c03f034cf4b4ed87572f30b838
+21:23:40 chip esp32s3 mac <mac-carte> flash 16777216 mode loader
+21:24:03 config BEFORE 9eeca1678a4c0af32d6d45d0d38898e8691bf49403566be0a2d228e5dccf60f0
+21:24:06 0x0..0x9000 matches image: True
+21:26:00 installed app 005b2a99141c4b7e1506b8ed10f017e012f084c3676cf2afcaa745d899c1ed26
+21:26:00 plan {"images": [{"address": 327680, "size": 1241632, "sha256": "f0c52667833c013b021ec2021a1f03104d841ee7df35ad2de933a38fa0ca77ec"}]}
+21:28:56 program_flash single block 176s state Terminée
+21:30:47 READBACK app f0c52667833c013b021ec2021a1f03104d841ee7df35ad2de933a38fa0ca77ec PASS
+21:30:50 0x0..0x9000 UNCHANGED
+21:31:13 config AFTER  9eeca1678a4c0af32d6d45d0d38898e8691bf49403566be0a2d228e5dccf60f0 UNCHANGED
+21:31:13 DELIVERY PASS
+21:31:13 mode now: loader
+21:31:14 back to console: console
+21:31:16 console.reset sent (single)
+21:31:56 boot capture bytes 2348
+exit 0

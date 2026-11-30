@@ -1,0 +1,6 @@
+2.1	unreachable URLError
+16.3	[{"stream": "reconnecting", "system": "running", "usb": "initializing", "wifi": "connected"}, false, 3]
+19.3	unreachable URLError
+20.4	[{"stream": "ready", "system": "running", "usb": "ready", "wifi": "connected"}, false, 3]
+22.5	[{"stream": "ready", "system": "running", "usb": "ready", "wifi": "connected"}, true, 3]
+29.0	[{"stream": "ready", "system": "running", "usb": "ready", "wifi": "connected"}, false, 3]
