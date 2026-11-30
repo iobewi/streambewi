@@ -113,7 +113,8 @@ impl Trace {
     }
 }
 
-static TRACE: Mutex<CriticalSectionRawMutex, RefCell<Trace>> = Mutex::new(RefCell::new(Trace::new()));
+static TRACE: Mutex<CriticalSectionRawMutex, RefCell<Trace>> =
+    Mutex::new(RefCell::new(Trace::new()));
 
 pub(crate) fn open(reason: &'static str) {
     TRACE.lock(|cell| {
@@ -242,19 +243,59 @@ fn drain_one() {
     }
     if let Some(record) = record {
         match record.kind {
-            Kind::Open(reason) => log::info!("OPEN_DIAG epoch={} cmd={} ms={} OPEN reason={reason}", record.epoch, record.command, record.ms),
-            Kind::Command(lba, blocks) => log::info!("OPEN_DIAG epoch={} cmd={} ms={} READ lba={lba} blocks={blocks}", record.epoch, record.command, record.ms),
-            Kind::Finish(outcome) => log::info!("OPEN_DIAG epoch={} cmd={} ms={} FINISH {outcome}", record.epoch, record.command, record.ms),
-            Kind::Snapshot(reason, s) => log::info!("OPEN_DIAG epoch={} cmd={} ms={} SNAP reason={reason} {s:?}", record.epoch, record.command, record.ms),
-            Kind::Sector(index, status, s) => log::info!("OPEN_DIAG epoch={} cmd={} ms={} SECTOR index={index} status={status} {s:?}", record.epoch, record.command, record.ms),
-            Kind::Outcome(outcome) => log::info!("OPEN_DIAG epoch={} cmd={} ms={} OUTCOME {outcome}", record.epoch, record.command, record.ms),
-            Kind::Mode(reason) => log::info!("OPEN_DIAG epoch={} cmd={} ms={} MODE {reason}", record.epoch, record.command, record.ms),
+            Kind::Open(reason) => log::info!(
+                "OPEN_DIAG epoch={} cmd={} ms={} OPEN reason={reason}",
+                record.epoch,
+                record.command,
+                record.ms
+            ),
+            Kind::Command(lba, blocks) => log::info!(
+                "OPEN_DIAG epoch={} cmd={} ms={} READ lba={lba} blocks={blocks}",
+                record.epoch,
+                record.command,
+                record.ms
+            ),
+            Kind::Finish(outcome) => log::info!(
+                "OPEN_DIAG epoch={} cmd={} ms={} FINISH {outcome}",
+                record.epoch,
+                record.command,
+                record.ms
+            ),
+            Kind::Snapshot(reason, s) => log::info!(
+                "OPEN_DIAG epoch={} cmd={} ms={} SNAP reason={reason} {s:?}",
+                record.epoch,
+                record.command,
+                record.ms
+            ),
+            Kind::Sector(index, status, s) => log::info!(
+                "OPEN_DIAG epoch={} cmd={} ms={} SECTOR index={index} status={status} {s:?}",
+                record.epoch,
+                record.command,
+                record.ms
+            ),
+            Kind::Outcome(outcome) => log::info!(
+                "OPEN_DIAG epoch={} cmd={} ms={} OUTCOME {outcome}",
+                record.epoch,
+                record.command,
+                record.ms
+            ),
+            Kind::Mode(reason) => log::info!(
+                "OPEN_DIAG epoch={} cmd={} ms={} MODE {reason}",
+                record.epoch,
+                record.command,
+                record.ms
+            ),
         }
     }
     if let Some(raw) = raw {
         log::info!(
             "OPEN_DIAG_RAW epoch={} cmd={} index={} abs={:?} part={} {}",
-            raw.epoch, raw.command, raw.index, raw.mapped, raw.part, Hex(&raw.bytes)
+            raw.epoch,
+            raw.command,
+            raw.index,
+            raw.mapped,
+            raw.part,
+            Hex(&raw.bytes)
         );
     }
 }
@@ -284,10 +325,7 @@ mod tests {
         assert!(t.budget_exhausted);
         assert_eq!(t.dropped, 0);
         let last = t.records.back().unwrap();
-        assert!(matches!(
-            last.kind,
-            Kind::Outcome("EVENT_BUDGET_EXHAUSTED")
-        ));
+        assert!(matches!(last.kind, Kind::Outcome("EVENT_BUDGET_EXHAUSTED")));
         assert_eq!(last.epoch, 1);
     }
 
