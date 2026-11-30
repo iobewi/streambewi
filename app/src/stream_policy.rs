@@ -208,29 +208,29 @@ impl Resume {
 
     pub(crate) fn session_expired(&self, stream: &Stream) -> bool {
         stream.session().is_some_and(|session| {
-            session.read_end.max(session.base.saturating_add(self.origin_delta))
+            session
+                .read_end
+                .max(session.base.saturating_add(self.origin_delta))
                 < stream.oldest_position()
         })
     }
 
     pub(crate) fn writable(&self, stream: &Stream) -> usize {
-        let pin_allowance = self
-            .command
-            .filter(|command| !command.invalidated)
-            .map_or(RING_CAPACITY as u64, |command| {
+        let pin_allowance = self.command.filter(|command| !command.invalidated).map_or(
+            RING_CAPACITY as u64,
+            |command| {
                 command
                     .pin
                     .saturating_add(RING_CAPACITY as u64)
                     .saturating_sub(stream.written())
-            });
+            },
+        );
         let allowed = if self.overwrite_allowed() {
             RING_CAPACITY as u64
         } else {
             stream.writable() as u64
         };
-        allowed
-            .min(pin_allowance)
-            .min(u64::MAX - stream.written()) as usize
+        allowed.min(pin_allowance).min(u64::MAX - stream.written()) as usize
     }
 
     fn mapped_start(&self, stream: &Stream, offset: u64) -> Option<u64> {
@@ -250,7 +250,11 @@ impl Resume {
     fn pin_sector(&mut self, stream: &Stream, offset: u64, ready: bool, pending: bool) {
         // Keep the requested sector while Pending. Once copied, only the next
         // sector is needed. Unavailable historical sectors do not pin the ring.
-        let next = if pending { offset } else { offset + SECTOR_SIZE as u64 };
+        let next = if pending {
+            offset
+        } else {
+            offset + SECTOR_SIZE as u64
+        };
         let end = self.command.map_or(next, |command| command.end_offset);
         let pin = if next >= end {
             stream.written().saturating_add(RING_CAPACITY as u64)
@@ -514,9 +518,10 @@ impl FileSource for StreamFile<'_> {
         }
         if let Some(r) = self.resume.as_deref_mut() {
             if status == WindowStatus::Ready
-                && self.stream.session().is_some_and(|s| {
-                    previous_end.is_none_or(|end| s.read_end > end)
-                })
+                && self
+                    .stream
+                    .session()
+                    .is_some_and(|s| previous_end.is_none_or(|end| s.read_end > end))
             {
                 r.mode = BufferMode::Protected;
             }
@@ -558,7 +563,10 @@ mod tests {
         assert!(file.stream.try_push_overwrite(&[0x91; 2 * SECTOR_SIZE]));
         assert_eq!(read(&mut file, index).1, [0x91; SECTOR_SIZE]);
         let resume = file.resume.as_deref_mut().unwrap();
-        assert_eq!(resume.command.unwrap().pin, base + u64::from(index + 1) * 512);
+        assert_eq!(
+            resume.command.unwrap().pin,
+            base + u64::from(index + 1) * 512
+        );
         assert_eq!(read(&mut file, index + 1).1, [0x91; SECTOR_SIZE]);
         let resume = file.resume.as_deref_mut().unwrap();
         assert_eq!(resume.mode, BufferMode::Protected);
