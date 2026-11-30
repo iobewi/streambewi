@@ -10,7 +10,7 @@ use embassy_time::{Duration, Instant, Timer};
 use embassy_usb::Handler;
 use embassy_usb::{Builder, driver::Driver};
 use iobewi_fat16::{ReadOnlyBlockDevice, ReadStatus, SECTOR_SIZE, VirtualFat16};
-use iobewi_usb_msc::{InquiryIdentity, MscClass, ReadAction, ReadPolicy, State as MscState};
+use iobewi_usb_msc::{InquiryIdentity, MscClass, ReadAction, ReadCommand, ReadOutcome, ReadPolicy, State as MscState};
 
 use crate::provisioning;
 #[cfg(test)]
@@ -154,6 +154,21 @@ impl ReadPolicy for StreamReadPolicy {
         if let Some(total) = self.zeros.command() {
             log::warn!("usb: ZEROFILL series ended: {} sectors", total);
         }
+    }
+
+    fn read_started(&mut self, command: ReadCommand) {
+        self.command_started();
+        let geometry = FAT16_CONFIG.geometry().expect("valid FAT16 config");
+        if command.blocks > 0
+            && command.lba.saturating_add(command.blocks) > geometry.data_start_lba
+            && command.lba < geometry.total_sectors
+        {
+            self.stream.begin_audio_command();
+        }
+    }
+
+    fn read_finished(&mut self, _outcome: ReadOutcome) {
+        self.stream.finish_audio_command();
     }
 
     fn unavailable(&mut self, status: ReadStatus, _sector_elapsed: Duration) -> ReadAction {
