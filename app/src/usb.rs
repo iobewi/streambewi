@@ -190,6 +190,9 @@ impl ReadPolicy for StreamReadPolicy {
             self.stall.signal(());
         }
         let action = decide(status, self.command_start.elapsed());
+        if action == ReadAction::ZeroFill && status == ReadStatus::Pending {
+            self.stream.abandon_pending_sector();
+        }
         if action == ReadAction::ZeroFill
             && let Some(n) = self.zeros.sector()
         {
