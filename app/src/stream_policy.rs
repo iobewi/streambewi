@@ -578,6 +578,71 @@ mod tests {
     use iobewi_fat16::VirtualFat16;
 
     #[test]
+    fn protected_command_refuses_unreachable_future_without_remapping() {
+        let mut stream = tagged(RING_CAPACITY);
+        let mut resume = Resume::new(true);
+        let mut file = StreamFile::with_resume(&mut stream, &mut resume);
+        file.begin_session();
+        assert_eq!(read(&mut file, 8).0, ReadStatus::Ready);
+        let before = file.stream.session();
+        let index = 200;
+        file.resume
+            .as_deref_mut()
+            .unwrap()
+            .begin_audio_command(file.stream, index, index + 1);
+        assert_eq!(read(&mut file, index).0, ReadStatus::Expired);
+        assert_eq!(file.stream.session(), before);
+        assert_eq!(file.resume.as_ref().unwrap().rebases, 0);
+        assert!(file.resume.as_ref().unwrap().command.unwrap().pending_offset.is_none());
+    }
+
+    #[test]
+    fn overwrite_initial_remembered_offset_rebases_but_tail_does_not() {
+        for index in [4096, FILE_SECTORS - 1] {
+            let mut stream = tagged(RING_CAPACITY);
+            let mut resume = Resume::new(true);
+            let mut file = StreamFile::with_resume(&mut stream, &mut resume);
+            file.begin_session();
+            assert!(file.stream.try_push_overwrite(&vec![0x91; RING_CAPACITY]));
+            let base = file.stream.written() - PREBUFFER_BYTES;
+            let resume = file.resume.as_deref_mut().unwrap();
+            resume.mode = BufferMode::Overwrite;
+            resume.record_frame(base, true);
+            resume.begin_audio_command(file.stream, index, index + 1);
+            let (status, data) = read(&mut file, index);
+            assert_eq!(status, ReadStatus::Ready);
+            if index == 4096 {
+                assert_eq!(data, [0x91; SECTOR_SIZE]);
+                assert_eq!(file.resume.as_ref().unwrap().shift(), u64::from(index) * 512);
+                assert_eq!(file.resume.as_ref().unwrap().rebases, 1);
+            } else {
+                assert_eq!(data, [0; SECTOR_SIZE]);
+                assert_eq!(file.resume.as_ref().unwrap().rebases, 0);
+            }
+        }
+    }
+
+    #[test]
+    fn abandoned_pending_sector_releases_its_pin() {
+        let mut stream = tagged(RING_CAPACITY);
+        let mut resume = Resume::new(true);
+        let mut file = StreamFile::with_resume(&mut stream, &mut resume);
+        file.begin_session();
+        let index = 128;
+        file.resume
+            .as_deref_mut()
+            .unwrap()
+            .begin_audio_command(file.stream, index, index + 2);
+        assert_eq!(read(&mut file, index).0, ReadStatus::Pending);
+        let resume = file.resume.as_deref_mut().unwrap();
+        let pin = resume.command.unwrap().pin;
+        resume.abandon_pending_sector(file.stream);
+        assert_eq!(resume.command.unwrap().pin, pin + SECTOR_SIZE as u64);
+        assert!(resume.command.unwrap().pending_offset.is_none());
+        assert!(!resume.may_rebase());
+    }
+
+    #[test]
     fn hybrid_pending_and_copied_sectors_advance_protection() {
         let mut stream = tagged(RING_CAPACITY);
         let mut resume = Resume::new(true);
