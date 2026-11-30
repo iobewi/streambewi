@@ -6,10 +6,12 @@ use embassy_time::{Duration, Instant, Timer};
 use heapless::Deque;
 use streambewi_core::OpeningSnapshot;
 
-const EVENTS: usize = 96;
-const RAW_SECTORS: usize = 8;
-const RAW_QUEUE: usize = 16;
-const EVENT_BUDGET: usize = 48;
+// The audio ring and linker stack have priority over diagnostic history.
+const EVENTS: usize = 24;
+const RAW_SECTORS: usize = 4;
+const RAW_QUEUE: usize = 4;
+const EVENT_BUDGET: usize = 20;
+const RAW_CHUNK: usize = 32;
 
 #[derive(Clone, Copy, Debug)]
 pub(crate) enum Kind {
@@ -47,6 +49,9 @@ struct Trace {
     budget_exhausted: bool,
     last_pending: Option<u32>,
     last_event: u64,
+    last_usb_activity: u64,
+    command_active: bool,
+    raw_part: usize,
     records: Deque<Record, EVENTS>,
     raw: Deque<Raw, RAW_QUEUE>,
 }
@@ -62,6 +67,9 @@ impl Trace {
             budget_exhausted: false,
             last_pending: None,
             last_event: 0,
+            last_usb_activity: 0,
+            command_active: false,
+            raw_part: 0,
             records: Deque::new(),
             raw: Deque::new(),
         }
@@ -114,9 +122,18 @@ pub(crate) fn open(reason: &'static str) {
 pub(crate) fn record(kind: Kind) {
     TRACE.lock(|cell| {
         let mut t = cell.borrow_mut();
-        if matches!(kind, Kind::Command(..)) {
-            t.command = t.command.wrapping_add(1);
-            t.last_pending = None;
+        match kind {
+            Kind::Command(..) => {
+                t.command = t.command.wrapping_add(1);
+                t.last_pending = None;
+                t.command_active = true;
+                t.last_usb_activity = Instant::now().as_millis();
+            }
+            Kind::Finish(_) => {
+                t.command_active = false;
+                t.last_usb_activity = Instant::now().as_millis();
+            }
+            _ => {}
         }
         t.push(kind);
     });
@@ -130,6 +147,7 @@ pub(crate) fn sector(
 ) {
     TRACE.lock(|cell| {
         let mut t = cell.borrow_mut();
+        t.last_usb_activity = Instant::now().as_millis();
         if result == "Pending" && t.last_pending == Some(index) {
             return;
         }
@@ -165,39 +183,79 @@ impl fmt::Display for Hex<'_> {
     }
 }
 
-/// Drain outside the USB and stream locks, after a quiet period. Limit each
-/// poll to one record or one raw sector. The capture is diagnostic, not wire proof.
+/// Extract at most one small payload chunk per poll. Never move a whole raw
+/// sector into the async future or emit a burst of eight log lines.
+struct RawChunk {
+    epoch: u32,
+    command: u32,
+    index: u32,
+    mapped: Option<u64>,
+    part: usize,
+    bytes: [u8; RAW_CHUNK],
+}
+
+fn drain_one() {
+    let (record, raw, dropped) = TRACE.lock(|cell| {
+        let mut t = cell.borrow_mut();
+        let now = Instant::now().as_millis();
+        if t.command_active || now.saturating_sub(t.last_usb_activity.max(t.last_event)) < 3000 {
+            return (None, None, 0);
+        }
+        let record = t.records.pop_front();
+        let raw = if record.is_none() {
+            let part = t.raw_part;
+            let chunk = t.raw.front().map(|raw| {
+                let mut bytes = [0; RAW_CHUNK];
+                bytes.copy_from_slice(&raw.bytes[part * RAW_CHUNK..(part + 1) * RAW_CHUNK]);
+                RawChunk {
+                    epoch: raw.epoch,
+                    command: raw.command,
+                    index: raw.index,
+                    mapped: raw.mapped,
+                    part,
+                    bytes,
+                }
+            });
+            if chunk.is_some() {
+                t.raw_part += 1;
+                if t.raw_part == 512 / RAW_CHUNK {
+                    t.raw.pop_front();
+                    t.raw_part = 0;
+                }
+            }
+            chunk
+        } else {
+            None
+        };
+        (record, raw, core::mem::take(&mut t.dropped))
+    });
+    if dropped != 0 {
+        log::warn!("OPEN_DIAG dropped={dropped}");
+    }
+    if let Some(record) = record {
+        match record.kind {
+            Kind::Open(reason) => log::info!("OPEN_DIAG epoch={} cmd={} ms={} OPEN reason={reason}", record.epoch, record.command, record.ms),
+            Kind::Command(lba, blocks) => log::info!("OPEN_DIAG epoch={} cmd={} ms={} READ lba={lba} blocks={blocks}", record.epoch, record.command, record.ms),
+            Kind::Finish(outcome) => log::info!("OPEN_DIAG epoch={} cmd={} ms={} FINISH {outcome}", record.epoch, record.command, record.ms),
+            Kind::Snapshot(reason, s) => log::info!("OPEN_DIAG epoch={} cmd={} ms={} SNAP reason={reason} {s:?}", record.epoch, record.command, record.ms),
+            Kind::Sector(index, status, s) => log::info!("OPEN_DIAG epoch={} cmd={} ms={} SECTOR index={index} status={status} {s:?}", record.epoch, record.command, record.ms),
+            Kind::Outcome(outcome) => log::info!("OPEN_DIAG epoch={} cmd={} ms={} OUTCOME {outcome}", record.epoch, record.command, record.ms),
+            Kind::Mode(reason) => log::info!("OPEN_DIAG epoch={} cmd={} ms={} MODE {reason}", record.epoch, record.command, record.ms),
+        }
+    }
+    if let Some(raw) = raw {
+        log::info!(
+            "OPEN_DIAG_RAW epoch={} cmd={} index={} abs={:?} part={} {}",
+            raw.epoch, raw.command, raw.index, raw.mapped, raw.part, Hex(&raw.bytes)
+        );
+    }
+}
+
+/// Drain outside USB/stream locks only after actual READ(10) inactivity.
+/// A subsequent STOP may be needed to retrieve a successful opening.
 pub(crate) async fn drain() -> ! {
     loop {
         Timer::after(Duration::from_millis(100)).await;
-        let (record, raw, dropped) = TRACE.lock(|cell| {
-            let mut t = cell.borrow_mut();
-            if Instant::now().as_millis().saturating_sub(t.last_event) < 3000 {
-                return (None, None, 0);
-            }
-            let record = t.records.pop_front();
-            let raw = if record.is_none() { t.raw.pop_front() } else { None };
-            (record, raw, core::mem::take(&mut t.dropped))
-        });
-        if dropped != 0 {
-            log::warn!("OPEN_DIAG dropped={dropped}");
-        }
-        if let Some(record) = record {
-            // Explicit field formatting also keeps the event schema stable.
-            match record.kind {
-                Kind::Open(reason) => log::info!("OPEN_DIAG epoch={} cmd={} ms={} OPEN reason={reason}", record.epoch, record.command, record.ms),
-                Kind::Command(lba, blocks) => log::info!("OPEN_DIAG epoch={} cmd={} ms={} READ lba={lba} blocks={blocks}", record.epoch, record.command, record.ms),
-                Kind::Finish(outcome) => log::info!("OPEN_DIAG epoch={} cmd={} ms={} FINISH {outcome}", record.epoch, record.command, record.ms),
-                Kind::Snapshot(reason, s) => log::info!("OPEN_DIAG epoch={} cmd={} ms={} SNAP reason={reason} {s:?}", record.epoch, record.command, record.ms),
-                Kind::Sector(index, status, s) => log::info!("OPEN_DIAG epoch={} cmd={} ms={} SECTOR index={index} status={status} {s:?}", record.epoch, record.command, record.ms),
-                Kind::Outcome(outcome) => log::info!("OPEN_DIAG epoch={} cmd={} ms={} OUTCOME {outcome}", record.epoch, record.command, record.ms),
-                Kind::Mode(reason) => log::info!("OPEN_DIAG epoch={} cmd={} ms={} MODE {reason}", record.epoch, record.command, record.ms),
-            }
-        }
-        if let Some(raw) = raw {
-            for (part, bytes) in raw.bytes.chunks(64).enumerate() {
-                log::info!("OPEN_DIAG_RAW epoch={} cmd={} index={} abs={:?} part={} {}", raw.epoch, raw.command, raw.index, raw.mapped, part, Hex(bytes));
-            }
-        }
+        drain_one();
     }
 }
