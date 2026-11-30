@@ -116,7 +116,7 @@ impl FrameOrigins {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) enum BufferMode {
+pub enum BufferMode {
     Protected,
     Overwrite,
 }
@@ -153,7 +153,7 @@ struct AudioCommand {
 ///   audio. A read of sector 0 there is the host reopening the file: the origin returns to sector 0.
 /// - **Later reads** use the same offset-to-stream mapping until the window moves past them (then `Expired`).
 pub struct Resume {
-    pub(crate) mode: BufferMode,
+    pub mode: BufferMode,
     command: Option<AudioCommand>,
     enabled: bool,
     origins: FrameOrigins,
@@ -184,7 +184,7 @@ impl Resume {
             last_index: 0,
         }
     }
-    pub(crate) fn begin_audio_command(&mut self, stream: &Stream, first: u32, end: u32) {
+    pub fn begin_audio_command(&mut self, stream: &Stream, first: u32, end: u32) {
         let offset = u64::from(first) * SECTOR_SIZE as u64;
         self.command = Some(AudioCommand {
             first: true,
@@ -198,19 +198,19 @@ impl Resume {
         });
     }
 
-    pub(crate) fn finish_audio_command(&mut self) {
+    pub fn finish_audio_command(&mut self) {
         self.command = None;
     }
 
-    pub(crate) fn command_active(&self) -> bool {
+    pub fn command_active(&self) -> bool {
         self.command.is_some()
     }
 
-    pub(crate) fn overwrite_allowed(&self) -> bool {
+    pub fn overwrite_allowed(&self) -> bool {
         self.mode == BufferMode::Overwrite
     }
 
-    pub(crate) fn session_expired(&self, stream: &Stream) -> bool {
+    pub fn session_expired(&self, stream: &Stream) -> bool {
         stream.session().is_some_and(|session| {
             session
                 .read_end
@@ -219,7 +219,7 @@ impl Resume {
         })
     }
 
-    pub(crate) fn writable(&self, stream: &Stream) -> usize {
+    pub fn writable(&self, stream: &Stream) -> usize {
         let pin_allowance = self.command.filter(|command| !command.invalidated).map_or(
             RING_CAPACITY as u64,
             |command| {
@@ -279,7 +279,7 @@ impl Resume {
         }
     }
 
-    pub(crate) fn abandon_pending_sector(&mut self, stream: &Stream) {
+    pub fn abandon_pending_sector(&mut self, stream: &Stream) {
         if let Some(offset) = self.command.and_then(|command| command.pending_offset) {
             self.pin_sector(stream, offset, false, false);
         }
@@ -303,7 +303,7 @@ impl Resume {
         self.invalidate_command();
     }
 
-    pub(crate) fn invalidate_command(&mut self) {
+    pub fn invalidate_command(&mut self) {
         if let Some(command) = self.command.as_mut() {
             command.invalidated = true;
         }

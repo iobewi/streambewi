@@ -487,7 +487,7 @@ mod tests {
         fill_window(stream, 0x55);
         embassy_futures::block_on(crate::stream::feed_test_mp3(stream, 300, 0x42));
         let unpinned = stream.writable();
-        assert_eq!(unpinned, crate::stream_policy::RING_CAPACITY);
+        assert_eq!(unpinned, streambewi_core::RING_CAPACITY);
         let stall = Box::leak(Box::new(Signal::new()));
         let mut policy = StreamReadPolicy::new(stream, stall);
         let head = FAT16_CONFIG.geometry().unwrap().data_start_lba;
