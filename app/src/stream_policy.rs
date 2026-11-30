@@ -123,6 +123,7 @@ pub(crate) enum BufferMode {
 struct AudioCommand {
     first: bool,
     pin: u64,
+    end_offset: u64,
     invalidated: bool,
 }
 
@@ -180,10 +181,12 @@ impl Resume {
             last_index: 0,
         }
     }
-    pub(crate) fn begin_audio_command(&mut self, stream: &Stream) {
+    pub(crate) fn begin_audio_command(&mut self, stream: &Stream, first: u32, end: u32) {
+        let offset = u64::from(first) * SECTOR_SIZE as u64;
         self.command = Some(AudioCommand {
             first: true,
-            pin: stream.oldest_position(),
+            pin: self.mapped_start(stream, offset).unwrap_or(stream.written()),
+            end_offset: u64::from(end) * SECTOR_SIZE as u64,
             invalidated: false,
         });
     }
@@ -197,13 +200,17 @@ impl Resume {
     }
 
     pub(crate) fn overwrite_allowed(&self) -> bool {
-        self.mode == BufferMode::Overwrite && self.command.is_none()
+        self.mode == BufferMode::Overwrite
+    }
+
+    pub(crate) fn session_expired(&self, stream: &Stream) -> bool {
+        stream.session().is_some_and(|session| {
+            session.read_end.max(session.base.saturating_add(self.origin_delta))
+                < stream.oldest_position()
+        })
     }
 
     pub(crate) fn writable(&self, stream: &Stream) -> usize {
-        if self.overwrite_allowed() {
-            return (RING_CAPACITY as u64).min(u64::MAX - stream.written()) as usize;
-        }
         let pin_allowance = self
             .command
             .filter(|command| !command.invalidated)
@@ -213,7 +220,14 @@ impl Resume {
                     .saturating_add(RING_CAPACITY as u64)
                     .saturating_sub(stream.written())
             });
-        stream.writable().min(pin_allowance as usize)
+        let allowed = if self.overwrite_allowed() {
+            RING_CAPACITY as u64
+        } else {
+            stream.writable() as u64
+        };
+        allowed
+            .min(pin_allowance)
+            .min(u64::MAX - stream.written()) as usize
     }
 
     fn mapped_start(&self, stream: &Stream, offset: u64) -> Option<u64> {
@@ -230,14 +244,26 @@ impl Resume {
             .is_none_or(|command| command.first && !command.invalidated)
     }
 
-    fn pin_sector(&mut self, stream: &Stream, offset: u64) {
-        let pin = self.mapped_start(stream, offset)
-            .unwrap_or(stream.oldest_position())
-            .max(stream.oldest_position())
-            .min(stream.written());
+    fn pin_sector(&mut self, stream: &Stream, offset: u64, ready: bool, pending: bool) {
+        // Keep the requested sector while Pending. Once copied, only the next
+        // sector is needed. Unavailable historical sectors do not pin the ring.
+        let next = if pending { offset } else { offset + SECTOR_SIZE as u64 };
+        let end = self.command.map_or(next, |command| command.end_offset);
+        let pin = if next >= end {
+            stream.written().saturating_add(RING_CAPACITY as u64)
+        } else {
+            self.mapped_start(stream, next)
+                .unwrap_or(stream.written())
+                .max(stream.oldest_position())
+        };
         if let Some(command) = self.command.as_mut() {
             command.pin = pin;
+            // A pending retry is not a new opening. Never remap after an
+            // unavailable sector, either: MSC may already have sent zeroes.
             command.first = false;
+        }
+        if ready && self.command.is_some() {
+            self.committed = true;
         }
     }
 
@@ -404,7 +430,9 @@ impl FileSource for StreamFile<'_> {
                     .saturating_add(r.origin_delta)
                     .saturating_add(offset)
                     .saturating_add(SECTOR_SIZE as u64);
-                let unreachable = end > session.read_end.saturating_add(MAX_LEAD_BYTES);
+                let unreachable = end > self.stream.written()
+                    && end > session.read_end.saturating_add(MAX_LEAD_BYTES)
+                    && r.mode == BufferMode::Protected;
                 if unreachable && index < FILE_SECTORS - TAIL_GUARD_SECTORS {
                     let written = self.stream.written();
                     let base = written.saturating_sub(PREBUFFER_BYTES);
@@ -435,7 +463,7 @@ impl FileSource for StreamFile<'_> {
                         let session = self.stream.begin_session();
                         r.new_session(session.base, self.stream.written());
                     } else {
-                        r.pin_sector(self.stream, file_offset);
+                        r.pin_sector(self.stream, file_offset, false, false);
                         out.fill(0);
                         return ReadStatus::Expired;
                     }
@@ -452,7 +480,7 @@ impl FileSource for StreamFile<'_> {
             // Probe far beyond the live edge (e.g. Windows reading the file tail):
             // answer with zeroes now instead of blocking the MSC for hours.
             if let Some(r) = self.resume.as_deref_mut() {
-                r.pin_sector(self.stream, file_offset);
+                r.pin_sector(self.stream, file_offset, false, false);
             }
             out.fill(0);
             return ReadStatus::Ready;
@@ -485,7 +513,12 @@ impl FileSource for StreamFile<'_> {
             {
                 r.mode = BufferMode::Protected;
             }
-            r.pin_sector(self.stream, file_offset);
+            r.pin_sector(
+                self.stream,
+                file_offset,
+                status == WindowStatus::Ready,
+                status == WindowStatus::Pending,
+            );
         }
         match status {
             WindowStatus::Ready => ReadStatus::Ready,
