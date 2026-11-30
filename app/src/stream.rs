@@ -1536,6 +1536,9 @@ mod tests {
                     }
                     buf[..388].fill(0x77);
                     buf[..4].copy_from_slice(&[0xff, 0xfb, 0x94, 0]);
+                    // Independent first frame: this test isolates the mode switch,
+                    // not the separate reservoir restart policy of FrameJoin.
+                    buf[4..6].fill(0);
                     buf[384..388].copy_from_slice(&[0xff, 0xfb, 0x94, 0]);
                     Ok(388)
                 }
