@@ -4,6 +4,9 @@ version = "0.1.0"
 edition = "2024"
 publish = false
 
+[features]
+opening-diag = []
+
 [dependencies]
 iobewi-fat16 = { git = "https://github.com/iobewi/rust-mcu-libs", rev = "2f691993fe01ab3698d22d179323016814eab4a2" }
 iobewi-rolling-stream = { git = "https://github.com/iobewi/rust-mcu-libs", rev = "2f691993fe01ab3698d22d179323016814eab4a2" }
