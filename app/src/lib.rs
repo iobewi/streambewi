@@ -15,6 +15,8 @@ macro_rules! mk_static {
     }};
 }
 
+#[cfg(feature = "opening-diag")]
+mod opening_diag;
 pub mod boot_policy;
 pub mod brightness;
 pub mod diag;
@@ -119,11 +121,14 @@ pub async fn run<T, B, Btn, R, W, D, F, C, S>(
         )
         .await;
     };
-    join(join3(provisioning_fut, recovery_fut, services), async {
+    let product = join(join3(provisioning_fut, recovery_fut, services), async {
         match usb {
             Some(port) => usb::serve(port).await,
             None => core::future::pending::<()>().await,
         }
-    })
-    .await;
+    });
+    #[cfg(feature = "opening-diag")]
+    join(product, opening_diag::drain()).await;
+    #[cfg(not(feature = "opening-diag"))]
+    product.await;
 }
