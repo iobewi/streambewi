@@ -1,0 +1,23 @@
+INFO - streambewi::stream: stream: live=8075904 consumed=8012864 lead=63040
+INFO - streambewi::stream: stream: live=10088928 consumed=10017856 lead=71072
+INFO - streambewi::stream: stream: live=12021888 consumed=11953216 lead=68672
+INFO - streambewi::stream: stream: live=14112000 consumed=14044224 lead=67776
+INFO - streambewi::stream: stream: live=16207296 consumed=16139328 lead=67968
+INFO - streambewi::stream: stream: live=18308256 consumed=18240576 lead=67680
+INFO - streambewi::stream: stream: live=20405472 consumed=20341824 lead=63648
+INFO - streambewi::stream: stream: live=22414080 consumed=22352960 lead=61120
+INFO - streambewi::stream: stream: live=24387072 consumed=24323136 lead=63936
+INFO - streambewi::stream: stream: live=26218080 consumed=26158144 lead=59936
+INFO - streambewi::stream: stream: live=28140672 consumed=28079168 lead=61504
+INFO - streambewi::stream: stream: live=29998176 consumed=29942848 lead=55328
+INFO - streambewi::stream: stream: live=31900800 consumed=31839296 lead=61504
+INFO - streambewi::stream: stream: live=33881088 consumed=33817664 lead=63424
+INFO - streambewi::stream: stream: live=35765280 consumed=35706944 lead=58336
+INFO - streambewi::stream: stream: live=37549248 consumed=37495872 lead=53376
+INFO - streambewi::usb: usb: stream stalled, leaving the bus
+INFO - streambewi::usb: usb: stream back, rejoining the bus
+INFO - streambewi::stream: stream: session kept across the reconnection
+INFO - streambewi::stream: stream: consumer inactive, draining HTTP body
+INFO - streambewi::stream: stream: REBASE on read of sector 0 base Some(54176) -> Some(39139616) live=39205152
+INFO - streambewi::stream: stream: consumer active, discarded=28992 bytes
+INFO - streambewi::stream: stream: live=39229536 consumed=39156832 lead=72704

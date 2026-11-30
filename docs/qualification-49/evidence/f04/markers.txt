@@ -1,0 +1,4 @@
+F04 ready 08:48:10 offset=78
+operator: 'first stop not functional' (08:49:54)
+operator: 1st PLAY nothing, 2nd PLAY nothing (reported); 3rd PLAY: still no sound (08:51:47)
+operator: THIRD PLAY restarted the music, sound is there (reported 08:54:13)

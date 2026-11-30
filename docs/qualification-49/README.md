@@ -1,6 +1,6 @@
 # Qualification complémentaire MSC / streaming VBR (#49, pour #31 et #33)
 
-**État : campagne en cours.** F01 PASS, F02 FAIL, F03 à F06 à exécuter. Aucune correction logicielle ; décision
+**État : campagne en cours.** F01 PASS, F02 FAIL, F03 PASS, F04 FAIL, F05 et F06 à exécuter. Aucune correction logicielle ; décision
 globale après la campagne. #31, #33 et #49 restent ouvertes.
 
 ## 1. Candidat matériel
@@ -123,13 +123,47 @@ au moins 2 s, et une origine plus récente disponible.
 
 Preuves : [`evidence/f02/`](evidence/f02/).
 
-## 7. Écarts au protocole
+## 7. F03 — 15 minutes de lecture VBR : PASS
+
+Début de la fenêtre à 08:28:09 (poste), sur une lecture déjà en cours depuis la récupération de F02. Jusqu'au
+relevé de +899 s : aucune ligne autre que les relevés de progression ; avance 53 376 à 71 072 octets ; débit de
+l'ordre de 262 kbit/s. Opérateur : « son stable, LED verte fixe ».
+
+**Incident après la fenêtre**, daté par la [console IDLab](evidence/console-idlab-f03-f04.txt) : détachement sur
+famine à 09:44:03 (console), environ 15 min 54 s après le début, rattachement à 09:44:05, réouverture au secteur 0
+et lecture à 09:44:07. D'après le code, ce détachement suit une lecture en attente avec un producteur silencieux
+depuis au moins 2 s. Aucune perte Wi-Fi ni erreur ou reconnexion HTTP journalisée. Cause de l'interruption des
+données inconnue. Aucune intervention signalée ; l'opérateur n'a pas rapporté de coupure audible et ne l'a pas
+exclue expressément. Signature différente de l'arrêt historique de #33. Preuves : [`evidence/f03/`](evidence/f03/).
+
+## 8. F04 — STOP en VBR : FAIL au premier cycle
+
+| Heure console | Trace | Opérateur |
+|---|---|---|
+| 09:48:25 | `consumer inactive` (STOP) | STOP |
+| 09:49:26 | `REBASE on read of sector 0` ; lecture arrêtée, drain à 09:49:28 | 1er PLAY : aucun son |
+| 09:49:37 | **`REBASE on explicit head retry`** ; arrêt, drain à 09:49:40 | 2e PLAY : aucun son |
+| 09:52:10 | **`REBASE on explicit head retry`** ; lecture continue | 3e PLAY : son revenu |
+
+L'association entre appuis et ouvertures repose sur l'ordre rapporté par l'opérateur ; la trace compte des
+ouvertures. Le son après le 3e PLAY a d'abord été signalé absent, puis confirmé. Après la troisième ouverture,
+1 999 360 puis 1 841 152 octets consommés en deux intervalles de 60 s. Aucun `WARN`, `ERROR`, détachement,
+`ZEROFILL` ni redémarrage. Quatre cycles non exécutés.
+
+**Établi :** d'après les conditions de `retry_head`, chacune des deux premières ouvertures s'est limitée à la zone
+de début (8 secteurs au plus). **Le nouvel essai s'est déclenché au 2e PLAY sans rétablir le son**, puis au 3e avec
+récupération : son déclenchement ne garantit pas la reprise. La reprise au premier PLAY n'est pas assurée.
+**Non établi :** la cause des abandons. F02 et F04 sont survenus sur Adroit, qui diffère du CBR par le format, le
+débit, le contenu et le serveur ; aucune causalité du VBR n'est établie.
+Preuves : [`evidence/f04/`](evidence/f04/).
+
+## 9. Écarts au protocole
 
 1. Le 30/11 vers 07:31, l'exécutant a pris le contrôle exclusif de la carte et lu la console **avant
    autorisation**, avant d'avoir lu les consignes IDLab pour agents. Une capture lancée pour la validation nominale
    de #47 tournait aussi encore. Aucune commande envoyée à la carte ; capture arrêtée.
 2. Firmware nominal au lieu de l'instrumenté prévu par le mandat (l'issue #49 admet les deux).
 3. Durées de lecture avant reset supérieures aux durées annoncées, selon le rythme des échanges.
-4. F02 arrêté après le reset 4 ; le cinquième n'a pas été exécuté.
+4. F02 arrêté après le reset 4 ; le cinquième n'a pas été exécuté. F04 arrêté au premier cycle.
 5. Les jetons de carte ont transité par la conversation et, avant F01, par des variables d'environnement en ligne de
    commande ; ils sont à révoquer en fin de campagne.

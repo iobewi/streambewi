@@ -1,0 +1,3 @@
+F03 start 08:28:09 epoch 1796027289 offset=76
+F03 end 08:44:35 elapsed 986s
+operator F03: sound stable, LED steady green (brief cut at the end not explicitly reported). F04 authorization received (08:47:37)

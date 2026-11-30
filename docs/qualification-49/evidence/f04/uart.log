@@ -1,0 +1,14 @@
+INFO - streambewi::stream: stream: live=46681248 consumed=46601312 lead=79936
+INFO - streambewi::stream: stream: consumer inactive, draining HTTP body
+INFO - streambewi::stream: stream: REBASE on read of sector 0 base Some(39139616) -> Some(47118080) live=47183616
+INFO - streambewi::stream: stream: consumer active, discarded=2149920 bytes
+INFO - streambewi::stream: stream: live=47183616 consumed=47119968 lead=63648
+INFO - streambewi::stream: stream: consumer inactive, draining HTTP body
+INFO - streambewi::stream: stream: REBASE on explicit head retry
+INFO - streambewi::stream: stream: consumer active, discarded=357504 bytes
+INFO - streambewi::stream: stream: consumer inactive, draining HTTP body
+INFO - streambewi::stream: stream: REBASE on explicit head retry
+INFO - streambewi::stream: stream: consumer active, discarded=4979712 bytes
+INFO - streambewi::stream: stream: live=47218944 consumed=47156256 lead=62688
+INFO - streambewi::stream: stream: live=49219008 consumed=49155616 lead=63392
+INFO - streambewi::stream: stream: live=51046128 consumed=50996768 lead=49360

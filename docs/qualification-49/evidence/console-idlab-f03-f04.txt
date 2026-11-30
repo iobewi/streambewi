@@ -1,0 +1,27 @@
+# Console IDLab horodatee, extrait transmis par l'operateur dans la conversation (retranscrit par l'executant :
+# numeros de ligne et prefixes RX / INFO omis). Heure de la console de l'operateur = heure du poste + 1 h.
+09:43:08 stream: live=37549248 consumed=37495872 lead=53376
+09:44:03 usb: stream stalled, leaving the bus
+09:44:05 usb: stream back, rejoining the bus
+09:44:05 stream: session kept across the reconnection
+09:44:07 stream: consumer inactive, draining HTTP body
+09:44:07 stream: REBASE on read of sector 0 base Some(54176) -> Some(39139616) live=39205152
+09:44:07 stream: consumer active, discarded=28992 bytes
+09:44:08 stream: live=39229536 consumed=39156832 lead=72704
+09:45:08 stream: live=41012064 consumed=40934496 lead=77568
+09:46:08 stream: live=42822624 consumed=42742368 lead=80256
+09:47:08 stream: live=44740608 consumed=44660320 lead=80288
+09:48:08 stream: live=46681248 consumed=46601312 lead=79936
+09:48:25 stream: consumer inactive, draining HTTP body
+09:49:26 stream: REBASE on read of sector 0 base Some(39139616) -> Some(47118080) live=47183616
+09:49:26 stream: consumer active, discarded=2149920 bytes
+09:49:26 stream: live=47183616 consumed=47119968 lead=63648
+09:49:28 stream: consumer inactive, draining HTTP body
+09:49:37 stream: REBASE on explicit head retry
+09:49:37 stream: consumer active, discarded=357504 bytes
+09:49:40 stream: consumer inactive, draining HTTP body
+09:52:10 stream: REBASE on explicit head retry
+09:52:10 stream: consumer active, discarded=4979712 bytes
+09:52:10 stream: live=47218944 consumed=47156256 lead=62688
+09:53:10 stream: live=49219008 consumed=49155616 lead=63392
+09:54:10 stream: live=51046128 consumed=50996768 lead=49360
