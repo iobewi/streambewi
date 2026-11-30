@@ -1,0 +1,88 @@
+INFO - streambewi::stream: stream: live=64591728 consumed=64514592 lead=77136
+INFO - streambewi::stream: station: switching, disk off the bus (live=64692144)
+INFO - streambewi::status: status: LED green pulsing (state rev 18)
+INFO - streambewi::stream: station: selection persisted=true in 54 ms
+INFO - streambewi::stream: stream: connecting attempt=3 to http://icecast.radiofrance.fr
+INFO - streambewi::stream: stream: HTTP status=200 content_length=None chunked=true
+INFO - streambewi::stream: stream: fresh prebuffer accepted, ready
+INFO - streambewi::status: status: LED green steady (state rev 21)
+INFO - streambewi::stream: station: disk back after 1500 ms (live=64783152)
+INFO - streambewi::stream: stream: session end consumed=0 live=64783152
+INFO - streambewi::stream: stream: session start live=64783152
+INFO - streambewi::stream: stream: live=65713200 consumed=65632816 lead=80384
+INFO - streambewi::stream: stream: live=66674736 consumed=66594352 lead=80384
+INFO - streambewi::stream: station: switching, disk off the bus (live=66826032)
+INFO - streambewi::status: status: LED green pulsing (state rev 24)
+INFO - streambewi::stream: station: selection persisted=true in 251 ms
+INFO - streambewi::stream: stream: connecting attempt=4 to https://icecast.walmradio.com:8443
+INFO - streambewi::stream: stream: HTTP status=200 content_length=None chunked=true
+INFO - streambewi::stream: stream: fresh prebuffer accepted, ready
+INFO - streambewi::status: status: LED green steady (state rev 27)
+INFO - streambewi::stream: station: disk back after 2976 ms (live=66898896)
+INFO - streambewi::stream: stream: session end consumed=0 live=66898896
+INFO - streambewi::stream: stream: session start live=66910992
+INFO - streambewi::stream: stream: live=68835024 consumed=68754640 lead=80384
+INFO - streambewi::stream: stream: live=70860240 consumed=70780112 lead=80128
+INFO - streambewi::stream: station: switching, disk off the bus (live=71903088)
+INFO - streambewi::status: status: LED green pulsing (state rev 30)
+INFO - streambewi::stream: station: selection persisted=true in 44 ms
+INFO - streambewi::stream: stream: connecting attempt=5 to http://icecast.radiofrance.fr
+INFO - streambewi::stream: stream: HTTP status=200 content_length=None chunked=true
+INFO - streambewi::stream: stream: fresh prebuffer accepted, ready
+INFO - streambewi::status: status: LED green steady (state rev 33)
+INFO - streambewi::stream: station: disk back after 1500 ms (live=71994096)
+INFO - streambewi::stream: stream: session end consumed=0 live=71994096
+INFO - streambewi::stream: stream: session start live=71994096
+INFO - streambewi::stream: stream: live=72924528 consumed=72844144 lead=80384
+INFO - streambewi::stream: stream: live=73886448 consumed=73806192 lead=80256
+INFO - streambewi::stream: station: switching, disk off the bus (live=74086512)
+INFO - streambewi::status: status: LED green pulsing (state rev 36)
+INFO - streambewi::stream: station: selection persisted=true in 77 ms
+INFO - streambewi::stream: stream: connecting attempt=6 to https://icecast.walmradio.com:8443
+INFO - streambewi::stream: stream: HTTP status=200 content_length=None chunked=true
+INFO - streambewi::stream: stream: fresh prebuffer accepted, ready
+INFO - streambewi::status: status: LED green steady (state rev 39)
+INFO - streambewi::stream: station: disk back after 3088 ms (live=74164176)
+INFO - streambewi::stream: stream: session end consumed=0 live=74164176
+INFO - streambewi::stream: stream: session start live=74164176
+INFO - streambewi::stream: stream: REBASE on read of sector 4056 base Some(74098640) -> Some(74115824) live=74181360
+INFO - streambewi::stream: stream: live=75982704 consumed=75908688 lead=74016
+INFO - streambewi::stream: stream: live=77964816 consumed=77888592 lead=76224
+INFO - streambewi::stream: station: switching, disk off the bus (live=79128336)
+INFO - streambewi::status: status: LED green pulsing (state rev 42)
+INFO - streambewi::stream: station: selection persisted=true in 38 ms
+INFO - streambewi::stream: stream: connecting attempt=7 to http://icecast.radiofrance.fr
+INFO - streambewi::stream: stream: HTTP status=200 content_length=None chunked=true
+INFO - streambewi::stream: stream: fresh prebuffer accepted, ready
+INFO - streambewi::status: status: LED green steady (state rev 45)
+INFO - streambewi::stream: station: disk back after 1501 ms (live=79217040)
+INFO - streambewi::stream: stream: session end consumed=0 live=79217040
+INFO - streambewi::stream: stream: session start live=79223184
+INFO - streambewi::stream: stream: live=80153232 consumed=80072720 lead=80512
+INFO - streambewi::stream: stream: live=81115152 consumed=81034768 lead=80384
+INFO - streambewi::stream: station: switching, disk off the bus (live=81471120)
+INFO - streambewi::status: status: LED green pulsing (state rev 48)
+INFO - streambewi::stream: station: selection persisted=true in 160 ms
+INFO - streambewi::stream: stream: connecting attempt=8 to https://icecast.walmradio.com:8443
+INFO - streambewi::stream: stream: HTTP status=200 content_length=None chunked=true
+INFO - streambewi::stream: stream: fresh prebuffer accepted, ready
+INFO - streambewi::status: status: LED green steady (state rev 51)
+INFO - streambewi::stream: station: disk back after 2826 ms (live=81543984)
+INFO - streambewi::stream: stream: session end consumed=0 live=81543984
+INFO - streambewi::stream: stream: session start live=81543984
+INFO - streambewi::stream: stream: consumer inactive, draining HTTP body
+INFO - streambewi::stream: stream: consumer active, discarded=26112 bytes
+INFO - streambewi::stream: stream: REBASE on read of sector 4360 base Some(81478448) -> Some(81495824) live=81561360
+INFO - streambewi::stream: stream: live=83462256 consumed=83382352 lead=79904
+INFO - streambewi::stream: stream: live=85496400 consumed=85416528 lead=79872
+INFO - streambewi::stream: station: switching, disk off the bus (live=86341680)
+INFO - streambewi::status: status: LED green pulsing (state rev 54)
+INFO - streambewi::stream: station: selection persisted=true in 50 ms
+INFO - streambewi::stream: stream: connecting attempt=9 to http://icecast.radiofrance.fr
+INFO - streambewi::stream: stream: HTTP status=200 content_length=None chunked=true
+INFO - streambewi::stream: stream: fresh prebuffer accepted, ready
+INFO - streambewi::status: status: LED green steady (state rev 57)
+INFO - streambewi::stream: station: disk back after 1501 ms (live=86430384)
+INFO - streambewi::stream: stream: session end consumed=0 live=86430384
+INFO - streambewi::stream: stream: session start live=86430384
+INFO - streambewi::stream: stream: live=87359664 consumed=87279408 lead=80256

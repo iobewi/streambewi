@@ -1,7 +1,8 @@
 # Qualification complémentaire MSC / streaming VBR (#49, pour #31 et #33)
 
-**État : campagne en cours.** F01 PASS, F02 FAIL, F03 PASS, F04 FAIL, F05 et F06 à exécuter. Aucune correction logicielle ; décision
-globale après la campagne. #31, #33 et #49 restent ouvertes.
+**Campagne exécutée. F01 PASS, F02 FAIL, F03 PASS, F04 FAIL, F05 PASS, F06 PASS.**
+Recommandation : **maintenir #31 et #33 ouvertes** (section 12). Aucune correction logicielle ; décision au
+mainteneur. Aucune issue fermée, `main` inchangée.
 
 ## 1. Candidat matériel
 
@@ -157,13 +158,101 @@ récupération : son déclenchement ne garantit pas la reprise. La reprise au pr
 débit, le contenu et le serveur ; aucune causalité du VBR n'est établie.
 Preuves : [`evidence/f04/`](evidence/f04/).
 
-## 9. Écarts au protocole
+## 9. F05 — deux PAUSE de 120 s en VBR : PASS
+
+Opérateur : « 2 au premier PLAY, son stable, LED verte fixe ». Deux drains avec entrée et sortie (3 678 240 et
+3 776 592 octets écartés, compatibles avec ~2 minutes au débit moyen du flux). Après la seconde reprise, deux
+intervalles de 60 s à ~1,8 Mo. Aucun `REBASE`, nouvel essai, détachement, reconnexion HTTP, `WARN`, `ERROR` ni
+redémarrage. Les durées exactes n'ont pas été mesurées (réceptions retardées). Preuves : [`evidence/f05/`](evidence/f05/).
+
+## 10. F06 — trois cycles CBR → VBR → CBR : PASS
+
+Sélections envoyées par l'exécutant (autorisation : 7 au plus), une par une après retour de l'opérateur ; une
+préparatoire vers la station 1, puis six comptées.
+
+| Étape | Disque revenu | `REBASE` de reprise | Opérateur |
+|---|---|---|---|
+| préparation (CBR) | 1,5 s | — | nouvelle station seule, son revenu seul |
+| 1 VBR | 3,0 s | — | station changée, son correct |
+| 1 CBR | 1,5 s | — | OK |
+| 2 VBR | 3,1 s | **secteur 4056** | OK |
+| 2 CBR | 1,5 s | — | son OK |
+| 3 VBR | 2,8 s | **secteur 4360** (court drain, 26 112 o) | OK |
+| 3 CBR | 1,5 s | — | « Dernier F06 OK » |
+
+L'opérateur avait pour consigne de ne pas toucher au lecteur et de signaler tout PLAY nécessaire ou retour de
+l'ancienne station ; aucun n'a été signalé. Aucun nouvel essai, détachement pour famine, `WARN`, `ERROR`,
+`ZEROFILL` ni redémarrage. Les positions demandées (environ 2,08 et 2,23 Mo) correspondent approximativement aux
+quantités lues dans la session CBR précédente : corrélation compatible avec une position mémorisée par le lecteur.
+Preuves : [`evidence/f06/`](evidence/f06/).
+
+## 11. Restauration
+
+Avec accord de l'opérateur, station Adroit supprimée. Par l'API : liste des stations (identifiants, noms, URL,
+logos), sélection (1) et réglage LED (36) identiques au relevé précédant l'ajout. Sessions IDLab fermées.
+
+## 12. Verdicts et recommandations
+
+### #31 — reprise après redémarrage
+
+- **Redémarrages : 8 reprises automatiques audibles sur 9** (CBR 5/5 ; VBR 3/4, cinquième non exécuté). **1 échec.**
+- **Mécanisme corrigé (offset mémorisé inaccessible) :** jamais déclenché lors des 9 redémarrages. **Exercé deux
+  fois lors de changements de station (F06), avec confirmation sonore.** Il peut donc fonctionner sur ce candidat ;
+  cela ne le démontre pas après un redémarrage.
+- **Anomalie résiduelle :** F02, aucun son après redémarrage malgré une session ouverte ; au plus 4 Kio lus ;
+  récupération au PLAY par le nouvel essai.
+- **Recommandation : maintenir ouverte.** Le symptôme de l'issue s'est reproduit. Le mainteneur peut décider de
+  distinguer le mécanisme corrigé (PR #32) du symptôme résiduel.
+
+### #33 — arrêt des commandes en lecture, VBR
+
+- Lecture continue de 15 minutes : PASS (incident de famine après la fenêtre, récupéré sans intervention signalée).
+- STOP : **FAIL** au premier cycle (son au 3e PLAY). PAUSE : 2/2. Changements de station : 3 cycles sur 3.
+- **Défaut historique** (arrêt après ~8 Kio ou ~12 s de lecture) : non reproduit sous une forme établie. Les
+  abandons de F02 et F04 restent dans la zone de début ; sans READ(10) ni événements de bus, on ne peut pas dire
+  s'ils relèvent du même défaut.
+- **Recommandation : maintenir ouverte.** Un arrêt des lectures inexpliqué subsiste sur ce flux. La
+  non-reproduction du motif historique ne prouve pas sa disparition.
+
+### Anomalie commune à instruire : ouverture abandonnée par le lecteur
+
+| | F02 (redémarrage) | F04 (STOP) |
+|---|---|---|
+| Ouvertures abandonnées dans la zone de début | au moins 1 | au moins 2 |
+| Nouvel essai (`retry_head`) | déclenché au PLAY, **son rétabli** | déclenché au 2e PLAY **sans effet**, puis au 3e avec reprise |
+| Reprise sans action | non | non |
+
+- Le nouvel essai ne s'exécute qu'à une réouverture par le lecteur ; il ne garantit pas la reprise.
+- **Causalité du VBR non établie.** Dans cette campagne les deux échecs sont sur Adroit, qui diffère du CBR par le
+  format, le débit, le contenu et le serveur. Des premières ouvertures refusées avaient aussi été observées **sur la
+  station CBR** avec les candidats 1 et 2 de #47 (firmwares différents) ;
+  [dossier #47](https://github.com/iobewi/streambewi/tree/528859c61f02dfce51f2ccdabccd0c6101607abb/docs/qualification-47-pr48).
+- Ressemblance avec les refus de #47 probable, sans LBA sur le firmware nominal pour la confirmer.
+- Toute récupération sans PLAY devrait distinguer cet arrêt d'un STOP volontaire : décision de conception.
+
+### Portée pour #47 (close)
+
+Ces essais sont les premiers confirmés à l'oreille sur le firmware nominal. Ils comprennent **un échec après
+STOP**. La récupération réseau, prévue dans la validation nominale, n'y a pas été rejouée ; un seul détachement sur
+famine, après F03, s'est résorbé.
+
+## 13. Limites
+
+- Firmware nominal : ni READ(10), LBA, statut CSW, ni suspend/reset USB. La cause des abandons ne peut pas être
+  établie avec ces traces. Une instrumentation ne se justifierait que pour une question précise, avec nouvelle
+  autorisation de livraison.
+- Petits échantillons : aucun taux ; la non-reproduction ne prouve pas la disparition.
+- Latence sonore non mesurée. LED rapportée à certaines étapes seulement.
+- Portage classique : pas une compilation de `main`.
+
+## 14. Écarts au protocole
 
 1. Le 30/11 vers 07:31, l'exécutant a pris le contrôle exclusif de la carte et lu la console **avant
    autorisation**, avant d'avoir lu les consignes IDLab pour agents. Une capture lancée pour la validation nominale
    de #47 tournait aussi encore. Aucune commande envoyée à la carte ; capture arrêtée.
 2. Firmware nominal au lieu de l'instrumenté prévu par le mandat (l'issue #49 admet les deux).
 3. Durées de lecture avant reset supérieures aux durées annoncées, selon le rythme des échanges.
-4. F02 arrêté après le reset 4 ; le cinquième n'a pas été exécuté. F04 arrêté au premier cycle.
+4. F02 arrêté après le reset 4 ; le cinquième n'a pas été exécuté. F04 arrêté au premier cycle ; ses quatre autres
+   cycles n'ont pas été exécutés.
 5. Les jetons de carte ont transité par la conversation et, avant F01, par des variables d'environnement en ligne de
    commande ; ils sont à révoquer en fin de campagne.

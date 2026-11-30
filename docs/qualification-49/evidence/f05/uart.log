@@ -1,0 +1,9 @@
+INFO - streambewi::stream: stream: live=54615408 consumed=54560288 lead=55120
+INFO - streambewi::stream: stream: consumer inactive, draining HTTP body
+INFO - streambewi::stream: stream: consumer active, discarded=3678240 bytes
+INFO - streambewi::stream: stream: live=55251408 consumed=55174688 lead=76720
+INFO - streambewi::stream: stream: consumer inactive, draining HTTP body
+INFO - streambewi::stream: stream: consumer active, discarded=3776592 bytes
+INFO - streambewi::stream: stream: live=57147888 consumed=57071136 lead=76752
+INFO - streambewi::stream: stream: live=58936368 consumed=58867744 lead=68624
+INFO - streambewi::stream: stream: live=60734256 consumed=60665376 lead=68880

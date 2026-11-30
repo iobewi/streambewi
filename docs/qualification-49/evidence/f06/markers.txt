@@ -1,0 +1,9 @@
+F06 authorization received (09:05:34)
+operator prep: OK, new station only, sound alone (09:07:45)
+operator c1-vbr: station changed, sound OK (09:10:17)
+operator c1-cbr: OK -> cycle 1 pass (09:12:31)
+operator c2-vbr (REBASE on sector 4056): OK (09:15:08)
+operator c2-cbr: sound OK -> cycle 2 pass (09:17:31)
+operator c3-vbr (REBASE on sector 4360): OK (09:19:58)
+F06 session closed 09:21:43
+Adroit deleted with operator authorization; configuration restored (09:25:45)
