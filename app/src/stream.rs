@@ -1611,6 +1611,42 @@ mod tests {
     }
 
     #[test]
+    fn expired_window_recovery_does_not_keep_stale_backpressure() {
+        let (stream, mut source) = saturated();
+        run(feed_test_mp3(stream, 300, 0x42));
+        let start = stream.recovery_start().expect("expired session permits recovery");
+        stream.hold_session();
+        assert!(stream.inner.lock(|cell| cell.borrow().session().is_none()));
+        run(feed_test_mp3(stream, 180, 0x63));
+        assert!(stream.progress().0 >= start + PREBUFFER_BYTES);
+        source.end_session();
+        source.begin_session();
+        let mut sector = [0; SECTOR_SIZE];
+        assert_eq!(source.read_file_sector(0, &mut sector), ReadStatus::Ready);
+        assert_eq!(&sector[..4], &[0xff, 0xfb, 0x94, 0]);
+        assert_eq!(sector[10], 0x63);
+    }
+
+    #[test]
+    fn repeated_abandoned_opens_keep_refreshing() {
+        let stream = fresh();
+        run(feed_test_mp3(stream, 300, 0x31));
+        let mut source = SharedStreamSource::new(stream);
+        source.begin_session();
+        let mut sector = [0; SECTOR_SIZE];
+        for tag in [0x42, 0x53, 0x64] {
+            assert_eq!(source.read_file_sector(0, &mut sector), ReadStatus::Ready);
+            let before = stream.progress().0;
+            run(feed_test_mp3(stream, 300, tag));
+            assert_eq!(stream.progress().0, before + 300 * 384);
+            run(Timer::after(Duration::from_millis(2)));
+            assert!(source.retry_head_after_idle(Duration::from_millis(1)));
+            assert_eq!(source.read_file_sector(0, &mut sector), ReadStatus::Ready);
+            assert_eq!(sector[10], tag);
+        }
+    }
+
+    #[test]
     fn saturated_window_cannot_start_held_session_recovery() {
         let (stream, mut source) = saturated();
         assert_eq!(stream.recovery_start(), None);
