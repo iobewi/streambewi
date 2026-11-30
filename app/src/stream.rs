@@ -1651,6 +1651,85 @@ mod tests {
     }
 
     #[test]
+    fn vbr_wrap_overwrite_and_protected_resume() {
+        // MPEG-1 Layer III at 48 kHz: 128, 192 and 320 kbps.
+        let mut data = alloc::vec::Vec::new();
+        let mut boundaries = alloc::vec::Vec::new();
+        for n in 0..300 {
+            let (header, len) = [(0x94, 384), (0xb4, 576), (0xe4, 960)][n % 3];
+            boundaries.push(data.len());
+            let start = data.len();
+            data.resize(start + len, (n % 127 + 1) as u8);
+            data[start..start + 6].copy_from_slice(&[0xff, 0xfb, header, 0, 0, 0]);
+        }
+        let accepted = data.len();
+        data.extend_from_slice(&[0xff, 0xfb, 0x94, 0]);
+        let (stream, mut source) = saturated();
+        let before = stream.progress().0;
+        let mut conn = MockConn {
+            script: &Script::default(),
+            data,
+            pos: 0,
+            request: alloc::vec::Vec::new(),
+        };
+        let (stop, _) = run(pump_with_limits(
+            stream,
+            &mut conn,
+            Duration::from_millis(10),
+            Duration::from_millis(100),
+        ));
+        assert_eq!(stop, Some(ReadStop::Closed));
+        assert_eq!(stream.progress().0, before + accepted as u64);
+        assert!(
+            stream
+                .resume
+                .lock(|r| r.borrow().mode == BufferMode::Overwrite)
+        );
+        let mut sector = [0; SECTOR_SIZE];
+        assert_eq!(source.read_file_sector(0, &mut sector), ReadStatus::Ready);
+        assert!(
+            stream
+                .resume
+                .lock(|r| r.borrow().mode == BufferMode::Protected)
+        );
+        let origin = stream.progress().1 - SECTOR_SIZE as u64;
+        let offset = (origin - before) as usize;
+        assert!(boundaries.contains(&offset));
+        assert_eq!(sector, conn.data[offset..offset + SECTOR_SIZE]);
+        let mut index = 1;
+        while source.read_file_sector(index, &mut sector) == ReadStatus::Ready {
+            let start = offset + index as usize * SECTOR_SIZE;
+            assert_eq!(sector, conn.data[start..start + SECTOR_SIZE]);
+            index += 1;
+        }
+        let written = stream.progress().0;
+        let mut next = MockConn {
+            script: &Script::default(),
+            data: conn.data[..1920 + 4].to_vec(),
+            pos: 0,
+            request: alloc::vec::Vec::new(),
+        };
+        let (stop, _) = run(pump_with_limits(
+            stream,
+            &mut next,
+            Duration::from_millis(10),
+            Duration::from_millis(100),
+        ));
+        assert_eq!(stop, Some(ReadStop::Closed));
+        assert_eq!(stream.progress().0, written + 1920);
+        assert!(
+            stream
+                .resume
+                .lock(|r| r.borrow().mode == BufferMode::Protected)
+        );
+        assert_eq!(source.read_file_sector(index, &mut sector), ReadStatus::Ready);
+        let start = offset + index as usize * SECTOR_SIZE;
+        let tail = accepted - start;
+        assert_eq!(&sector[..tail], &conn.data[start..accepted]);
+        assert_eq!(&sector[tail..], &next.data[..SECTOR_SIZE - tail]);
+    }
+
+    #[test]
     fn repeated_abandoned_opens_keep_refreshing() {
         let stream = fresh();
         run(feed_test_mp3(stream, 300, 0x31));
