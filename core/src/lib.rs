@@ -405,6 +405,28 @@ impl FileSource for StreamFile<'_> {
             out.fill(0);
             return ReadStatus::Expired;
         }
+        // While the producer overwrites idle history, the candidate origin
+        // follows the live edge. Resolve it only when a new head command
+        // actually needs it, before copying any sector of that command.
+        // No physical ring rotation or metadata pattern is required.
+        if index == 0
+            && let Some(r) = self.resume.as_deref_mut()
+            && r.enabled
+            && r.mode == BufferMode::Overwrite
+            && r.may_rebase()
+            && let Some(session) = self.stream.session()
+        {
+            let written = self.stream.written();
+            let base = written.saturating_sub(PREBUFFER_BYTES);
+            let current = session.base.saturating_add(r.origin_delta);
+            if let Some(delta) = r.origins.choose_confirmed(base, written)
+                && base.saturating_add(delta).saturating_sub(current) >= SECTOR_SIZE as u64
+            {
+                let session = self.stream.begin_session();
+                r.new_session(session.base, written);
+                r.origin_delta = delta;
+            }
+        }
         let mut offset = file_offset;
         let mut allow_rebase = self.resume.as_ref().is_none_or(|r| r.may_rebase());
         if let Some(r) = self.resume.as_deref_mut()
@@ -577,6 +599,37 @@ impl FileSource for StreamFile<'_> {
 mod tests {
     use super::*;
     use iobewi_fat16::VirtualFat16;
+
+    #[test]
+    fn idle_head_command_uses_latest_origin_without_metadata_pattern() {
+        let mut stream = tagged(RING_CAPACITY);
+        let mut resume = Resume::new(true);
+        let mut file = StreamFile::with_resume(&mut stream, &mut resume);
+        file.begin_session();
+        for tag in [0x91, 0x92, 0x93] {
+            // Simulate another abandoned opening followed by idle overwrite.
+            assert!(file.stream.try_push_overwrite(&vec![tag; RING_CAPACITY]));
+            let base = file.stream.written() - PREBUFFER_BYTES;
+            let resume = file.resume.as_deref_mut().unwrap();
+            resume.mode = BufferMode::Overwrite;
+            resume.record_frame(base, true);
+            resume.begin_audio_command(file.stream, 0, 2);
+            assert_eq!(
+                read(&mut file, 0),
+                (ReadStatus::Ready, [tag; SECTOR_SIZE])
+            );
+            assert_eq!(file.stream.session().unwrap().base, base);
+            assert_eq!(
+                read(&mut file, 1),
+                (ReadStatus::Ready, [tag; SECTOR_SIZE])
+            );
+            assert_eq!(file.stream.session().unwrap().base, base);
+            let resume = file.resume.as_deref_mut().unwrap();
+            resume.finish_audio_command();
+            assert_eq!(resume.mode, BufferMode::Protected);
+            assert_eq!(read(&mut file, 0).1, [tag; SECTOR_SIZE]);
+        }
+    }
 
     #[test]
     fn protected_command_refuses_unreachable_future_without_remapping() {
