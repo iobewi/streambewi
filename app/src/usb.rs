@@ -10,7 +10,9 @@ use embassy_time::{Duration, Instant, Timer};
 use embassy_usb::Handler;
 use embassy_usb::{Builder, driver::Driver};
 use iobewi_fat16::{ReadOnlyBlockDevice, ReadStatus, SECTOR_SIZE, VirtualFat16};
-use iobewi_usb_msc::{InquiryIdentity, MscClass, ReadAction, ReadPolicy, State as MscState};
+use iobewi_usb_msc::{
+    InquiryIdentity, MscClass, ReadAction, ReadCommand, ReadOutcome, ReadPolicy, State as MscState,
+};
 use streambewi_core::{FAT16_CONFIG, PREBUFFER_BYTES};
 
 use crate::provisioning;
@@ -148,6 +150,22 @@ impl Drop for StreamReadPolicy {
     }
 }
 
+// The virtual file fills every data cluster; metadata never pins audio.
+fn audio_range(command: ReadCommand) -> Option<(u32, u32)> {
+    let geometry = FAT16_CONFIG.geometry().expect("valid FAT16 config");
+    let first = command.lba.max(geometry.data_start_lba);
+    let end = command
+        .lba
+        .saturating_add(command.blocks)
+        .min(geometry.total_sectors);
+    (first < end).then(|| {
+        (
+            first - geometry.data_start_lba,
+            end - geometry.data_start_lba,
+        )
+    })
+}
+
 impl ReadPolicy for StreamReadPolicy {
     fn command_started(&mut self) {
         self.command_start = Instant::now();
@@ -156,11 +174,25 @@ impl ReadPolicy for StreamReadPolicy {
         }
     }
 
+    fn read_started(&mut self, command: ReadCommand) {
+        self.command_started();
+        if let Some((first, end)) = audio_range(command) {
+            self.stream.begin_audio_command(first, end);
+        }
+    }
+
+    fn read_finished(&mut self, _outcome: ReadOutcome) {
+        self.stream.finish_audio_command();
+    }
+
     fn unavailable(&mut self, status: ReadStatus, _sector_elapsed: Duration) -> ReadAction {
         if is_stall(status, self.stream.producer_idle()) && self.stream.recovery_start().is_some() {
             self.stall.signal(());
         }
         let action = decide(status, self.command_start.elapsed());
+        if action == ReadAction::ZeroFill && status == ReadStatus::Pending {
+            self.stream.abandon_pending_sector();
+        }
         if action == ReadAction::ZeroFill
             && let Some(n) = self.zeros.sector()
         {
@@ -414,6 +446,67 @@ where
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn audio_range_excludes_metadata_and_empty_reads() {
+        let g = FAT16_CONFIG.geometry().unwrap();
+        let head = g.data_start_lba;
+        assert_eq!(
+            audio_range(ReadCommand {
+                lba: 0,
+                blocks: head
+            }),
+            None
+        );
+        assert_eq!(
+            audio_range(ReadCommand {
+                lba: head,
+                blocks: 0
+            }),
+            None
+        );
+        assert_eq!(
+            audio_range(ReadCommand {
+                lba: head - 1,
+                blocks: 3
+            }),
+            Some((0, 2))
+        );
+        assert_eq!(
+            audio_range(ReadCommand {
+                lba: g.total_sectors - 1,
+                blocks: 1
+            }),
+            Some((g.file_size / 512 - 1, g.file_size / 512))
+        );
+    }
+
+    #[test]
+    fn read_policy_releases_audio_protection_on_abort() {
+        let (stream, _disk) = retry_fixture();
+        fill_window(stream, 0x55);
+        embassy_futures::block_on(crate::stream::feed_test_mp3(stream, 300, 0x42));
+        let unpinned = stream.writable();
+        assert_eq!(unpinned, crate::stream_policy::RING_CAPACITY);
+        let stall = Box::leak(Box::new(Signal::new()));
+        let mut policy = StreamReadPolicy::new(stream, stall);
+        let head = FAT16_CONFIG.geometry().unwrap().data_start_lba;
+        policy.read_started(ReadCommand {
+            lba: head,
+            blocks: 2,
+        });
+        assert_eq!(stream.writable(), 0);
+        policy.read_finished(ReadOutcome::Aborted);
+        assert_eq!(stream.writable(), unpinned);
+        // The next command can establish its own independent range.
+        policy.read_started(ReadCommand {
+            lba: head + 8,
+            blocks: 1,
+        });
+        assert_eq!(stream.writable(), 0);
+        policy.read_finished(ReadOutcome::Completed);
+        assert_eq!(stream.writable(), unpinned);
+    }
 
     #[test]
     fn explicit_open_pattern_excludes_bare_head_rereads() {
@@ -677,6 +770,44 @@ mod tests {
         );
         let offset = prefix % SECTOR_SIZE;
         assert_eq!(&sector[offset..offset + 4], &[0xff, 0xfb, 0x94, 0]);
+    }
+
+    #[test]
+    fn supervisor_rejoins_after_expired_overwrite_session() {
+        use iobewi_fat16::FileSource;
+
+        let (stream, _disk) = retry_fixture();
+        fill_window(stream, 0x55);
+        embassy_futures::block_on(crate::stream::feed_test_mp3(stream, 300, 0x42));
+        let start = stream.recovery_start().unwrap();
+        let stall = Box::leak(Box::new(Signal::new()));
+        let link = Box::leak(Box::new(FakeLink(Default::default())));
+        let supervisor = LinkSupervisor {
+            stream,
+            stall,
+            link,
+            hold: Duration::from_millis(20),
+            poll: Duration::from_millis(5),
+        };
+        stall.signal(());
+        let result = embassy_futures::block_on(embassy_time::with_timeout(
+            Duration::from_secs(3),
+            embassy_futures::join::join(supervisor.cycle(), async {
+                Timer::after(Duration::from_millis(30)).await;
+                assert_eq!(*link.0.lock().unwrap(), vec![false]);
+                crate::stream::feed_test_mp3(stream, 180, 0x63).await;
+            }),
+        ));
+        assert!(result.is_ok());
+        assert_eq!(*link.0.lock().unwrap(), vec![false, true]);
+        assert!(stream.progress().0 >= start + PREBUFFER_BYTES);
+        let mut source = SharedStreamSource::new(stream);
+        source.end_session();
+        source.begin_session();
+        let mut sector = [0; SECTOR_SIZE];
+        assert_eq!(source.read_file_sector(0, &mut sector), ReadStatus::Ready);
+        assert_eq!(&sector[..4], &[0xff, 0xfb, 0x94, 0]);
+        assert_eq!(sector[10], 0x63);
     }
 
     #[test]

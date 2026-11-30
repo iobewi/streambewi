@@ -44,13 +44,31 @@ stable retained bytes within a committed mapping and recovery of the audible ser
 
 ## Inactive consumer and head-only retry (#47)
 
-The network pump uses `iobewi-mp3-framer` for each HTTP body, including during drain.
-Only complete, structurally confirmed MP3 frames are inserted via `try_push_exact()`.
-It reserves room for the maximum buffered framer tail before each normal read; after two seconds
-without sufficient room (`CONSUMER_IDLE_LIMIT`) it consumes the body and discards whole frames.
-The retained bytes and virtual offsets do not move during drain. On forward consumer progress,
-normal writes resume. A connection or station change drops the incomplete framer tail.
-Genuine EOF, body errors and read timeout remain visible during drain.
+The network pump keeps the same 96 KiB rolling window and 80 KiB protected lead.
+After two seconds of saturation without an active audio command or held detach, it
+switches to overwrite: new complete MP3 frames replace old bytes. The mapping is
+not changed by writing. No second audio cache is allocated. A command pins only
+its remaining requested bytes, and its pin advances after a sector is copied.
+A Pending sector retains its pin, not the entire historical window. Writes in
+overwrite mode respect that pin even while a command is active. Real forward
+progress restores protected pacing. The residual drain is reserved for blocked
+commands or held sessions; discarded frames still trigger FrameJoin. Switching
+policies alone is not a discontinuity.
+
+A recognized expired sequential continuation can establish a new mapping before
+the first audio sector of a command, using a confirmed retained frame boundary.
+An available sector keeps its mapping; an arbitrary expired historical read
+does not rebase. A recognized metadata-to-head open may renew an expired head
+in overwrite mode, including an established session, with the existing minimum
+512-byte effective forward displacement. Within a command the mapping is fixed
+after the first audio-sector attempt, even if that attempt is unavailable.
+Station changes invalidate the remaining audio command until its completion.
+
+The existing USB starvation supervisor retains a usable session only when its
+protected write allowance can accommodate the recovery prebuffer. If its next
+position has expired, the held mapping is dropped and the existing attachment
+path establishes a new logical session. No additional detach trigger is added.
+The recovery wait still uses newly accepted production bytes, not elapsed time.
 
 This is a live radio, not a time-shift recorder. At a new HTTP body or after discarded frames,
 the producer prefers a frame with `main_data_begin == 0`. It skips at most eight dependent frames
@@ -77,7 +95,7 @@ the saturation timeout despite the same initial value) can restart a **head-only
 effective origin (rolling base plus MP3 displacement) can move forward by at least a sector.
 The candidate is computed before any session mutation; refusal preserves the current mapping and read end. Q47-06 showed that a refused open may read
 three sectors before stopping; the previous single-sector guard prevented every subsequent retry. Immediate or isolated re-reads keep the same bytes, and a session that progressed
-beyond the recognition zone cannot use this retry rule. Existing expired-sector-zero reopening is unchanged.
+beyond the recognition zone cannot use this retry rule. Expired head reopening in overwrite mode requires the recognized open or an expired sequential continuation; historical protected-mode behavior remains.
 This is a bounded-memory recovery opportunity, not a guarantee that a reader accepts the new content.
 No USB detach is requested by either policy. The existing starvation recovery is only eligible when
 the held session has enough free space for the complete recovery prebuffer; a far-ahead pending

@@ -18,7 +18,7 @@ use iobewi_http_client::{HeadError, Target, get, read_head};
 use iobewi_mp3_framer::{FrameInfo, Framer, MAX_FRAME_LEN};
 use iobewi_net_io::{Close, Connector, ErrorType};
 use streambewi_core::{
-    PREBUFFER_BYTES, Resume, Stream, StreamFile, is_ready, new_stream, progress,
+    BufferMode, PREBUFFER_BYTES, Resume, Stream, StreamFile, is_ready, new_stream, progress,
 };
 
 /// Bind the offset a host resumes at to the live edge (see `streambewi_core::Resume`). `false` restores the
@@ -210,7 +210,53 @@ impl SharedStream {
     }
 
     pub(crate) fn writable(&self) -> usize {
-        self.inner.lock(|cell| cell.borrow().writable())
+        self.inner.lock(|cell| {
+            self.resume
+                .lock(|resume| resume.borrow().writable(&cell.borrow()))
+        })
+    }
+
+    /// Enter overwrite only after the existing saturation timeout, never during
+    /// an audio command or an intentional held-session detach.
+    fn enter_overwrite(&self) -> bool {
+        self.inner.lock(|cell| {
+            self.resume.lock(|resume| {
+                let mut resume = resume.borrow_mut();
+                if self.hold.load(Ordering::Acquire) || resume.command_active() {
+                    return false;
+                }
+                if resume.writable(&cell.borrow()) > FRAME_LOOKAHEAD {
+                    return false;
+                }
+                resume.mode = BufferMode::Overwrite;
+                true
+            })
+        })
+    }
+
+    pub(crate) fn begin_audio_command(&self, first: u32, end: u32) {
+        self.inner.lock(|cell| {
+            self.resume.lock(|resume| {
+                resume
+                    .borrow_mut()
+                    .begin_audio_command(&cell.borrow(), first, end);
+            });
+        });
+    }
+
+    pub(crate) fn finish_audio_command(&self) {
+        self.inner.lock(|_| {
+            self.resume
+                .lock(|resume| resume.borrow_mut().finish_audio_command());
+        });
+    }
+
+    pub(crate) fn abandon_pending_sector(&self) {
+        self.inner.lock(|cell| {
+            self.resume.lock(|resume| {
+                resume.borrow_mut().abandon_pending_sector(&cell.borrow());
+            });
+        });
     }
 
     /// A held-session USB recovery must be able to write a complete fresh prebuffer
@@ -218,9 +264,12 @@ impl SharedStream {
     pub(crate) fn recovery_start(&self) -> Option<u64> {
         self.inner.lock(|cell| {
             let stream = cell.borrow();
-            (stream.writable() as u64
-                >= PREBUFFER_BYTES + FRAME_LOOKAHEAD as u64 + MAX_FRAME_LEN as u64)
-                .then(|| stream.written())
+            self.resume.lock(|resume| {
+                let resume = resume.borrow();
+                let minimum = PREBUFFER_BYTES + FRAME_LOOKAHEAD as u64 + MAX_FRAME_LEN as u64;
+                (resume.session_expired(&stream) || stream.writable() as u64 >= minimum)
+                    .then(|| stream.written())
+            })
         })
     }
 
@@ -237,15 +286,21 @@ impl SharedStream {
         let accepted = self.inner.lock(|cell| {
             let mut stream = cell.borrow_mut();
             let position = stream.written();
-            if !stream.try_push_exact(frame) {
-                return false;
-            }
             self.resume.lock(|resume| {
-                resume
-                    .borrow_mut()
-                    .record_frame(position, info.main_data_begin == 0);
-            });
-            true
+                let mut resume = resume.borrow_mut();
+                if frame.len() > resume.writable(&stream) {
+                    return false;
+                }
+                let accepted = if resume.overwrite_allowed() {
+                    stream.try_push_overwrite(frame)
+                } else {
+                    stream.try_push_exact(frame)
+                };
+                if accepted {
+                    resume.record_frame(position, info.main_data_begin == 0);
+                }
+                accepted
+            })
         });
         if accepted {
             self.note_producer_activity();
@@ -290,7 +345,22 @@ impl SharedStream {
     /// much later) or serve it expired data. Keeping the session keeps the offsets continuous: the
     /// bytes after the interruption are simply the data that arrived since.
     pub fn hold_session(&self) {
-        self.hold.store(true, Ordering::Release);
+        self.inner.lock(|cell| {
+            self.resume.lock(|resume| {
+                let mut stream = cell.borrow_mut();
+                let mut resume = resume.borrow_mut();
+                if resume.session_expired(&stream) {
+                    // The old mapping cannot supply the next byte. Do not
+                    // retain its stale backpressure during a detached recovery.
+                    stream.end_session();
+                    resume.invalidate_command();
+                    self.hold.store(false, Ordering::Release);
+                } else {
+                    self.hold.store(true, Ordering::Release);
+                }
+                resume.mode = BufferMode::Protected;
+            });
+        });
     }
 
     /// Time since the last sector served to the host; `None` if none yet.
@@ -1019,8 +1089,19 @@ where
             discarded = 0;
         }
         if !draining && !stream.wait_for_room(FRAME_LOOKAHEAD + 1, idle_limit).await {
-            draining = true;
-            log::info!("stream: consumer inactive, draining HTTP body");
+            if stream.enter_overwrite() {
+                log::info!("stream: consumer inactive, refreshing live window");
+            } else if stream.writable() <= FRAME_LOOKAHEAD {
+                // An in-flight audio command (or held detach) must not lose
+                // its mapping. Keep consuming HTTP if it stays blocked.
+                draining = true;
+                log::info!("stream: protected command blocked, draining HTTP body");
+            }
+        }
+        if draining && stream.enter_overwrite() {
+            draining = false;
+            log::info!("stream: protection released, refreshing live window");
+            discarded = 0;
         }
 
         let want = if draining {
@@ -1052,8 +1133,8 @@ where
             Ok(n) => {
                 let before = stream.progress().0;
                 let mut pushed = 0usize;
-                // Even during drain, keep parsing so the next retained byte is a
-                // confirmed frame boundary. Never append a partial frame.
+                // Overwrite is not a gap. Only actual discarded frames or loss
+                // of synchronization require FrameJoin to restart.
                 let was_synchronized = framer.is_synchronized();
                 framer.push(&buf[..n], |frame, info| {
                     if draining {
@@ -1324,12 +1405,12 @@ mod tests {
     }
 
     #[test]
-    fn inactive_consumer_drains_body_without_moving_the_window() {
+    fn inactive_consumer_refreshes_window_with_complete_frames() {
         let (stream, mut source) = saturated();
         let before = stream.progress();
         let mut conn = MockConn {
             script: &Script::default(),
-            data: payload(257),
+            data: payload(300 * 384 + 4),
             pos: 0,
             request: alloc::vec::Vec::new(),
         };
@@ -1341,12 +1422,21 @@ mod tests {
         ));
         assert_eq!(stop, Some(ReadStop::Closed));
         assert_eq!(conn.pos, conn.data.len());
-        assert_eq!(stream.progress(), before);
+        assert_eq!(stream.progress(), (before.0 + 300 * 384, before.1));
+        assert!(
+            stream
+                .resume
+                .lock(|r| r.borrow().mode == BufferMode::Overwrite)
+        );
+        // Explicit new open, not a bare reread of an expired historical sector.
         let mut sector = [0; SECTOR_SIZE];
         assert_eq!(source.read_file_sector(0, &mut sector), ReadStatus::Ready);
-        assert_eq!(sector, [0x55; SECTOR_SIZE]);
-        assert_eq!(source.read_file_sector(0, &mut sector), ReadStatus::Ready);
-        assert_eq!(sector, [0x55; SECTOR_SIZE]);
+        assert_eq!(&sector[..4], &[0xff, 0xfb, 0x94, 0]);
+        assert!(
+            stream
+                .resume
+                .lock(|r| r.borrow().mode == BufferMode::Protected)
+        );
     }
 
     #[test]
@@ -1366,7 +1456,7 @@ mod tests {
     }
 
     #[test]
-    fn chunked_end_and_truncation_during_drain_preserve_the_window() {
+    fn chunked_end_and_truncation_without_complete_frames_preserve_the_window() {
         for (wire, truncated) in [
             (&b"4\r\nABCD\r\n0\r\n\r\n"[..], false),
             (&b"4\r\nABCD\r\n8\r\nXY"[..], true),
@@ -1398,7 +1488,7 @@ mod tests {
     }
 
     #[test]
-    fn reconnect_while_full_drains_then_resumes_on_the_new_body() {
+    fn reconnect_while_full_refreshes_then_resumes_on_the_new_body() {
         let (stream, source) = saturated();
         let before = stream.progress();
         // The old connection closes with the window still full.
@@ -1411,7 +1501,7 @@ mod tests {
         assert_eq!(stop, Some(ReadStop::Closed));
         assert_eq!(stream.progress(), before);
         // A replacement connection also starts full. Its first read occurs in
-        // drain mode and the consumer resumes during it.
+        // overwrite mode and the consumer resumes during it.
         let mut body = ResumeDuringDrain { source, reads: 0 };
         let (stop, _) = run(pump_with_limits(
             stream,
@@ -1423,12 +1513,12 @@ mod tests {
         assert_eq!(body.reads, 3);
         assert_eq!(
             stream.progress(),
-            (before.0 + 768, before.1 + 8 * SECTOR_SIZE as u64)
+            (before.0 + 1152, before.1 + 8 * SECTOR_SIZE as u64)
         );
     }
 
-    /// The host resumes inside the first drain read. Only that in-flight read
-    /// is dropped; the following read must be retained on the same connection.
+    /// The host resumes inside the first overwrite read. The in-flight
+    /// frames use the current policy, not the policy at the start of HTTP I/O.
     struct ResumeDuringDrain {
         source: SharedStreamSource,
         reads: usize,
@@ -1454,6 +1544,9 @@ mod tests {
                     }
                     buf[..388].fill(0x77);
                     buf[..4].copy_from_slice(&[0xff, 0xfb, 0x94, 0]);
+                    // Independent first frame: this test isolates the mode switch,
+                    // not the separate reservoir restart policy of FrameJoin.
+                    buf[4..6].fill(0);
                     buf[384..388].copy_from_slice(&[0xff, 0xfb, 0x94, 0]);
                     Ok(388)
                 }
@@ -1471,7 +1564,7 @@ mod tests {
     }
 
     #[test]
-    fn room_after_drain_allows_sequential_append_without_rebase() {
+    fn room_after_overwrite_allows_sequential_append_without_rebase() {
         let (stream, mut source) = saturated();
         let (written, _) = stream.progress();
         let base = stream.inner.lock(|c| c.borrow().session().unwrap().base);
@@ -1484,7 +1577,7 @@ mod tests {
         ));
         assert_eq!(stop, Some(ReadStop::Closed));
         assert_eq!(body.reads, 3);
-        assert_eq!(stream.progress().0, written + 768);
+        assert_eq!(stream.progress().0, written + 1152);
         assert_eq!(
             stream.inner.lock(|c| c.borrow().session().unwrap().base),
             base
@@ -1497,16 +1590,14 @@ mod tests {
             source.read_file_sector(appended, &mut sector),
             ReadStatus::Ready
         );
-        let mut expected = [0x99; SECTOR_SIZE];
-        expected[..4].copy_from_slice(&[0xff, 0xfb, 0x94, 0]);
-        expected[4..6].fill(0);
-        expected[384..388].copy_from_slice(&[0xff, 0xfb, 0x94, 0]);
-        expected[388..390].fill(0);
-        assert_eq!(sector, expected);
+        assert_eq!(&sector[..4], &[0xff, 0xfb, 0x94, 0]);
+        assert_eq!(sector[10], 0x77);
+        assert_eq!(&sector[384..388], &[0xff, 0xfb, 0x94, 0]);
+        assert_eq!(sector[394], 0x99);
     }
 
     #[test]
-    fn real_producer_wrap_drain_reopen_and_station_change() {
+    fn real_producer_wrap_overwrite_reopen_and_station_change() {
         let stream = fresh();
         run(feed_test_mp3(stream, 400, 0x31));
         assert_eq!(stream.progress().0, 400 * 384);
@@ -1521,8 +1612,7 @@ mod tests {
         assert!(after.0 > before.0);
         assert_eq!(after.1, before.1);
         let mut sector = [0; SECTOR_SIZE];
-        assert_eq!(source.read_file_sector(0, &mut sector), ReadStatus::Ready);
-        assert_eq!(sector, first);
+        assert_eq!(source.read_file_sector(0, &mut sector), ReadStatus::Expired);
         run(Timer::after(Duration::from_millis(2)));
         assert!(source.retry_head_after_idle(Duration::from_millis(1)));
         let new_base = stream.inner.lock(|c| c.borrow().session().unwrap().base);
@@ -1539,6 +1629,126 @@ mod tests {
         assert_eq!(source.read_file_sector(0, &mut sector), ReadStatus::Ready);
         assert_eq!(&sector[..4], &[0xff, 0xfb, 0x94, 0]);
         assert_eq!(sector[10], 0x63);
+    }
+
+    #[test]
+    fn expired_window_recovery_does_not_keep_stale_backpressure() {
+        let (stream, mut source) = saturated();
+        run(feed_test_mp3(stream, 300, 0x42));
+        let start = stream
+            .recovery_start()
+            .expect("expired session permits recovery");
+        stream.hold_session();
+        assert!(stream.inner.lock(|cell| cell.borrow().session().is_none()));
+        run(feed_test_mp3(stream, 180, 0x63));
+        assert!(stream.progress().0 >= start + PREBUFFER_BYTES);
+        source.end_session();
+        source.begin_session();
+        let mut sector = [0; SECTOR_SIZE];
+        assert_eq!(source.read_file_sector(0, &mut sector), ReadStatus::Ready);
+        assert_eq!(&sector[..4], &[0xff, 0xfb, 0x94, 0]);
+        assert_eq!(sector[10], 0x63);
+    }
+
+    #[test]
+    fn vbr_wrap_overwrite_and_protected_resume() {
+        // MPEG-1 Layer III at 48 kHz: 128, 192 and 320 kbps.
+        let mut data = alloc::vec::Vec::new();
+        let mut boundaries = alloc::vec::Vec::new();
+        for n in 0..300 {
+            let (header, len) = [(0x94, 384), (0xb4, 576), (0xe4, 960)][n % 3];
+            boundaries.push(data.len());
+            let start = data.len();
+            data.resize(start + len, (n % 127 + 1) as u8);
+            data[start..start + 6].copy_from_slice(&[0xff, 0xfb, header, 0, 0, 0]);
+        }
+        let accepted = data.len();
+        data.extend_from_slice(&[0xff, 0xfb, 0x94, 0]);
+        let (stream, mut source) = saturated();
+        let before = stream.progress().0;
+        let mut conn = MockConn {
+            script: &Script::default(),
+            data,
+            pos: 0,
+            request: alloc::vec::Vec::new(),
+        };
+        let (stop, _) = run(pump_with_limits(
+            stream,
+            &mut conn,
+            Duration::from_millis(10),
+            Duration::from_millis(100),
+        ));
+        assert_eq!(stop, Some(ReadStop::Closed));
+        assert_eq!(stream.progress().0, before + accepted as u64);
+        assert!(
+            stream
+                .resume
+                .lock(|r| r.borrow().mode == BufferMode::Overwrite)
+        );
+        let mut sector = [0; SECTOR_SIZE];
+        assert_eq!(source.read_file_sector(0, &mut sector), ReadStatus::Ready);
+        assert!(
+            stream
+                .resume
+                .lock(|r| r.borrow().mode == BufferMode::Protected)
+        );
+        let origin = stream.progress().1 - SECTOR_SIZE as u64;
+        let offset = (origin - before) as usize;
+        assert!(boundaries.contains(&offset));
+        assert_eq!(sector, conn.data[offset..offset + SECTOR_SIZE]);
+        let mut index = 1;
+        while source.read_file_sector(index, &mut sector) == ReadStatus::Ready {
+            let start = offset + index as usize * SECTOR_SIZE;
+            assert_eq!(sector, conn.data[start..start + SECTOR_SIZE]);
+            index += 1;
+        }
+        let written = stream.progress().0;
+        let mut next = MockConn {
+            script: &Script::default(),
+            data: conn.data[..1920 + 4].to_vec(),
+            pos: 0,
+            request: alloc::vec::Vec::new(),
+        };
+        let (stop, _) = run(pump_with_limits(
+            stream,
+            &mut next,
+            Duration::from_millis(10),
+            Duration::from_millis(100),
+        ));
+        assert_eq!(stop, Some(ReadStop::Closed));
+        assert_eq!(stream.progress().0, written + 1920);
+        assert!(
+            stream
+                .resume
+                .lock(|r| r.borrow().mode == BufferMode::Protected)
+        );
+        assert_eq!(
+            source.read_file_sector(index, &mut sector),
+            ReadStatus::Ready
+        );
+        let start = offset + index as usize * SECTOR_SIZE;
+        let tail = accepted - start;
+        assert_eq!(&sector[..tail], &conn.data[start..accepted]);
+        assert_eq!(&sector[tail..], &next.data[..SECTOR_SIZE - tail]);
+    }
+
+    #[test]
+    fn repeated_abandoned_opens_keep_refreshing() {
+        let stream = fresh();
+        run(feed_test_mp3(stream, 300, 0x31));
+        let mut source = SharedStreamSource::new(stream);
+        source.begin_session();
+        let mut sector = [0; SECTOR_SIZE];
+        for tag in [0x42, 0x53, 0x64] {
+            assert_eq!(source.read_file_sector(0, &mut sector), ReadStatus::Ready);
+            let before = stream.progress().0;
+            run(feed_test_mp3(stream, 300, tag));
+            assert_eq!(stream.progress().0, before + 300 * 384);
+            run(Timer::after(Duration::from_millis(2)));
+            assert!(source.retry_head_after_idle(Duration::from_millis(1)));
+            assert_eq!(source.read_file_sector(0, &mut sector), ReadStatus::Ready);
+            assert_eq!(sector[10], tag);
+        }
     }
 
     #[test]
