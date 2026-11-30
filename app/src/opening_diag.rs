@@ -44,6 +44,7 @@ struct Trace {
     budget: usize,
     raw_budget: usize,
     dropped: u32,
+    budget_exhausted: bool,
     last_pending: Option<u32>,
     last_event: u64,
     records: Deque<Record, EVENTS>,
@@ -58,6 +59,7 @@ impl Trace {
             budget: 0,
             raw_budget: 0,
             dropped: 0,
+            budget_exhausted: false,
             last_pending: None,
             last_event: 0,
             records: Deque::new(),
@@ -67,30 +69,42 @@ impl Trace {
 
     fn push(&mut self, kind: Kind) {
         if self.budget == 0 {
+            if self.epoch != 0 && !self.budget_exhausted {
+                self.budget_exhausted = true;
+                self.enqueue(Kind::Outcome("EVENT_BUDGET_EXHAUSTED"));
+            }
             return;
         }
         self.budget -= 1;
+        self.enqueue(kind);
+    }
+
+    fn enqueue(&mut self, kind: Kind) {
         let ms = Instant::now().as_millis();
         self.last_event = ms;
-        if self.records.push_back(Record {
-            epoch: self.epoch,
-            command: self.command,
-            ms,
-            kind,
-        }).is_err() {
+        if self
+            .records
+            .push_back(Record {
+                epoch: self.epoch,
+                command: self.command,
+                ms,
+                kind,
+            })
+            .is_err()
+        {
             self.dropped = self.dropped.saturating_add(1);
         }
     }
 }
 
-static TRACE: Mutex<CriticalSectionRawMutex, RefCell<Trace>> =
-    Mutex::new(RefCell::new(Trace::new()));
+static TRACE: Mutex<CriticalSectionRawMutex, RefCell<Trace>> = Mutex::new(RefCell::new(Trace::new()));
 
 pub(crate) fn open(reason: &'static str) {
     TRACE.lock(|cell| {
         let mut t = cell.borrow_mut();
         t.epoch = t.epoch.wrapping_add(1);
         t.budget = EVENT_BUDGET;
+        t.budget_exhausted = false;
         t.raw_budget = RAW_SECTORS;
         t.last_pending = None;
         t.push(Kind::Open(reason));
@@ -108,7 +122,12 @@ pub(crate) fn record(kind: Kind) {
     });
 }
 
-pub(crate) fn sector(index: u32, result: &'static str, snapshot: OpeningSnapshot, bytes: &[u8; 512]) {
+pub(crate) fn sector(
+    index: u32,
+    result: &'static str,
+    snapshot: OpeningSnapshot,
+    bytes: &[u8; 512],
+) {
     TRACE.lock(|cell| {
         let mut t = cell.borrow_mut();
         if result == "Pending" && t.last_pending == Some(index) {
@@ -120,7 +139,16 @@ pub(crate) fn sector(index: u32, result: &'static str, snapshot: OpeningSnapshot
             t.raw_budget -= 1;
             let epoch = t.epoch;
             let command = t.command;
-            if t.raw.push_back(Raw { epoch, command, index, mapped: snapshot.mapped, bytes: *bytes }).is_err() {
+            if t.raw
+                .push_back(Raw {
+                    epoch,
+                    command,
+                    index,
+                    mapped: snapshot.mapped,
+                    bytes: *bytes,
+                })
+                .is_err()
+            {
                 t.dropped = t.dropped.saturating_add(1);
             }
         }
