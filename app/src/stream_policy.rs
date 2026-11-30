@@ -113,6 +113,19 @@ impl FrameOrigins {
     }
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum BufferMode {
+    Protected,
+    Overwrite,
+}
+
+#[derive(Clone, Copy)]
+struct AudioCommand {
+    first: bool,
+    pin: u64,
+    invalidated: bool,
+}
+
 /// What a host that resumes at a remembered file offset needs (#31), and the counters that tell what happened.
 ///
 /// A live stream cannot serve a position that lies in its future, and a position that lies in its past is gone.
@@ -135,18 +148,6 @@ impl FrameOrigins {
 /// - **Sectors before the origin** (`offset < shift`) are `Expired`: zeroes, reported as such, never presented as
 ///   audio. A read of sector 0 there is the host reopening the file: the origin returns to sector 0.
 /// - **Later reads** use the same offset-to-stream mapping until the window moves past them (then `Expired`).
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) enum BufferMode {
-    Protected,
-    Overwrite,
-}
-
-#[derive(Clone, Copy)]
-struct AudioCommand {
-    first: bool,
-    pin: u64,
-}
-
 pub struct Resume {
     pub(crate) mode: BufferMode,
     command: Option<AudioCommand>,
@@ -183,6 +184,7 @@ impl Resume {
         self.command = Some(AudioCommand {
             first: true,
             pin: stream.oldest_position(),
+            invalidated: false,
         });
     }
 
@@ -200,24 +202,32 @@ impl Resume {
 
     pub(crate) fn writable(&self, stream: &Stream) -> usize {
         if self.overwrite_allowed() {
-            return RING_CAPACITY.min((u64::MAX - stream.written()).min(usize::MAX as u64) as usize);
+            return (RING_CAPACITY as u64).min(u64::MAX - stream.written()) as usize;
         }
-        let pin_allowance = self.command.map_or(RING_CAPACITY as u64, |command| {
-            command.pin.saturating_add(RING_CAPACITY as u64)
-                .saturating_sub(stream.written())
-        });
+        let pin_allowance = self
+            .command
+            .filter(|command| !command.invalidated)
+            .map_or(RING_CAPACITY as u64, |command| {
+                command
+                    .pin
+                    .saturating_add(RING_CAPACITY as u64)
+                    .saturating_sub(stream.written())
+            });
         stream.writable().min(pin_allowance as usize)
     }
 
     fn mapped_start(&self, stream: &Stream, offset: u64) -> Option<u64> {
         let session = stream.session()?;
-        session.base.checked_add(self.origin_delta)?
+        session
+            .base
+            .checked_add(self.origin_delta)?
             .checked_add(offset.checked_sub(self.shift)?)
     }
 
     // Only the first audio sector of a command may change its mapping.
     fn may_rebase(&self) -> bool {
-        self.command.is_none_or(|command| command.first)
+        self.command
+            .is_none_or(|command| command.first && !command.invalidated)
     }
 
     fn pin_sector(&mut self, stream: &Stream, offset: u64) {
@@ -246,6 +256,9 @@ impl Resume {
         self.origins = FrameOrigins::new();
         self.origin_delta = 0;
         self.mode = BufferMode::Protected;
+        if let Some(command) = self.command.as_mut() {
+            command.invalidated = true;
+        }
     }
 
     fn new_session(&mut self, base: u64, written: u64) {
@@ -284,15 +297,27 @@ impl<'a> StreamFile<'a> {
         let origin_delta = self.resume.as_ref().map_or(0, |r| r.origin_delta);
         let consumed = session.read_end.saturating_sub(session.base + origin_delta);
         let head_bytes = u64::from(HEAD_SECTORS) * SECTOR_SIZE as u64;
-        let Some(resume) = self.resume.as_ref().filter(|r| r.enabled && r.shift == 0) else {
+        let Some(resume) = self.resume.as_ref().filter(|r| r.enabled) else {
             return false;
         };
-        if !resume.may_rebase() || consumed == 0 || consumed > head_bytes {
+        let head_expired = resume.shift != 0
+            || session.base.saturating_add(origin_delta) < self.stream.oldest_position();
+        let retry_head_only = resume.shift == 0 && consumed > 0 && consumed <= head_bytes;
+        let reopen_expired = resume.mode == BufferMode::Overwrite && head_expired;
+        if !resume.may_rebase() || !(retry_head_only || reopen_expired) {
             return false;
         }
         let written = self.stream.written();
         let base = written.saturating_sub(PREBUFFER_BYTES);
-        let next = base + resume.origins.choose(base, written);
+        let delta = if resume.mode == BufferMode::Overwrite {
+            let Some(delta) = resume.origins.choose_confirmed(base, written) else {
+                return false;
+            };
+            delta
+        } else {
+            resume.origins.choose(base, written)
+        };
+        let next = base + delta;
         let current = session.base + origin_delta;
         if next.saturating_sub(current) < SECTOR_SIZE as u64 {
             return false;
@@ -324,6 +349,14 @@ impl FileSource for StreamFile<'_> {
 
     fn read_file_sector(&mut self, index: u32, out: &mut [u8; SECTOR_SIZE]) -> ReadStatus {
         let file_offset = index as u64 * SECTOR_SIZE as u64;
+        if self
+            .resume
+            .as_ref()
+            .is_some_and(|r| r.command.is_some_and(|command| command.invalidated))
+        {
+            out.fill(0);
+            return ReadStatus::Expired;
+        }
         let mut offset = file_offset;
         let mut allow_rebase = self.resume.as_ref().is_none_or(|r| r.may_rebase());
         if let Some(r) = self.resume.as_deref_mut()
@@ -333,9 +366,10 @@ impl FileSource for StreamFile<'_> {
             && let Some(session) = self.stream.session()
         {
             let mapped = r.mapped_start(self.stream, file_offset);
-            let expected = session.read_end.saturating_sub(
-                session.base.saturating_add(r.origin_delta)
-            ).saturating_add(r.shift);
+            let expected = session
+                .read_end
+                .saturating_sub(session.base.saturating_add(r.origin_delta))
+                .saturating_add(r.shift);
             // Only a forward continuation, never an arbitrary historical or tail probe.
             if mapped.is_some_and(|start| start < self.stream.oldest_position())
                 && file_offset == expected
@@ -359,7 +393,8 @@ impl FileSource for StreamFile<'_> {
             }
         }
         if let Some(r) = self.resume.as_deref_mut().filter(|r| r.enabled) {
-            if allow_rebase && !r.committed
+            if allow_rebase
+                && !r.committed
                 && index >= HEAD_SECTORS
                 && let Some(session) = self.stream.session()
             {
@@ -371,11 +406,23 @@ impl FileSource for StreamFile<'_> {
                     .saturating_add(SECTOR_SIZE as u64);
                 let unreachable = end > session.read_end.saturating_add(MAX_LEAD_BYTES);
                 if unreachable && index < FILE_SECTORS - TAIL_GUARD_SECTORS {
-                    let session = self.stream.begin_session();
-                    r.new_session(session.base, self.stream.written());
-                    r.shift = offset;
-                    r.rebases += 1;
-                    r.last_index = index;
+                    let written = self.stream.written();
+                    let base = written.saturating_sub(PREBUFFER_BYTES);
+                    let delta = if r.mode == BufferMode::Overwrite {
+                        r.origins.choose_confirmed(base, written)
+                    } else {
+                        Some(r.origins.choose(base, written))
+                    };
+                    if let Some(delta) = delta {
+                        let session = self.stream.begin_session();
+                        r.new_session(session.base, written);
+                        r.origin_delta = delta;
+                        r.shift = offset;
+                        r.rebases += 1;
+                        r.last_index = index;
+                    } else {
+                        r.refused += 1;
+                    }
                 } else if unreachable {
                     r.refused += 1;
                 }
@@ -383,11 +430,12 @@ impl FileSource for StreamFile<'_> {
             }
             if r.shift > 0 {
                 if offset < r.shift {
-                    if index == 0 && allow_rebase {
+                    if index == 0 && allow_rebase && r.mode == BufferMode::Protected {
                         // The host reopened the file: the origin goes back to sector 0, as at an enumeration.
                         let session = self.stream.begin_session();
                         r.new_session(session.base, self.stream.written());
                     } else {
+                        r.pin_sector(self.stream, file_offset);
                         out.fill(0);
                         return ReadStatus::Expired;
                     }
@@ -403,6 +451,9 @@ impl FileSource for StreamFile<'_> {
         {
             // Probe far beyond the live edge (e.g. Windows reading the file tail):
             // answer with zeroes now instead of blocking the MSC for hours.
+            if let Some(r) = self.resume.as_deref_mut() {
+                r.pin_sector(self.stream, file_offset);
+            }
             out.fill(0);
             return ReadStatus::Ready;
         }
@@ -414,7 +465,14 @@ impl FileSource for StreamFile<'_> {
         // enumeration does (`begin_session`: retain behind the live edge) and read again.
         // Window, prebuffer and lead are unchanged; any other expired sector is still answered
         // as expired.
-        if status == WindowStatus::Expired && index == 0 && allow_rebase {
+        if status == WindowStatus::Expired
+            && index == 0
+            && allow_rebase
+            && self
+                .resume
+                .as_ref()
+                .is_none_or(|r| r.mode == BufferMode::Protected)
+        {
             self.begin_session();
             mapped = self.resume.as_ref().map_or(0, |r| r.origin_delta);
             status = self.stream.read(mapped, out);
