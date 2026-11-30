@@ -233,10 +233,12 @@ impl SharedStream {
         })
     }
 
-    pub(crate) fn begin_audio_command(&self) {
+    pub(crate) fn begin_audio_command(&self, first: u32, end: u32) {
         self.inner.lock(|cell| {
             self.resume.lock(|resume| {
-                resume.borrow_mut().begin_audio_command(&cell.borrow());
+                resume
+                    .borrow_mut()
+                    .begin_audio_command(&cell.borrow(), first, end);
             });
         });
     }
@@ -252,9 +254,12 @@ impl SharedStream {
     pub(crate) fn recovery_start(&self) -> Option<u64> {
         self.inner.lock(|cell| {
             let stream = cell.borrow();
-            (stream.writable() as u64
-                >= PREBUFFER_BYTES + FRAME_LOOKAHEAD as u64 + MAX_FRAME_LEN as u64)
-                .then(|| stream.written())
+            self.resume.lock(|resume| {
+                let resume = resume.borrow();
+                let minimum = PREBUFFER_BYTES + FRAME_LOOKAHEAD as u64 + MAX_FRAME_LEN as u64;
+                (resume.session_expired(&stream) || stream.writable() as u64 >= minimum)
+                    .then(|| stream.written())
+            })
         })
     }
 
@@ -330,10 +335,20 @@ impl SharedStream {
     /// much later) or serve it expired data. Keeping the session keeps the offsets continuous: the
     /// bytes after the interruption are simply the data that arrived since.
     pub fn hold_session(&self) {
-        self.inner.lock(|_| {
+        self.inner.lock(|cell| {
             self.resume.lock(|resume| {
-                resume.borrow_mut().mode = BufferMode::Protected;
-                self.hold.store(true, Ordering::Release);
+                let mut stream = cell.borrow_mut();
+                let mut resume = resume.borrow_mut();
+                if resume.session_expired(&stream) {
+                    // The old mapping cannot supply the next byte. Do not
+                    // retain its stale backpressure during a detached recovery.
+                    stream.end_session();
+                    resume.invalidate_command();
+                    self.hold.store(false, Ordering::Release);
+                } else {
+                    self.hold.store(true, Ordering::Release);
+                }
+                resume.mode = BufferMode::Protected;
             });
         });
     }
@@ -1076,6 +1091,7 @@ where
         if draining && stream.enter_overwrite() {
             draining = false;
             log::info!("stream: protection released, refreshing live window");
+            discarded = 0;
         }
 
         let want = if draining {
