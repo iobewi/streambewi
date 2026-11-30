@@ -211,7 +211,8 @@ impl SharedStream {
 
     pub(crate) fn writable(&self) -> usize {
         self.inner.lock(|cell| {
-            self.resume.lock(|resume| resume.borrow().writable(&cell.borrow()))
+            self.resume
+                .lock(|resume| resume.borrow().writable(&cell.borrow()))
         })
     }
 
@@ -245,7 +246,8 @@ impl SharedStream {
 
     pub(crate) fn finish_audio_command(&self) {
         self.inner.lock(|_| {
-            self.resume.lock(|resume| resume.borrow_mut().finish_audio_command());
+            self.resume
+                .lock(|resume| resume.borrow_mut().finish_audio_command());
         });
     }
 
@@ -1413,12 +1415,20 @@ mod tests {
         assert_eq!(stop, Some(ReadStop::Closed));
         assert_eq!(conn.pos, conn.data.len());
         assert_eq!(stream.progress(), (before.0 + 300 * 384, before.1));
-        assert!(stream.resume.lock(|r| r.borrow().mode == BufferMode::Overwrite));
+        assert!(
+            stream
+                .resume
+                .lock(|r| r.borrow().mode == BufferMode::Overwrite)
+        );
         // Explicit new open, not a bare reread of an expired historical sector.
         let mut sector = [0; SECTOR_SIZE];
         assert_eq!(source.read_file_sector(0, &mut sector), ReadStatus::Ready);
         assert_eq!(&sector[..4], &[0xff, 0xfb, 0x94, 0]);
-        assert!(stream.resume.lock(|r| r.borrow().mode == BufferMode::Protected));
+        assert!(
+            stream
+                .resume
+                .lock(|r| r.borrow().mode == BufferMode::Protected)
+        );
     }
 
     #[test]
@@ -1614,7 +1624,9 @@ mod tests {
     fn expired_window_recovery_does_not_keep_stale_backpressure() {
         let (stream, mut source) = saturated();
         run(feed_test_mp3(stream, 300, 0x42));
-        let start = stream.recovery_start().expect("expired session permits recovery");
+        let start = stream
+            .recovery_start()
+            .expect("expired session permits recovery");
         stream.hold_session();
         assert!(stream.inner.lock(|cell| cell.borrow().session().is_none()));
         run(feed_test_mp3(stream, 180, 0x63));
