@@ -1,3 +1,5 @@
+#[cfg(feature = "opening-diag")]
+use crate::opening_diag::{self, Kind};
 use core::cell::{Cell, RefCell};
 use core::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use embassy_futures::select::{Either3, select3};
@@ -219,7 +221,7 @@ impl SharedStream {
     /// Enter overwrite only after the existing saturation timeout, never during
     /// an audio command or an intentional held-session detach.
     fn enter_overwrite(&self) -> bool {
-        self.inner.lock(|cell| {
+        let entered = self.inner.lock(|cell| {
             self.resume.lock(|resume| {
                 let mut resume = resume.borrow_mut();
                 if self.hold.load(Ordering::Acquire) || resume.command_active() {
@@ -231,7 +233,13 @@ impl SharedStream {
                 resume.mode = BufferMode::Overwrite;
                 true
             })
-        })
+        });
+        #[cfg(feature = "opening-diag")]
+        if entered {
+            opening_diag::open("overwrite_after_saturation");
+            opening_diag::record(Kind::Mode("Overwrite"));
+        }
+        entered
     }
 
     pub(crate) fn begin_audio_command(&self, first: u32, end: u32) {
@@ -420,7 +428,18 @@ impl SharedStreamSource {
         if !matches!(self.stream.since_last_read(), Some(elapsed) if elapsed >= limit) {
             return false;
         }
-        let reopened = self.with_file(|file| file.retry_head());
+        let reopened = self.with_file(|file| {
+            #[cfg(feature = "opening-diag")]
+            let before = file.opening_snapshot(0);
+            let reopened = file.retry_head();
+            #[cfg(feature = "opening-diag")]
+            if reopened {
+                opening_diag::open("explicit_retry");
+                opening_diag::record(Kind::Snapshot("before_retry", before));
+                opening_diag::record(Kind::Snapshot("after_retry", file.opening_snapshot(0)));
+            }
+            reopened
+        });
         if reopened {
             log::info!("stream: REBASE on explicit head retry");
         }
@@ -445,7 +464,14 @@ impl FileSource for SharedStreamSource {
             log::info!("stream: session kept across the reconnection");
             return;
         }
-        self.with_file(|file| file.begin_session());
+        self.with_file(|file| {
+            file.begin_session();
+            #[cfg(feature = "opening-diag")]
+            {
+                opening_diag::open("session_start");
+                opening_diag::record(Kind::Snapshot("session_start", file.opening_snapshot(0)));
+            }
+        });
         let (live, _) = self.stream.progress();
         log::info!("stream: session start live={}", live);
     }
@@ -464,7 +490,34 @@ impl FileSource for SharedStreamSource {
             .stream
             .inner
             .lock(|c| c.borrow().session().map(|s| s.base));
-        let status = self.with_file(|file| file.read_file_sector(index, out));
+        let status = self.with_file(|file| {
+            #[cfg(feature = "opening-diag")]
+            let before = file.opening_snapshot(index);
+            let status = file.read_file_sector(index, out);
+            #[cfg(feature = "opening-diag")]
+            {
+                let after = file.opening_snapshot(index);
+                if before.origin != after.origin || before.shift != after.shift {
+                    opening_diag::open("read_rebase");
+                    opening_diag::record(Kind::Snapshot("before_read_rebase", before));
+                    opening_diag::record(Kind::Snapshot("after_read_rebase", after));
+                }
+                if before.mode != after.mode {
+                    opening_diag::record(Kind::Mode(match after.mode {
+                        BufferMode::Protected => "Protected",
+                        BufferMode::Overwrite => "Overwrite",
+                    }));
+                }
+                let result = match status {
+                    ReadStatus::Ready if after.synthetic => "ReadySynthetic",
+                    ReadStatus::Ready => "ReadyAudio",
+                    ReadStatus::Pending => "Pending",
+                    ReadStatus::Expired => "Expired",
+                };
+                opening_diag::sector(index, result, after, out);
+            }
+            status
+        });
         if status == ReadStatus::Ready {
             self.stream
                 .last_read
