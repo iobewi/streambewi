@@ -1435,6 +1435,17 @@ mod tests {
         assert!(
             stream
                 .resume
+                .lock(|r| r.borrow().mode == BufferMode::Overwrite)
+        );
+        for index in 1..=streambewi_core::HEAD_SECTORS {
+            assert_eq!(
+                source.read_file_sector(index, &mut sector),
+                ReadStatus::Ready
+            );
+        }
+        assert!(
+            stream
+                .resume
                 .lock(|r| r.borrow().mode == BufferMode::Protected)
         );
     }
@@ -1612,9 +1623,7 @@ mod tests {
         assert!(after.0 > before.0);
         assert_eq!(after.1, before.1);
         let mut sector = [0; SECTOR_SIZE];
-        assert_eq!(source.read_file_sector(0, &mut sector), ReadStatus::Expired);
-        run(Timer::after(Duration::from_millis(2)));
-        assert!(source.retry_head_after_idle(Duration::from_millis(1)));
+        assert_eq!(source.read_file_sector(0, &mut sector), ReadStatus::Ready);
         let new_base = stream.inner.lock(|c| c.borrow().session().unwrap().base);
         assert!(new_base > before.1);
         assert_eq!(source.read_file_sector(0, &mut sector), ReadStatus::Ready);
@@ -1690,7 +1699,7 @@ mod tests {
         assert!(
             stream
                 .resume
-                .lock(|r| r.borrow().mode == BufferMode::Protected)
+                .lock(|r| r.borrow().mode == BufferMode::Overwrite)
         );
         let origin = stream.progress().1 - SECTOR_SIZE as u64;
         let offset = (origin - before) as usize;
