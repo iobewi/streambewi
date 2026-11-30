@@ -440,6 +440,35 @@ mod tests {
     use super::*;
 
     #[test]
+    fn audio_range_excludes_metadata_and_empty_reads() {
+        let g = FAT16_CONFIG.geometry().unwrap();
+        let head = g.data_start_lba;
+        assert_eq!(audio_range(ReadCommand { lba: 0, blocks: head }), None);
+        assert_eq!(audio_range(ReadCommand { lba: head, blocks: 0 }), None);
+        assert_eq!(
+            audio_range(ReadCommand { lba: head - 1, blocks: 3 }),
+            Some((0, 2))
+        );
+        assert_eq!(
+            audio_range(ReadCommand { lba: g.total_sectors - 1, blocks: 1 }),
+            Some((g.file_size / 512 - 1, g.file_size / 512))
+        );
+    }
+
+    #[test]
+    fn read_policy_releases_audio_protection_on_abort() {
+        let stream: &'static SharedStream = Box::leak(Box::new(SharedStream::new()));
+        let stall = Box::leak(Box::new(Signal::new()));
+        let mut policy = StreamReadPolicy::new(stream, stall);
+        let head = FAT16_CONFIG.geometry().unwrap().data_start_lba;
+        policy.read_started(ReadCommand { lba: head, blocks: 2 });
+        policy.read_finished(ReadOutcome::Aborted);
+        // The next command can establish its own independent range.
+        policy.read_started(ReadCommand { lba: head + 8, blocks: 1 });
+        policy.read_finished(ReadOutcome::Completed);
+    }
+
+    #[test]
     fn explicit_open_pattern_excludes_bare_head_rereads() {
         let mut probe = OpenProbe::default();
         for lba in [261, 261, 259, 261, 259, 1, 259] {
