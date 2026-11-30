@@ -185,7 +185,10 @@ impl Resume {
         let offset = u64::from(first) * SECTOR_SIZE as u64;
         self.command = Some(AudioCommand {
             first: true,
-            pin: self.mapped_start(stream, offset).unwrap_or(stream.written()),
+            pin: self
+                .mapped_start(stream, offset)
+                .unwrap_or(stream.written())
+                .max(stream.oldest_position()),
             end_offset: u64::from(end) * SECTOR_SIZE as u64,
             invalidated: false,
         });
@@ -282,6 +285,10 @@ impl Resume {
         self.origins = FrameOrigins::new();
         self.origin_delta = 0;
         self.mode = BufferMode::Protected;
+        self.invalidate_command();
+    }
+
+    pub(crate) fn invalidate_command(&mut self) {
         if let Some(command) = self.command.as_mut() {
             command.invalidated = true;
         }
