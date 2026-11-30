@@ -1722,7 +1722,10 @@ mod tests {
                 .resume
                 .lock(|r| r.borrow().mode == BufferMode::Protected)
         );
-        assert_eq!(source.read_file_sector(index, &mut sector), ReadStatus::Ready);
+        assert_eq!(
+            source.read_file_sector(index, &mut sector),
+            ReadStatus::Ready
+        );
         let start = offset + index as usize * SECTOR_SIZE;
         let tail = accepted - start;
         assert_eq!(&sector[..tail], &conn.data[start..accepted]);
