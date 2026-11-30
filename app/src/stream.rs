@@ -1395,12 +1395,12 @@ mod tests {
     }
 
     #[test]
-    fn inactive_consumer_drains_body_without_moving_the_window() {
+    fn inactive_consumer_refreshes_window_with_complete_frames() {
         let (stream, mut source) = saturated();
         let before = stream.progress();
         let mut conn = MockConn {
             script: &Script::default(),
-            data: payload(257),
+            data: payload(300 * 384 + 4),
             pos: 0,
             request: alloc::vec::Vec::new(),
         };
@@ -1412,12 +1412,13 @@ mod tests {
         ));
         assert_eq!(stop, Some(ReadStop::Closed));
         assert_eq!(conn.pos, conn.data.len());
-        assert_eq!(stream.progress(), before);
+        assert_eq!(stream.progress(), (before.0 + 300 * 384, before.1));
+        assert!(stream.resume.lock(|r| r.borrow().mode == BufferMode::Overwrite));
+        // Explicit new open, not a bare reread of an expired historical sector.
         let mut sector = [0; SECTOR_SIZE];
         assert_eq!(source.read_file_sector(0, &mut sector), ReadStatus::Ready);
-        assert_eq!(sector, [0x55; SECTOR_SIZE]);
-        assert_eq!(source.read_file_sector(0, &mut sector), ReadStatus::Ready);
-        assert_eq!(sector, [0x55; SECTOR_SIZE]);
+        assert_eq!(&sector[..4], &[0xff, 0xfb, 0x94, 0]);
+        assert!(stream.resume.lock(|r| r.borrow().mode == BufferMode::Protected));
     }
 
     #[test]
@@ -1437,7 +1438,7 @@ mod tests {
     }
 
     #[test]
-    fn chunked_end_and_truncation_during_drain_preserve_the_window() {
+    fn chunked_end_and_truncation_without_complete_frames_preserve_the_window() {
         for (wire, truncated) in [
             (&b"4\r\nABCD\r\n0\r\n\r\n"[..], false),
             (&b"4\r\nABCD\r\n8\r\nXY"[..], true),
@@ -1469,7 +1470,7 @@ mod tests {
     }
 
     #[test]
-    fn reconnect_while_full_drains_then_resumes_on_the_new_body() {
+    fn reconnect_while_full_refreshes_then_resumes_on_the_new_body() {
         let (stream, source) = saturated();
         let before = stream.progress();
         // The old connection closes with the window still full.
@@ -1482,7 +1483,7 @@ mod tests {
         assert_eq!(stop, Some(ReadStop::Closed));
         assert_eq!(stream.progress(), before);
         // A replacement connection also starts full. Its first read occurs in
-        // drain mode and the consumer resumes during it.
+        // overwrite mode and the consumer resumes during it.
         let mut body = ResumeDuringDrain { source, reads: 0 };
         let (stop, _) = run(pump_with_limits(
             stream,
@@ -1494,12 +1495,12 @@ mod tests {
         assert_eq!(body.reads, 3);
         assert_eq!(
             stream.progress(),
-            (before.0 + 768, before.1 + 8 * SECTOR_SIZE as u64)
+            (before.0 + 1152, before.1 + 8 * SECTOR_SIZE as u64)
         );
     }
 
-    /// The host resumes inside the first drain read. Only that in-flight read
-    /// is dropped; the following read must be retained on the same connection.
+    /// The host resumes inside the first overwrite read. The in-flight
+    /// frames use the current policy, not the policy at the start of HTTP I/O.
     struct ResumeDuringDrain {
         source: SharedStreamSource,
         reads: usize,
@@ -1542,7 +1543,7 @@ mod tests {
     }
 
     #[test]
-    fn room_after_drain_allows_sequential_append_without_rebase() {
+    fn room_after_overwrite_allows_sequential_append_without_rebase() {
         let (stream, mut source) = saturated();
         let (written, _) = stream.progress();
         let base = stream.inner.lock(|c| c.borrow().session().unwrap().base);
@@ -1555,7 +1556,7 @@ mod tests {
         ));
         assert_eq!(stop, Some(ReadStop::Closed));
         assert_eq!(body.reads, 3);
-        assert_eq!(stream.progress().0, written + 768);
+        assert_eq!(stream.progress().0, written + 1152);
         assert_eq!(
             stream.inner.lock(|c| c.borrow().session().unwrap().base),
             base
@@ -1568,16 +1569,14 @@ mod tests {
             source.read_file_sector(appended, &mut sector),
             ReadStatus::Ready
         );
-        let mut expected = [0x99; SECTOR_SIZE];
-        expected[..4].copy_from_slice(&[0xff, 0xfb, 0x94, 0]);
-        expected[4..6].fill(0);
-        expected[384..388].copy_from_slice(&[0xff, 0xfb, 0x94, 0]);
-        expected[388..390].fill(0);
-        assert_eq!(sector, expected);
+        assert_eq!(&sector[..4], &[0xff, 0xfb, 0x94, 0]);
+        assert_eq!(sector[10], 0x77);
+        assert_eq!(&sector[384..388], &[0xff, 0xfb, 0x94, 0]);
+        assert_eq!(sector[394], 0x99);
     }
 
     #[test]
-    fn real_producer_wrap_drain_reopen_and_station_change() {
+    fn real_producer_wrap_overwrite_reopen_and_station_change() {
         let stream = fresh();
         run(feed_test_mp3(stream, 400, 0x31));
         assert_eq!(stream.progress().0, 400 * 384);
@@ -1592,8 +1591,7 @@ mod tests {
         assert!(after.0 > before.0);
         assert_eq!(after.1, before.1);
         let mut sector = [0; SECTOR_SIZE];
-        assert_eq!(source.read_file_sector(0, &mut sector), ReadStatus::Ready);
-        assert_eq!(sector, first);
+        assert_eq!(source.read_file_sector(0, &mut sector), ReadStatus::Expired);
         run(Timer::after(Duration::from_millis(2)));
         assert!(source.retry_head_after_idle(Duration::from_millis(1)));
         let new_base = stream.inner.lock(|c| c.borrow().session().unwrap().base);
