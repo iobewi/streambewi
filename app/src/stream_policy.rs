@@ -541,6 +541,81 @@ mod tests {
     use iobewi_fat16::VirtualFat16;
 
     #[test]
+    fn hybrid_pending_and_copied_sectors_advance_protection() {
+        let mut stream = tagged(RING_CAPACITY);
+        let mut resume = Resume::new(true);
+        let mut file = StreamFile::with_resume(&mut stream, &mut resume);
+        file.begin_session();
+        assert_eq!(read(&mut file, 0).0, ReadStatus::Ready);
+        let base = file.stream.session().unwrap().base;
+        let index = ((file.stream.written() - base) / SECTOR_SIZE as u64) as u32;
+        let resume = file.resume.as_deref_mut().unwrap();
+        resume.mode = BufferMode::Overwrite;
+        resume.begin_audio_command(file.stream, index, index + 2);
+        assert_eq!(read(&mut file, index).0, ReadStatus::Pending);
+        let resume = file.resume.as_deref_mut().unwrap();
+        assert!(resume.writable(file.stream) >= 2 * SECTOR_SIZE);
+        assert!(file.stream.try_push_overwrite(&[0x91; 2 * SECTOR_SIZE]));
+        assert_eq!(read(&mut file, index).1, [0x91; SECTOR_SIZE]);
+        let resume = file.resume.as_deref_mut().unwrap();
+        assert_eq!(resume.command.unwrap().pin, base + u64::from(index + 1) * 512);
+        assert_eq!(read(&mut file, index + 1).1, [0x91; SECTOR_SIZE]);
+        let resume = file.resume.as_deref_mut().unwrap();
+        assert_eq!(resume.mode, BufferMode::Protected);
+        resume.finish_audio_command();
+        assert!(!resume.command_active());
+    }
+
+    #[test]
+    fn hybrid_expired_sequential_resume_not_historical_probe() {
+        let mut stream = tagged(RING_CAPACITY);
+        let mut resume = Resume::new(true);
+        let mut file = StreamFile::with_resume(&mut stream, &mut resume);
+        file.begin_session();
+        for index in 0..16 {
+            assert_eq!(read(&mut file, index).0, ReadStatus::Ready);
+        }
+        let old = file.stream.session();
+        assert!(file.stream.try_push_overwrite(&vec![0x91; RING_CAPACITY]));
+        let base = file.stream.written() - PREBUFFER_BYTES;
+        let resume = file.resume.as_deref_mut().unwrap();
+        resume.mode = BufferMode::Overwrite;
+        resume.record_frame(base, true);
+        resume.begin_audio_command(file.stream, 3, 4);
+        assert_eq!(read(&mut file, 3).0, ReadStatus::Expired);
+        assert_eq!(file.stream.session(), old);
+        let resume = file.resume.as_deref_mut().unwrap();
+        resume.finish_audio_command();
+        resume.begin_audio_command(file.stream, 16, 18);
+        assert_eq!(read(&mut file, 16).1, [0x91; SECTOR_SIZE]);
+        assert_eq!(file.resume.as_ref().unwrap().shift(), 16 * 512);
+        let new = file.stream.session().unwrap().base;
+        assert_eq!(new, base);
+        assert_eq!(read(&mut file, 17).1, [0x91; SECTOR_SIZE]);
+        assert_eq!(file.stream.session().unwrap().base, new);
+    }
+
+    #[test]
+    fn hybrid_station_change_invalidates_command_until_completion() {
+        let mut stream = tagged(RING_CAPACITY);
+        let mut resume = Resume::new(true);
+        let mut file = StreamFile::with_resume(&mut stream, &mut resume);
+        file.begin_session();
+        file.resume
+            .as_deref_mut()
+            .unwrap()
+            .begin_audio_command(file.stream, 0, 2);
+        assert_eq!(read(&mut file, 0).0, ReadStatus::Ready);
+        file.stream.end_session();
+        file.resume.as_deref_mut().unwrap().clear_origins();
+        assert!(file.stream.try_push_overwrite(&vec![0x91; RING_CAPACITY]));
+        file.begin_session();
+        assert_eq!(read(&mut file, 1).0, ReadStatus::Expired);
+        file.resume.as_deref_mut().unwrap().finish_audio_command();
+        assert_eq!(read(&mut file, 0).1, [0x91; SECTOR_SIZE]);
+    }
+
+    #[test]
     fn origin_prefers_independent_boundary_and_never_changes_on_reread() {
         let mut stream = tagged(80 * 1024);
         let mut resume = Resume::new(true);
