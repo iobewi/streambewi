@@ -483,7 +483,11 @@ mod tests {
 
     #[test]
     fn read_policy_releases_audio_protection_on_abort() {
-        let stream: &'static SharedStream = Box::leak(Box::new(SharedStream::new()));
+        let (stream, _disk) = retry_fixture();
+        fill_window(stream, 0x55);
+        embassy_futures::block_on(crate::stream::feed_test_mp3(stream, 300, 0x42));
+        let unpinned = stream.writable();
+        assert_eq!(unpinned, crate::stream_policy::RING_CAPACITY);
         let stall = Box::leak(Box::new(Signal::new()));
         let mut policy = StreamReadPolicy::new(stream, stall);
         let head = FAT16_CONFIG.geometry().unwrap().data_start_lba;
@@ -491,13 +495,17 @@ mod tests {
             lba: head,
             blocks: 2,
         });
+        assert_eq!(stream.writable(), 0);
         policy.read_finished(ReadOutcome::Aborted);
+        assert_eq!(stream.writable(), unpinned);
         // The next command can establish its own independent range.
         policy.read_started(ReadCommand {
             lba: head + 8,
             blocks: 1,
         });
+        assert_eq!(stream.writable(), 0);
         policy.read_finished(ReadOutcome::Completed);
+        assert_eq!(stream.writable(), unpinned);
     }
 
     #[test]
@@ -762,6 +770,44 @@ mod tests {
         );
         let offset = prefix % SECTOR_SIZE;
         assert_eq!(&sector[offset..offset + 4], &[0xff, 0xfb, 0x94, 0]);
+    }
+
+    #[test]
+    fn supervisor_rejoins_after_expired_overwrite_session() {
+        use iobewi_fat16::FileSource;
+
+        let (stream, _disk) = retry_fixture();
+        fill_window(stream, 0x55);
+        embassy_futures::block_on(crate::stream::feed_test_mp3(stream, 300, 0x42));
+        let start = stream.recovery_start().unwrap();
+        let stall = Box::leak(Box::new(Signal::new()));
+        let link = Box::leak(Box::new(FakeLink(Default::default())));
+        let supervisor = LinkSupervisor {
+            stream,
+            stall,
+            link,
+            hold: Duration::from_millis(20),
+            poll: Duration::from_millis(5),
+        };
+        stall.signal(());
+        let result = embassy_futures::block_on(embassy_time::with_timeout(
+            Duration::from_secs(3),
+            embassy_futures::join::join(supervisor.cycle(), async {
+                Timer::after(Duration::from_millis(30)).await;
+                assert_eq!(*link.0.lock().unwrap(), vec![false]);
+                crate::stream::feed_test_mp3(stream, 180, 0x63).await;
+            }),
+        ));
+        assert!(result.is_ok());
+        assert_eq!(*link.0.lock().unwrap(), vec![false, true]);
+        assert!(stream.progress().0 >= start + PREBUFFER_BYTES);
+        let mut source = SharedStreamSource::new(stream);
+        source.end_session();
+        source.begin_session();
+        let mut sector = [0; SECTOR_SIZE];
+        assert_eq!(source.read_file_sector(0, &mut sector), ReadStatus::Ready);
+        assert_eq!(&sector[..4], &[0xff, 0xfb, 0x94, 0]);
+        assert_eq!(sector[10], 0x63);
     }
 
     #[test]
