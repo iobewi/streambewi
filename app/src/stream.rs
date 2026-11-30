@@ -7,7 +7,7 @@ use iobewi_state::{Flags, State};
 use crate::brightness::{Brightness, SaveError};
 use crate::settings::SettingsStore;
 use crate::stream_policy::{
-    PREBUFFER_BYTES, Resume, Stream, StreamFile, is_ready, new_stream, progress,
+    BufferMode, PREBUFFER_BYTES, Resume, Stream, StreamFile, is_ready, new_stream, progress,
 };
 
 use crate::fetch::{Chain, TcpConnector, is_redirect, origin};
@@ -210,7 +210,41 @@ impl SharedStream {
     }
 
     pub(crate) fn writable(&self) -> usize {
-        self.inner.lock(|cell| cell.borrow().writable())
+        self.inner.lock(|cell| {
+            self.resume.lock(|resume| resume.borrow().writable(&cell.borrow()))
+        })
+    }
+
+    /// Enter overwrite only after the existing saturation timeout, never during
+    /// an audio command or an intentional held-session detach.
+    fn enter_overwrite(&self) -> bool {
+        self.inner.lock(|cell| {
+            self.resume.lock(|resume| {
+                let mut resume = resume.borrow_mut();
+                if self.hold.load(Ordering::Acquire) || resume.command_active() {
+                    return false;
+                }
+                if resume.writable(&cell.borrow()) > FRAME_LOOKAHEAD {
+                    return false;
+                }
+                resume.mode = BufferMode::Overwrite;
+                true
+            })
+        })
+    }
+
+    pub(crate) fn begin_audio_command(&self) {
+        self.inner.lock(|cell| {
+            self.resume.lock(|resume| {
+                resume.borrow_mut().begin_audio_command(&cell.borrow());
+            });
+        });
+    }
+
+    pub(crate) fn finish_audio_command(&self) {
+        self.inner.lock(|_| {
+            self.resume.lock(|resume| resume.borrow_mut().finish_audio_command());
+        });
     }
 
     /// A held-session USB recovery must be able to write a complete fresh prebuffer
@@ -237,15 +271,21 @@ impl SharedStream {
         let accepted = self.inner.lock(|cell| {
             let mut stream = cell.borrow_mut();
             let position = stream.written();
-            if !stream.try_push_exact(frame) {
-                return false;
-            }
             self.resume.lock(|resume| {
-                resume
-                    .borrow_mut()
-                    .record_frame(position, info.main_data_begin == 0);
-            });
-            true
+                let mut resume = resume.borrow_mut();
+                if frame.len() > resume.writable(&stream) {
+                    return false;
+                }
+                let accepted = if resume.overwrite_allowed() {
+                    stream.try_push_overwrite(frame)
+                } else {
+                    stream.try_push_exact(frame)
+                };
+                if accepted {
+                    resume.record_frame(position, info.main_data_begin == 0);
+                }
+                accepted
+            })
         });
         if accepted {
             self.note_producer_activity();
@@ -290,7 +330,12 @@ impl SharedStream {
     /// much later) or serve it expired data. Keeping the session keeps the offsets continuous: the
     /// bytes after the interruption are simply the data that arrived since.
     pub fn hold_session(&self) {
-        self.hold.store(true, Ordering::Release);
+        self.inner.lock(|_| {
+            self.resume.lock(|resume| {
+                resume.borrow_mut().mode = BufferMode::Protected;
+                self.hold.store(true, Ordering::Release);
+            });
+        });
     }
 
     /// Time since the last sector served to the host; `None` if none yet.
@@ -1019,8 +1064,18 @@ where
             discarded = 0;
         }
         if !draining && !stream.wait_for_room(FRAME_LOOKAHEAD + 1, idle_limit).await {
-            draining = true;
-            log::info!("stream: consumer inactive, draining HTTP body");
+            if stream.enter_overwrite() {
+                log::info!("stream: consumer inactive, refreshing live window");
+            } else if stream.writable() <= FRAME_LOOKAHEAD {
+                // An in-flight audio command (or held detach) must not lose
+                // its mapping. Keep consuming HTTP if it stays blocked.
+                draining = true;
+                log::info!("stream: protected command blocked, draining HTTP body");
+            }
+        }
+        if draining && stream.enter_overwrite() {
+            draining = false;
+            log::info!("stream: protection released, refreshing live window");
         }
 
         let want = if draining {
@@ -1052,8 +1107,8 @@ where
             Ok(n) => {
                 let before = stream.progress().0;
                 let mut pushed = 0usize;
-                // Even during drain, keep parsing so the next retained byte is a
-                // confirmed frame boundary. Never append a partial frame.
+                // Overwrite is not a gap. Only actual discarded frames or loss
+                // of synchronization require FrameJoin to restart.
                 let was_synchronized = framer.is_synchronized();
                 framer.push(&buf[..n], |frame, info| {
                     if draining {
