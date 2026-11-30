@@ -163,8 +163,6 @@ pub struct Resume {
     shift: u64,
     /// The origin is fixed: by a rebase or by a first audio read that did not need one.
     committed: bool,
-    // An idle head opening is not yet a sustained audio read.
-    provisional_head: bool,
     /// Rebases done since boot, refusals since boot, and the sector of the last rebase.
     pub rebases: u32,
     pub refused: u32,
@@ -181,7 +179,6 @@ impl Resume {
             origin_delta: 0,
             shift: 0,
             committed: false,
-            provisional_head: false,
             rebases: 0,
             refused: 0,
             last_index: 0,
@@ -277,7 +274,12 @@ impl Resume {
             // unavailable sector, either: MSC may already have sent zeroes.
             command.first = false;
         }
-        if ready && self.command.is_some() {
+        if ready
+            && offset
+                >= self
+                    .shift
+                    .saturating_add(u64::from(HEAD_SECTORS) * SECTOR_SIZE as u64)
+        {
             self.committed = true;
         }
     }
@@ -303,7 +305,6 @@ impl Resume {
         self.origins = FrameOrigins::new();
         self.origin_delta = 0;
         self.mode = BufferMode::Protected;
-        self.provisional_head = false;
         self.invalidate_command();
     }
 
@@ -317,7 +318,6 @@ impl Resume {
         self.mode = BufferMode::Protected;
         self.shift = 0;
         self.committed = false;
-        self.provisional_head = false;
         self.origin_delta = if self.enabled {
             self.origins.choose(base, written)
         } else {
@@ -379,8 +379,6 @@ impl<'a> StreamFile<'a> {
         self.begin_session();
         if overwrite && let Some(r) = self.resume.as_deref_mut() {
             r.origin_delta = delta;
-            r.mode = BufferMode::Overwrite;
-            r.provisional_head = true;
         }
         true
     }
@@ -430,17 +428,12 @@ impl FileSource for StreamFile<'_> {
             let written = self.stream.written();
             let base = written.saturating_sub(PREBUFFER_BYTES);
             let current = session.base.saturating_add(r.origin_delta);
-            // Preserve a retained provisional origin for contiguous head reads.
-            // Once it expires, the next head opening resolves a fresh candidate.
-            if (!r.provisional_head || r.shift != 0 || current < self.stream.oldest_position())
-                && let Some(delta) = r.origins.choose_confirmed(base, written)
+            if let Some(delta) = r.origins.choose_confirmed(base, written)
                 && base.saturating_add(delta).saturating_sub(current) >= SECTOR_SIZE as u64
             {
                 let session = self.stream.begin_session();
                 r.new_session(session.base, written);
                 r.origin_delta = delta;
-                r.mode = BufferMode::Overwrite;
-                r.provisional_head = true;
             }
         }
         let mut offset = file_offset;
@@ -457,8 +450,7 @@ impl FileSource for StreamFile<'_> {
                 .saturating_sub(session.base.saturating_add(r.origin_delta))
                 .saturating_add(r.shift);
             // Only a forward continuation, never an arbitrary historical or tail probe.
-            if !r.provisional_head
-                && mapped.is_some_and(|start| start < self.stream.oldest_position())
+            if mapped.is_some_and(|start| start < self.stream.oldest_position())
                 && file_offset == expected
                 && index < FILE_SECTORS - TAIL_GUARD_SECTORS
             {
@@ -595,12 +587,7 @@ impl FileSource for StreamFile<'_> {
                     .session()
                     .is_some_and(|s| previous_end.is_none_or(|end| s.read_end > end))
             {
-                if r.mode == BufferMode::Overwrite && index < HEAD_SECTORS && r.shift == 0 {
-                    r.provisional_head = true;
-                } else {
-                    r.mode = BufferMode::Protected;
-                    r.provisional_head = false;
-                }
+                r.mode = BufferMode::Protected;
             }
             r.pin_sector(
                 self.stream,
@@ -642,7 +629,7 @@ mod tests {
             assert_eq!(file.stream.session().unwrap().base, base);
             let resume = file.resume.as_deref_mut().unwrap();
             resume.finish_audio_command();
-            assert_eq!(resume.mode, BufferMode::Overwrite);
+            assert_eq!(resume.mode, BufferMode::Protected);
             assert_eq!(read(&mut file, 0).1, [tag; SECTOR_SIZE]);
             assert_eq!(file.stream.session().unwrap().base, base);
             for index in 2..=HEAD_SECTORS {
@@ -653,7 +640,7 @@ mod tests {
     }
 
     #[test]
-    fn explicit_retry_stays_provisional_until_head_is_consumed() {
+    fn explicit_retry_protects_mapping_across_head_commands() {
         let mut stream = tagged(RING_CAPACITY);
         let mut resume = Resume::new(true);
         let mut file = StreamFile::with_resume(&mut stream, &mut resume);
@@ -667,12 +654,12 @@ mod tests {
             resume.record_frame(base, true);
             resume.begin_audio_command(file.stream, 0, 2);
             assert!(file.retry_head());
-            assert_eq!(file.resume.as_ref().unwrap().mode, BufferMode::Overwrite);
+            assert_eq!(file.resume.as_ref().unwrap().mode, BufferMode::Protected);
             assert_eq!(read(&mut file, 0).1, [tag; SECTOR_SIZE]);
             assert_eq!(read(&mut file, 1).1, [tag; SECTOR_SIZE]);
             assert_eq!(file.stream.session().unwrap().base, base);
             file.resume.as_deref_mut().unwrap().finish_audio_command();
-            assert_eq!(file.resume.as_ref().unwrap().mode, BufferMode::Overwrite);
+            assert_eq!(file.resume.as_ref().unwrap().mode, BufferMode::Protected);
         }
         for index in 2..=HEAD_SECTORS {
             assert_eq!(read(&mut file, index).1, [0x92; SECTOR_SIZE]);
