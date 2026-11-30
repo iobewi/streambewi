@@ -45,6 +45,12 @@ result['product_task_pools'] = pools
 for name in ['_stack_end', '_stack_start']:
     result[name] = hex(symbols[name][0])
 result['linker_stack_reservation_bytes'] = symbols['_stack_start'][0] - symbols['_stack_end'][0]
-assert result['linker_stack_reservation_bytes'] >= 16 * 1024, 'below product stack reservation budget'
+# Match MIN_STACK_BYTES in targets/esp32/src/main.rs, before any flash.
+minimum = 36 * 1024
+result['minimum_stack_reservation_bytes'] = minimum
+assert result['linker_stack_reservation_bytes'] >= minimum, (
+    f"below startup stack reservation budget: "
+    f"{result['linker_stack_reservation_bytes']} < {minimum}"
+)
 result['hardware_stack_high_water_mark'] = 'NOT MEASURED'
 print(json.dumps(result, indent=2))
