@@ -251,6 +251,14 @@ impl SharedStream {
         });
     }
 
+    pub(crate) fn abandon_pending_sector(&self) {
+        self.inner.lock(|cell| {
+            self.resume.lock(|resume| {
+                resume.borrow_mut().abandon_pending_sector(&cell.borrow());
+            });
+        });
+    }
+
     /// A held-session USB recovery must be able to write a complete fresh prebuffer
     /// without depending on further reads from the disconnected host.
     pub(crate) fn recovery_start(&self) -> Option<u64> {
