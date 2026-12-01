@@ -116,7 +116,16 @@ struct StreamReadPolicy {
     zeros: ZeroSeries,
     file_head: u32,
     root: u32,
+    #[cfg(feature = "qual")]
+    trace_left: u8,
+    #[cfg(feature = "qual")]
+    trace_command: Option<ReadCommand>,
+    #[cfg(feature = "qual")]
+    trace_finished: Instant,
 }
+
+#[cfg(feature = "qual")]
+const TRACE_COMMANDS: u8 = 12;
 
 impl StreamReadPolicy {
     fn new(
@@ -131,6 +140,12 @@ impl StreamReadPolicy {
             zeros: ZeroSeries::default(),
             file_head: geometry.data_start_lba,
             root: geometry.data_start_lba - geometry.root_sectors,
+            #[cfg(feature = "qual")]
+            trace_left: TRACE_COMMANDS,
+            #[cfg(feature = "qual")]
+            trace_command: None,
+            #[cfg(feature = "qual")]
+            trace_finished: Instant::now(),
         }
     }
 }
@@ -148,6 +163,16 @@ impl Drop for StreamReadPolicy {
 
 impl ReadPolicy for StreamReadPolicy {
     fn read_started(&mut self, command: ReadCommand) {
+        #[cfg(feature = "qual")]
+        {
+            if self.trace_finished.elapsed() >= Duration::from_secs(2) {
+                self.trace_left = TRACE_COMMANDS;
+            }
+            if self.trace_left != 0 {
+                self.trace_left -= 1;
+                self.trace_command = Some(command);
+            }
+        }
         self.command_start = Instant::now();
         self.stream
             .start_read(command.lba, command.blocks, self.file_head, self.root);
@@ -157,7 +182,45 @@ impl ReadPolicy for StreamReadPolicy {
     }
 
     fn read_finished(&mut self, outcome: ReadOutcome) {
-        self.stream.finish_read(outcome == ReadOutcome::Completed);
+        #[cfg(feature = "qual")]
+        {
+            self.trace_finished = Instant::now();
+        }
+        #[cfg(feature = "qual")]
+        let trace = self
+            .trace_command
+            .take()
+            .map(|command| (command, self.stream.read_trace()));
+        let committed = self.stream.finish_read(outcome == ReadOutcome::Completed);
+        #[cfg(not(feature = "qual"))]
+        let _ = committed;
+        #[cfg(feature = "qual")]
+        if let Some((command, trace)) = trace {
+            let (anchor, origin, playback, candidate, ready) =
+                trace.map_or((None, None, false, false, 0), |trace| {
+                    (
+                        trace.anchor,
+                        trace.origin,
+                        trace.playback,
+                        trace.candidate,
+                        trace.ready,
+                    )
+                });
+            log::info!(
+                "qual-read: lba={} blocks={} anchor={:?} origin={:?} playback={} candidate={} ready={} zero_fill={} outcome={:?} committed={} elapsed_ms={}",
+                command.lba,
+                command.blocks,
+                anchor,
+                origin,
+                playback,
+                candidate,
+                ready,
+                self.zeros.in_command,
+                outcome,
+                committed,
+                self.command_start.elapsed().as_millis(),
+            );
+        }
     }
 
     fn unavailable(&mut self, status: ReadStatus, _sector_elapsed: Duration) -> ReadAction {

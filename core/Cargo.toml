@@ -4,6 +4,10 @@ version = "0.1.0"
 edition = "2024"
 publish = false
 
+[features]
+# Bench qualification only: the READ(10) summary of the playback policy (`qual-read`).
+qual = []
+
 [dependencies]
 iobewi-fat16 = { git = "https://github.com/iobewi/rust-mcu-libs", rev = "14b7f4fd690edc079de93178a63689fb93ccea85" }
 iobewi-mp3-stream = { git = "https://github.com/iobewi/rust-mcu-libs", rev = "14b7f4fd690edc079de93178a63689fb93ccea85" }

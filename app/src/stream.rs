@@ -172,9 +172,14 @@ impl SharedStream {
             .lock(|cell| cell.borrow_mut().start_command(lba, blocks, head, root));
     }
 
-    pub(crate) fn finish_read(&self, completed: bool) {
+    pub(crate) fn finish_read(&self, completed: bool) -> bool {
         self.inner
-            .lock(|cell| cell.borrow_mut().finish_command(completed));
+            .lock(|cell| cell.borrow_mut().finish_command(completed))
+    }
+
+    #[cfg(feature = "qual")]
+    pub(crate) fn read_trace(&self) -> Option<streambewi_core::ReadTrace> {
+        self.inner.lock(|cell| cell.borrow().read_trace())
     }
 
     pub(crate) fn read_needs_recovery(&self, status: ReadStatus, idle: Duration) -> bool {

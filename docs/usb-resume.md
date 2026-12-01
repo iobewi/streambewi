@@ -29,6 +29,10 @@ event. An offset on a cold connection is ambiguous until a continuation sequence
 can be identified. The current policy uses only the last contiguous range of
 actual audio from a completed read, including its next sector, for nonzero
 resynchronization. An isolated retry or probe does not establish this range.
+If the host skips forward within retained audio, two adjacent, completed
+commands consisting entirely of real audio establish a new continuation range
+without moving the mapping. A cancelled command or an intervening probe breaks
+the sequence.
 
 ## Command boundaries and outages
 
@@ -66,6 +70,12 @@ after network loss require operator confirmation on the Metronic 477144.
 
 The linked OTA ESP32-S3 ELF must reserve at least 36 KiB of stack. This static
 measurement is separate from the observed stack high-water mark on hardware.
+
+The `qual` profile logs up to 12 `qual-read` summaries at startup and after at
+least two seconds without a READ(10). Each record gives the LBA, mapping,
+playback eligibility, ready audio sectors, zero-fill decisions and command
+outcome. On an aborted command, these counts describe what was prepared for
+transfer. Use the operator's timestamp to associate the records with PLAY.
 
 Historical protocols and evidence: [issue #31](https://github.com/iobewi/streambewi/issues/31),
 [issue #47](https://github.com/iobewi/streambewi/issues/47), and the
