@@ -6,7 +6,7 @@ use iobewi_state::{Flags, State};
 
 use crate::brightness::{Brightness, SaveError};
 use crate::settings::SettingsStore;
-use crate::stream_policy::Live;
+use streambewi_core::Live;
 
 use crate::fetch::{Chain, TcpConnector, is_redirect, origin};
 use alloc::string::String;

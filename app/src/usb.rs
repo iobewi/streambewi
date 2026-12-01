@@ -16,7 +16,7 @@ use iobewi_usb_msc::{
 
 use crate::provisioning;
 use crate::stream::{STREAM, SharedStream, SharedStreamSource};
-use crate::stream_policy::{FAT16_CONFIG, PREBUFFER_BYTES};
+use streambewi_core::{FAT16_CONFIG, PREBUFFER_BYTES};
 
 /// Longest total wait for stream data inside one READ(10) command (not per sector): a host aborts
 /// a command after its own timeout (Windows gave up after ~20 s) whatever the number of sectors

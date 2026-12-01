@@ -1,3 +1,5 @@
+#![cfg_attr(not(test), no_std)]
+
 //! StreamBeWI's virtual file and its command-boundary playback policy.
 
 use core::ops::Range;
@@ -50,8 +52,8 @@ struct Command {
     pending_anchor: Option<u32>,
 }
 
-pub(crate) struct Live {
-    pub(crate) audio: Stream,
+pub struct Live {
+    pub audio: Stream,
     body_closed: bool,
     mapping: Option<Mapping>,
     /// Latest completed contiguous range of actual audio, bounded to the current mapping.
@@ -62,7 +64,9 @@ pub(crate) struct Live {
 }
 
 impl Live {
-    pub(crate) const fn new() -> Self {
+    // Public only across the classic crate boundary; the PR keeps `Live` crate-private.
+    #[allow(clippy::new_without_default)]
+    pub const fn new() -> Self {
         Self {
             audio: Stream::new(),
             body_closed: false,
@@ -74,11 +78,11 @@ impl Live {
         }
     }
 
-    pub(crate) fn progress(&self) -> (u64, u64) {
+    pub fn progress(&self) -> (u64, u64) {
         (self.audio.written(), self.consumed)
     }
 
-    pub(crate) fn ready_after(&self, checkpoint: u64) -> bool {
+    pub fn ready_after(&self, checkpoint: u64) -> bool {
         !self.body_closed
             && self.audio.frames().next().is_some_and(|first| {
                 self.audio
@@ -89,29 +93,29 @@ impl Live {
             && self.audio.select_origin(ORIGIN).is_some()
     }
 
-    pub(crate) fn start_body(&mut self) {
+    pub fn start_body(&mut self) {
         self.audio.discontinuity();
         self.body_closed = false;
     }
 
-    pub(crate) fn close_body(&mut self) {
+    pub fn close_body(&mut self) {
         // Immediately fence readers. The framer is reset before any new input.
         self.body_closed = true;
     }
 
-    pub(crate) fn reset_reader(&mut self) {
+    pub fn reset_reader(&mut self) {
         self.mapping = None;
         self.previous = None;
         self.consumed = 0;
         self.reset_transport();
     }
 
-    pub(crate) fn reset_transport(&mut self) {
+    pub fn reset_transport(&mut self) {
         self.probe = 0;
         self.command = None;
     }
 
-    pub(crate) fn start_command(&mut self, lba: u32, blocks: u32, head: u32, root: u32) {
+    pub fn start_command(&mut self, lba: u32, blocks: u32, head: u32, root: u32) {
         self.command = None;
         if blocks == 0 {
             self.probe = 0;
@@ -188,13 +192,13 @@ impl Live {
         });
     }
 
-    pub(crate) fn recovering_read(&self) -> bool {
+    pub fn recovering_read(&self) -> bool {
         self.command
             .as_ref()
             .is_some_and(|command| command.playback)
     }
 
-    pub(crate) fn segment_expired(&self) -> bool {
+    pub fn segment_expired(&self) -> bool {
         self.body_closed
             || self
                 .command
@@ -207,7 +211,7 @@ impl Live {
                 })
     }
 
-    pub(crate) fn finish_command(&mut self, completed: bool) -> bool {
+    pub fn finish_command(&mut self, completed: bool) -> bool {
         let command = self.command.take();
         if !completed {
             self.probe = 0;
@@ -239,7 +243,7 @@ impl Live {
         true
     }
 
-    pub(crate) fn read_sector(&mut self, sector: u32, out: &mut [u8; SECTOR_SIZE]) -> ReadStatus {
+    pub fn read_sector(&mut self, sector: u32, out: &mut [u8; SECTOR_SIZE]) -> ReadStatus {
         out.fill(0);
         let Some(command) = &mut self.command else {
             return ReadStatus::Expired;

@@ -5,5 +5,5 @@ edition = "2024"
 publish = false
 
 [dependencies]
-iobewi-fat16 = { git = "https://github.com/iobewi/rust-mcu-libs", rev = "2f691993fe01ab3698d22d179323016814eab4a2" }
-iobewi-rolling-stream = { git = "https://github.com/iobewi/rust-mcu-libs", rev = "2f691993fe01ab3698d22d179323016814eab4a2" }
+iobewi-fat16 = { git = "https://github.com/iobewi/rust-mcu-libs", rev = "14b7f4fd690edc079de93178a63689fb93ccea85" }
+iobewi-mp3-stream = { git = "https://github.com/iobewi/rust-mcu-libs", rev = "14b7f4fd690edc079de93178a63689fb93ccea85" }
