@@ -1,0 +1,4 @@
+08:07:36 [tentative 1] session LOST IDLabHTTPError: HTTP 404: device_disconnected
+08:08:48 [session] session open mode=console
+08:08:48 [session] history saved 16338 bytes, dropped 0
+08:34:58 [session] stop, control released

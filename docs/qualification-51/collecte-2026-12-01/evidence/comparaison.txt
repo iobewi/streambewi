@@ -1,0 +1,87 @@
+## 1. Trames MP3 des 1536 premiers octets
+ouv.  issue | trame 1: kbit/s taille pad mdb part2_3(o) dans la trame | trame 2: kbit/s taille mdb | fin T1 | secteurs contigus, relecture identique
+H-E   KO  | 224  672 0 491   703   212 | 320  960 424 |  672 | True [True]
+E1    KO  | 224  672 0 490   691   201 | 256  768 435 |  672 | True [True] | en-têtes visibles: 3
+E2    KO  | 256  768 0 445   827   382 | 320  960 350 |  768 | True [True]
+E3    KO  | 256  768 0 436   688   252 | 224  672 480 |  768 | True [True] | en-têtes visibles: 3
+R1a   KO  | 320  960 0 433  1005   572 | 256  768 352 |  960 | True [True]
+R2a   KO  | 256  768 0 419   652   233 | 224  672 499 |  768 | True [True] | en-têtes visibles: 3
+P0    OK  | 256  768 0 410   730   320 | 256  768 412 |  768 | True [True]
+R1b   OK  | 320  960 0 228   788   560 | 320  960 364 |  960 | True [True]
+R2b   OK  | 256  768 0 433   710   277 | 256  768 455 |  768 | True [True]
+D-ko  KO  | 320  960 0 370   984   614 | 256  768 310 |  960 | True [True]
+D-ok  OK  | 256  768 0 372   736   364 | 320  960 368 |  768 | True [True]
+
+## 1b. Information latérale (mode, extension, CRC, scfsi, block_type et global_gain par granule/canal)
+H-E   KO T1 sr=48000 mode=0 ext=0 crc=False scfsi=00 bt=[0, 0, 0, 0] gain=[162, 163, 166, 163] big=[194, 189, 187, 188] p23bits=[1536, 1330, 1371, 1386]
+H-E   KO T2 sr=48000 mode=0 ext=0 crc=False scfsi=00 bt=[1, 1, 2, 2] gain=[161, 161, 165, 161] big=[190, 193, 269, 272] p23bits=[1656, 1564, 2560, 2673]
+E1    KO T1 sr=48000 mode=0 ext=0 crc=False scfsi=00 bt=[0, 0, 0, 0] gain=[153, 155, 153, 156] big=[187, 187, 185, 178] p23bits=[1413, 1381, 1370, 1359]
+E1    KO T2 sr=48000 mode=0 ext=0 crc=False scfsi=00 bt=[0, 0, 0, 0] gain=[153, 155, 153, 153] big=[186, 180, 192, 178] p23bits=[1359, 1311, 1393, 1377]
+E2    KO T1 sr=48000 mode=0 ext=0 crc=False scfsi=0c bt=[0, 0, 0, 0] gain=[163, 159, 161, 159] big=[192, 203, 194, 191] p23bits=[1624, 1755, 1607, 1626]
+E2    KO T2 sr=48000 mode=0 ext=0 crc=False scfsi=44 bt=[0, 0, 0, 0] gain=[162, 160, 163, 160] big=[203, 191, 191, 192] p23bits=[1549, 1652, 1587, 1571]
+E3    KO T1 sr=48000 mode=0 ext=0 crc=False scfsi=00 bt=[0, 0, 0, 0] gain=[163, 164, 161, 160] big=[190, 192, 190, 195] p23bits=[1373, 1325, 1417, 1382]
+E3    KO T2 sr=48000 mode=0 ext=0 crc=False scfsi=00 bt=[0, 0, 0, 0] gain=[163, 163, 164, 162] big=[189, 190, 190, 193] p23bits=[1325, 1289, 1288, 1336]
+R1a   KO T1 sr=48000 mode=0 ext=0 crc=False scfsi=00 bt=[2, 2, 3, 3] gain=[172, 173, 174, 164] big=[189, 261, 174, 189] p23bits=[2261, 2617, 1350, 1810]
+R1a   KO T2 sr=48000 mode=0 ext=0 crc=False scfsi=00 bt=[0, 0, 0, 0] gain=[173, 174, 172, 172] big=[174, 192, 188, 192] p23bits=[1196, 1272, 1332, 1337]
+R2a   KO T1 sr=48000 mode=0 ext=0 crc=False scfsi=00 bt=[0, 0, 0, 0] gain=[169, 167, 166, 166] big=[192, 192, 192, 191] p23bits=[1236, 1344, 1299, 1334]
+R2a   KO T2 sr=48000 mode=0 ext=0 crc=False scfsi=00 bt=[0, 0, 0, 0] gain=[161, 165, 158, 165] big=[190, 192, 218, 192] p23bits=[1383, 1362, 1600, 1346]
+P0    OK T1 sr=48000 mode=0 ext=0 crc=False scfsi=02 bt=[0, 0, 0, 0] gain=[167, 158, 157, 161] big=[192, 191, 190, 190] p23bits=[1336, 1579, 1470, 1450]
+P0    OK T2 sr=48000 mode=0 ext=0 crc=False scfsi=22 bt=[0, 0, 0, 0] gain=[156, 160, 157, 159] big=[175, 185, 189, 191] p23bits=[1554, 1492, 1491, 1488]
+R1b   OK T1 sr=48000 mode=0 ext=0 crc=False scfsi=02 bt=[0, 0, 0, 0] gain=[162, 164, 170, 161] big=[193, 192, 186, 192] p23bits=[1752, 1583, 1312, 1653]
+R1b   OK T2 sr=48000 mode=0 ext=0 crc=False scfsi=02 bt=[0, 0, 0, 0] gain=[160, 160, 163, 160] big=[192, 187, 188, 190] p23bits=[1758, 1654, 1426, 1555]
+R2b   OK T1 sr=48000 mode=0 ext=0 crc=False scfsi=00 bt=[0, 0, 0, 0] gain=[147, 148, 149, 150] big=[191, 188, 187, 184] p23bits=[1431, 1433, 1462, 1352]
+R2b   OK T2 sr=48000 mode=0 ext=0 crc=False scfsi=00 bt=[0, 0, 0, 0] gain=[149, 149, 149, 149] big=[192, 187, 161, 179] p23bits=[1389, 1338, 1326, 1378]
+D-ko  KO T1 sr=48000 mode=0 ext=0 crc=False scfsi=00 bt=[2, 2, 3, 3] gain=[157, 158, 160, 159] big=[186, 193, 190, 192] p23bits=[2537, 2511, 1403, 1421]
+D-ko  KO T2 sr=48000 mode=0 ext=0 crc=False scfsi=00 bt=[0, 0, 0, 0] gain=[162, 161, 160, 160] big=[184, 192, 173, 180] p23bits=[1284, 1324, 1301, 1330]
+D-ok  OK T1 sr=48000 mode=0 ext=0 crc=False scfsi=00 bt=[0, 0, 0, 0] gain=[166, 167, 165, 166] big=[191, 181, 192, 192] p23bits=[1514, 1374, 1623, 1374]
+D-ok  OK T2 sr=48000 mode=0 ext=0 crc=False scfsi=46 bt=[0, 0, 0, 0] gain=[165, 163, 164, 164] big=[187, 192, 191, 193] p23bits=[1513, 1566, 1642, 1538]
+
+## 2. Commandes MSC (LBA@ms depuis la première lecture du début du fichier; durée)
+H-E   KO 259@-69+6 1@-50+8 259@-23+10 261@0+7 261@14+8 262@30+7 263@46+21 261@80+8
+E1    KO 259@-77+21 1@-42+6 259@-21+5 261@0+7 261@15+15 262@37+5 263@49+6 261@71+8
+E2    KO 259@-66+5 1@-49+7 259@-26+16 261@0+8 261@22+15 262@47+7 263@59+5 261@76+8
+E3    KO 259@-67+8 1@-36+5 259@-18+5 261@0+33 261@43+6 262@67+6 263@80+4 261@91+5
+R1a   KO 259@-68+8 1@-48+7 259@-20+6 261@0+7 261@14+21 262@41+5 263@54+8 261@68+18
+R2a   KO 259@-76+11 1@-44+10 259@-15+5 261@0+9 261@18+18 262@47+7 263@58+9 261@76+17
+P0    OK 259@-64+10 1@-39+5 259@-20+7 261@0+13 261@33+14 262@60+9 263@76+7 261@90+5
+R1b   OK 259@-79+5 1@-57+17 259@-23+7 261@0+9 261@16+7 262@30+6 263@48+7 261@63+9
+R2b   OK 259@-73+15 1@-46+11 259@-19+5 261@0+11 261@20+16 262@43+5 263@55+11 261@74+18
+D-ko  KO 0@-2241+62 0@-2174+8 0@-2159+3 259@-2143+2 1@-85+5 259@-38+24 261@0+15 261@22+?
+D-ok  OK 0@-2139+9 0@-2124+5 0@-2114+16 259@-2082+6 1@-35+7 259@-14+4 261@0+22 261@32+7
+
+## 3. Délais des cinq premières lectures du début
+ouv.  issue LBA | fin->commande suivante (ms) | durées des commandes (ms) | total (ms)
+H-E   KO [261, 261, 262, 263, 261] | [7, 8, 9, 13] | [7, 8, 7, 21, 8] | 88
+E1    KO [261, 261, 262, 263, 261] | [8, 7, 7, 16] | [7, 15, 5, 6, 8] | 79
+E2    KO [261, 261, 262, 263, 261] | [14, 10, 5, 12] | [8, 15, 7, 5, 8] | 84
+E3    KO [261, 261, 262, 263, 261] | [10, 18, 7, 7] | [33, 6, 6, 4, 5] | 96
+R1a   KO [261, 261, 262, 263, 261] | [7, 6, 8, 6] | [7, 21, 5, 8, 18] | 86
+R2a   KO [261, 261, 262, 263, 261] | [9, 11, 4, 9] | [9, 18, 7, 9, 17] | 93
+P0    OK [261, 261, 262, 263, 261] | [20, 13, 7, 7] | [13, 14, 9, 7, 5] | 95
+R1b   OK [261, 261, 262, 263, 261] | [7, 7, 12, 8] | [9, 7, 6, 7, 9] | 72
+R2b   OK [261, 261, 262, 263, 261] | [9, 7, 7, 8] | [11, 16, 5, 11, 18] | 92
+D-ko  KO [261, 261] | [7] | [15, '?'] | ?
+D-ok  OK [261, 261] | [10] | [22, 7] | 39
+
+## 4. Cohérence du mapping
+H-E   KO secteurs 5 statuts ['ReadyAudio'] fins ['Completed'] origines 1 mapped=origin+index*512 True modes ['Protected'] retard au direct 64608 marge avant écrasement 29472 trame confirmée True
+      état avant : mode Overwrite shift 40325120 committed true position atteinte dans le fichier 45084672 o (secteur 88056)
+E1    KO secteurs 5 statuts ['ReadyAudio'] fins ['Completed'] origines 1 mapped=origin+index*512 True modes ['Protected'] retard au direct 65472 marge avant écrasement 30720 trame confirmée True
+      état avant : mode Overwrite shift 0 committed true position atteinte dans le fichier 5193728 o (secteur 10144)
+E2    KO secteurs 5 statuts ['ReadyAudio'] fins ['Completed'] origines 1 mapped=origin+index*512 True modes ['Protected'] retard au direct 65376 marge avant écrasement 29088 trame confirmée True
+      état avant : mode Overwrite shift 0 committed true position atteinte dans le fichier 3063808 o (secteur 5984)
+E3    KO secteurs 5 statuts ['ReadyAudio'] fins ['Completed'] origines 1 mapped=origin+index*512 True modes ['Protected'] retard au direct 64896 marge avant écrasement 29376 trame confirmée True
+      état avant : mode Overwrite shift 0 committed true position atteinte dans le fichier 1261568 o (secteur 2464)
+R1a   KO secteurs 5 statuts ['ReadyAudio'] fins ['Completed'] origines 1 mapped=origin+index*512 True modes ['Protected'] retard au direct 65280 marge avant écrasement 33024 trame confirmée True
+      état avant : mode Overwrite shift 0 committed false position atteinte dans le fichier 1536 o (secteur 3)
+R2a   KO secteurs 5 statuts ['ReadyAudio'] fins ['Completed'] origines 1 mapped=origin+index*512 True modes ['Protected'] retard au direct 65184 marge avant écrasement 30432 trame confirmée True
+      état avant : mode Overwrite shift 0 committed false position atteinte dans le fichier 1536 o (secteur 3)
+P0    OK secteurs 5 statuts ['ReadyAudio'] fins ['Completed'] origines 1 mapped=origin+index*512 True modes ['Protected'] retard au direct 65472 marge avant écrasement 28608 trame confirmée True
+      état avant : mode Overwrite shift 0 committed false position atteinte dans le fichier 1536 o (secteur 3)
+R1b   OK secteurs 5 statuts ['ReadyAudio'] fins ['Completed'] origines 1 mapped=origin+index*512 True modes ['Protected'] retard au direct 65184 marge avant écrasement 31008 trame confirmée True
+      état avant : mode Overwrite shift 0 committed false position atteinte dans le fichier 1536 o (secteur 3)
+R2b   OK secteurs 5 statuts ['ReadyAudio'] fins ['Completed'] origines 1 mapped=origin+index*512 True modes ['Protected'] retard au direct 65376 marge avant écrasement 31488 trame confirmée True
+      état avant : mode Overwrite shift 0 committed false position atteinte dans le fichier 1536 o (secteur 3)
+D-ko  KO secteurs 1 statuts ['ReadyAudio'] fins ['Completed', 'fin non tracée'] origines 1 mapped=origin+index*512 True modes ['Protected'] retard au direct 64128 marge avant écrasement 34176 trame confirmée True
+      état avant : mode Overwrite shift 0 committed false position atteinte dans le fichier -832 o (secteur -2)
+D-ok  OK secteurs 2 statuts ['ReadyAudio'] fins ['Completed'] origines 1 mapped=origin+index*512 True modes ['Protected'] retard au direct 80160 marge avant écrasement 16608 trame confirmée True

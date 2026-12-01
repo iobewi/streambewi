@@ -5,6 +5,9 @@ non exécutés. Démarrage audible au branchement du lecteur : PASS, avec l'éca
 infructueuse est capturée au niveau des secteurs ; l'ouverture réussie de comparaison ne l'est que partiellement et
 n'est pas une reprise après STOP.
 
+**Suite du même jour** : [collecte complémentaire et comparaison de onze ouvertures](collecte-2026-12-01/README.md). Elle
+complète et nuance la comparaison de ce rapport, limitée à deux ouvertures.
+
 ## Identité
 
 - Source : `670bb4b3c105941ca4c9719460fa8a864ff6f6d4` (`qual/50-opening-diagnostics`, PR #51).
