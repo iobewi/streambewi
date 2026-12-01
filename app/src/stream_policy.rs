@@ -44,10 +44,23 @@ struct Command {
     /// Eligible for advancing the confirmed playback range and initiating recovery.
     playback: bool,
     served: Option<Range<u32>>,
+    sectors: Range<u32>,
     /// Candidate used only by this READ(10) until it completes with audio.
     candidate: Option<Mapping>,
     /// The first audio sector may retry origin selection while it is Pending.
     pending_anchor: Option<u32>,
+    #[cfg(feature = "qual")]
+    ready_sectors: u32,
+}
+
+#[cfg(feature = "qual")]
+#[derive(Debug)]
+pub(crate) struct ReadTrace {
+    pub(crate) anchor: Option<u32>,
+    pub(crate) origin: Option<u64>,
+    pub(crate) playback: bool,
+    pub(crate) candidate: bool,
+    pub(crate) ready: u32,
 }
 
 pub(crate) struct Live {
@@ -56,6 +69,8 @@ pub(crate) struct Live {
     mapping: Option<Mapping>,
     /// Latest completed contiguous range of actual audio, bounded to the current mapping.
     previous: Option<Range<u32>>,
+    /// One completed forward read awaiting confirmation by the next command.
+    forward: Option<Range<u32>>,
     consumed: u64,
     probe: u8,
     command: Option<Command>,
@@ -68,6 +83,7 @@ impl Live {
             body_closed: false,
             mapping: None,
             previous: None,
+            forward: None,
             consumed: 0,
             probe: 0,
             command: None,
@@ -109,6 +125,7 @@ impl Live {
     pub(crate) fn reset_transport(&mut self) {
         self.probe = 0;
         self.command = None;
+        self.forward = None;
     }
 
     pub(crate) fn start_command(&mut self, lba: u32, blocks: u32, head: u32, root: u32) {
@@ -183,8 +200,11 @@ impl Live {
         self.command = Some(Command {
             playback: opening || continuation,
             served: None,
+            sectors: sector..lba.saturating_add(blocks).saturating_sub(head),
             pending_anchor: (needs_origin && candidate.is_none()).then_some(sector),
             candidate,
+            #[cfg(feature = "qual")]
+            ready_sectors: 0,
         });
     }
 
@@ -209,6 +229,7 @@ impl Live {
 
     pub(crate) fn finish_command(&mut self, completed: bool) -> bool {
         let command = self.command.take();
+        let forward = self.forward.take();
         if !completed {
             self.probe = 0;
             return false;
@@ -216,11 +237,24 @@ impl Live {
         let Some(Command {
             served: Some(range),
             candidate,
+            playback,
+            sectors,
             ..
         }) = command
         else {
             return false;
         };
+        if !playback {
+            // A lone probe cannot move the cursor. Require two fully served,
+            // adjacent commands beyond the last confirmed range.
+            if range != sectors || self.previous.as_ref().is_none_or(|p| range.start <= p.end) {
+                return false;
+            }
+            if !forward.is_some_and(|previous| previous.end == range.start) {
+                self.forward = Some(range);
+                return false;
+            }
+        }
         if let Some(mapping) = candidate {
             self.mapping = Some(mapping);
             self.previous = None;
@@ -237,6 +271,19 @@ impl Live {
             self.previous = Some(range);
         }
         true
+    }
+
+    #[cfg(feature = "qual")]
+    pub(crate) fn read_trace(&self) -> Option<ReadTrace> {
+        let command = self.command.as_ref()?;
+        let mapping = command.candidate.as_ref().or(self.mapping.as_ref());
+        Some(ReadTrace {
+            anchor: mapping.map(|entry| entry.anchor),
+            origin: mapping.map(|entry| entry.consumer.origin().position),
+            playback: command.playback,
+            candidate: command.candidate.is_some(),
+            ready: command.ready_sectors,
+        })
     }
 
     pub(crate) fn read_sector(&mut self, sector: u32, out: &mut [u8; SECTOR_SIZE]) -> ReadStatus {
@@ -273,14 +320,16 @@ impl Live {
 
         match self.audio.read(&mapping.consumer, offset, out) {
             AudioStatus::Ready => {
-                if command.playback {
-                    if let Some(range) = &mut command.served
-                        && range.end == sector
-                    {
-                        range.end = sector + 1;
-                    } else {
-                        command.served = Some(sector..sector + 1);
-                    }
+                #[cfg(feature = "qual")]
+                {
+                    command.ready_sectors += 1;
+                }
+                if let Some(range) = &mut command.served
+                    && range.end == sector
+                {
+                    range.end = sector + 1;
+                } else {
+                    command.served = Some(sector..sector + 1);
                 }
                 ReadStatus::Ready
             }
@@ -443,6 +492,53 @@ mod tests {
         assert_eq!(out[10], 0x22);
         assert_eq!(live.mapping.as_ref().unwrap().anchor, 3);
         assert_eq!(live.previous, Some(3..4));
+    }
+
+    fn read_four(live: &mut Live, first: u32) -> bool {
+        live.start_command(HEAD + first, 4, HEAD, ROOT);
+        for sector in first..first + 4 {
+            let mut out = [0; SECTOR_SIZE];
+            assert_eq!(live.read_sector(sector, &mut out), ReadStatus::Ready);
+        }
+        live.finish_command(true)
+    }
+
+    #[test]
+    fn two_completed_audio_reads_reacquire_progress_after_a_gap() {
+        let mut live = Live::new();
+        feed(&mut live, 180, 0x11);
+        assert!(read_four(&mut live, 0));
+        let before = live.progress().1;
+        assert!(!read_four(&mut live, 5));
+        assert_eq!(live.progress().1, before);
+        assert!(read_four(&mut live, 9));
+        assert_eq!(live.previous, Some(9..13));
+        assert!(read_four(&mut live, 13));
+        assert_eq!(live.previous, Some(13..17));
+        feed(&mut live, 300, 0x22);
+        let (status, out) = read(&mut live, 17);
+        assert_eq!(status, ReadStatus::Ready);
+        assert_eq!(out[10], 0x22);
+        assert_eq!(live.mapping.as_ref().unwrap().anchor, 17);
+    }
+
+    #[test]
+    fn a_single_probe_or_an_aborted_followup_does_not_authorize_reanchoring() {
+        let mut live = Live::new();
+        feed(&mut live, 180, 0x11);
+        assert!(read_four(&mut live, 0));
+        assert!(!read_four(&mut live, 5));
+        live.start_command(HEAD + 9, 1, HEAD, ROOT);
+        assert_eq!(
+            live.read_sector(9, &mut [0; SECTOR_SIZE]),
+            ReadStatus::Ready
+        );
+        assert!(!live.finish_command(false));
+        assert!(!read_four(&mut live, 9));
+        assert_eq!(live.previous, Some(0..4));
+        feed(&mut live, 300, 0x22);
+        assert_eq!(read(&mut live, 13), (ReadStatus::Expired, [0; SECTOR_SIZE]));
+        assert_eq!(live.mapping.as_ref().unwrap().anchor, 0);
     }
 
     #[test]
