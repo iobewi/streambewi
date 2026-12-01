@@ -1,0 +1,239 @@
+# Capture complète depuis le redémarrage. Préfixe = heure UTC de réception par le poste hôte (pas d'émission).
+07:47:27.856 ESP-ROM:esp32s3-20210327
+07:47:27.856 Build:Mar 27 2021
+07:47:27.856 rst:0x1 (POWERON),boot:0x8 (SPI_FAST_FLASH_BOOT)
+07:47:27.863 SPIWP:0xee
+07:47:27.863 mode:DIO, clock div:2
+07:47:27.863 load:0x3fce2820,len:0x13b0
+07:47:27.863 load:0x403c8700,len:0xd74
+07:47:27.863 load:0x403cb700,len:0x2ef8
+07:47:28.071 entry 0x403c88f4
+07:47:28.071 I (29) boot: ESP-IDF v6.1-829-g9a97f6c54ec 2nd stage bootloader
+07:47:28.071 I (29) boot: chip revision: v0.2
+07:47:28.071 I (30) boot.esp32s3: Boot SPI Speed : 40MHz
+07:47:28.071 I (30) boot.esp32s3: SPI Mode       : DIO
+07:47:28.071 I (34) boot.esp32s3: SPI Flash Size : 4MB
+07:47:28.071 I (38) boot: Partition Table:
+07:47:28.071 I (40) boot: ## Label            Usage          Type ST Offset   Length
+07:47:28.071 I (47) boot:  0 config           Unknown data     01 40 00009000 00040000
+07:47:28.071 I (53) boot:  1 factory          factory app      00 00 00050000 00180000
+07:47:28.071 I (60) esp_image: segment 0: paddr=00050020 vaddr=3c000020 size=2fea8h (196264) map
+07:47:28.071 I (117) esp_image: segment 1: paddr=0007fed0 vaddr=3fc92aa8 size=00148h (   328) load
+07:47:28.071 I (117) esp_image: segment 2: paddr=00080020 vaddr=42030020 size=e4d34h (937268) map
+07:47:28.282 I (356) esp_image: segment 3: paddr=00164d5c vaddr=3fc92bf0 size=1c0e4h (114916) load
+07:47:28.282 I (389) esp_image: segment 4: paddr=00180e48 vaddr=40378000 size=0aaa4h ( 43684) load
+07:47:28.282 I (412) boot: Loaded app from partition at offset 0x50000
+07:47:28.491 INFO - streambewi::usb: provisioning: CONFIGURED
+07:47:28.491 INFO - streambewi::usb: stream: waiting for the prebuffer written=0 consumed=0
+07:47:28.491 INFO - streambewi::status: status: LED blue blinking slowly (state rev 8)
+07:47:30.579 INFO - streambewi::provisioning: wifi: ready
+07:47:30.579 INFO - streambewi::stream: net: got IP <ip>/24
+07:47:30.579 INFO - streambewi::stream: stream: connecting attempt=1 to https://icecast.walmradio.com:8443
+07:47:30.788 INFO - streambewi::stream: stream: tls connect to https://icecast.walmradio.com:8443 failed: clock not synchronized yet (SNTP) (failure 1)
+07:47:30.788 INFO - streambewi::status: status: LED green pulsing (state rev 11)
+07:47:32.665 INFO - streambewi::stream: stream: connecting attempt=2 to https://icecast.walmradio.com:8443
+07:47:34.128 INFO - streambewi::stream: stream: HTTP status=200 content_length=None chunked=true
+07:47:35.172 INFO - streambewi::stream: stream: fresh prebuffer accepted, ready
+07:47:35.172 INFO - streambewi::stream: stream: live=66816 consumed=0 lead=66816
+07:47:35.172 INFO - streambewi::status: status: LED green steady (state rev 13)
+07:47:35.591 INFO - streambewi::usb: stream: prebuffer bytes=86976
+07:47:35.591 INFO - streambewi::usb: usb: enabling MSC for Metronic
+07:47:35.591 INFO - streambewi::usb: usb: enabled=true
+07:47:35.591 INFO - streambewi::usb: usb: suspended=true
+07:48:35.126 INFO - streambewi::stream: stream: live=2421984 consumed=0 lead=2421984
+07:50:00.559 INFO - streambewi::stream: stream: live=4448928 consumed=0 lead=4448928
+07:50:00.559 INFO - streambewi::usb: usb: suspended=true
+07:50:00.559 INFO - streambewi::usb: usb: suspended=true
+07:50:00.559 INFO - streambewi::usb: usb: suspended=false
+07:50:00.559 INFO - streambewi::usb: usb: bus reset
+07:50:00.559 INFO - streambewi::usb: usb: addressed=2
+07:50:00.559 INFO - streambewi::usb: usb: configured=true
+07:50:00.559 INFO - streambewi::stream: stream: session start live=4862688
+07:50:00.559 INFO - streambewi::stream: stream: REBASE on read of sector 78760 base Some(4797152) -> Some(4814528) live=4880064
+07:50:35.307 INFO - streambewi::stream: stream: live=6411648 consumed=6330784 lead=80864
+07:51:35.228 INFO - streambewi::stream: stream: live=8404992 consumed=8325024 lead=79968
+07:52:14.492 INFO - streambewi::stream: stream: consumer inactive, refreshing live window
+07:52:17.622 WARN - streambewi::opening_diag: OPEN_DIAG dropped=24
+07:52:17.622 INFO - streambewi::opening_diag: OPEN_DIAG epoch=1 cmd=0 ms=139520 OPEN reason=session_start
+07:52:17.622 INFO - streambewi::opening_diag: OPEN_DIAG epoch=1 cmd=0 ms=139520 SNAP reason=session_start OpeningSnapshot { base: Some(4797152), origin: Some(4797600), mapped: Some(4797600), shift: 0, read_end: 4797152, written: 4862688, oldest: 4764384, mode: Protected, committed: false, confirmed: true, independent: false, synthetic: false }
+07:52:17.830 INFO - streambewi::opening_diag: OPEN_DIAG epoch=1 cmd=1 ms=139553 READ lba=0 blocks=1
+07:52:17.830 INFO - streambewi::opening_diag: OPEN_DIAG epoch=1 cmd=1 ms=139562 FINISH Completed
+07:52:18.037 INFO - streambewi::opening_diag: OPEN_DIAG epoch=1 cmd=2 ms=139568 READ lba=0 blocks=1
+07:52:18.037 INFO - streambewi::opening_diag: OPEN_DIAG epoch=1 cmd=2 ms=139573 FINISH Completed
+07:52:18.244 INFO - streambewi::opening_diag: OPEN_DIAG epoch=1 cmd=3 ms=139578 READ lba=0 blocks=1
+07:52:18.244 INFO - streambewi::opening_diag: OPEN_DIAG epoch=1 cmd=3 ms=139594 FINISH Completed
+07:52:18.451 INFO - streambewi::opening_diag: OPEN_DIAG epoch=1 cmd=4 ms=139610 READ lba=259 blocks=1
+07:52:18.451 INFO - streambewi::opening_diag: OPEN_DIAG epoch=1 cmd=4 ms=139616 FINISH Completed
+07:52:18.659 INFO - streambewi::opening_diag: OPEN_DIAG epoch=1 cmd=5 ms=141657 READ lba=1 blocks=1
+07:52:18.659 INFO - streambewi::opening_diag: OPEN_DIAG epoch=1 cmd=5 ms=141664 FINISH Completed
+07:52:18.865 INFO - streambewi::opening_diag: OPEN_DIAG epoch=1 cmd=6 ms=141678 READ lba=259 blocks=1
+07:52:18.865 INFO - streambewi::opening_diag: OPEN_DIAG epoch=1 cmd=6 ms=141682 FINISH Completed
+07:52:19.073 INFO - streambewi::opening_diag: OPEN_DIAG epoch=1 cmd=7 ms=141692 READ lba=261 blocks=1
+07:52:19.073 INFO - streambewi::opening_diag: OPEN_DIAG epoch=1 cmd=7 ms=141692 SECTOR index=0 status=ReadyAudio OpeningSnapshot { base: Some(4797152), origin: Some(4797600), mapped: Some(4797600), shift: 0, read_end: 4798112, written: 4877760, oldest: 4779456, mode: Protected, committed: false, confirmed: true, independent: false, synthetic: false }
+07:52:19.283 INFO - streambewi::opening_diag: OPEN_DIAG epoch=1 cmd=7 ms=141714 FINISH Completed
+07:52:19.283 INFO - streambewi::opening_diag: OPEN_DIAG epoch=1 cmd=8 ms=141724 READ lba=261 blocks=1
+07:52:19.490 INFO - streambewi::opening_diag: OPEN_DIAG epoch=1 cmd=8 ms=141724 SECTOR index=0 status=ReadyAudio OpeningSnapshot { base: Some(4797152), origin: Some(4797600), mapped: Some(4797600), shift: 0, read_end: 4798112, written: 4879296, oldest: 4780992, mode: Protected, committed: false, confirmed: true, independent: false, synthetic: false }
+07:52:19.699 INFO - streambewi::opening_diag: OPEN_DIAG epoch=1 cmd=8 ms=141731 FINISH Completed
+07:52:19.699 INFO - streambewi::opening_diag: OPEN_DIAG epoch=1 cmd=9 ms=141740 OUTCOME EVENT_BUDGET_EXHAUSTED
+07:52:19.908 INFO - streambewi::opening_diag: OPEN_DIAG epoch=2 cmd=20 ms=141987 OPEN reason=read_rebase
+07:52:19.908 INFO - streambewi::opening_diag: OPEN_DIAG epoch=2 cmd=20 ms=141987 SNAP reason=before_read_rebase OpeningSnapshot { base: Some(4797152), origin: Some(4797600), mapped: Some(45122720), shift: 0, read_end: 4799136, written: 4880064, oldest: 4781760, mode: Protected, committed: false, confirmed: true, independent: false, synthetic: false }
+07:52:20.115 INFO - streambewi::opening_diag: OPEN_DIAG epoch=2 cmd=20 ms=141987 SNAP reason=after_read_rebase OpeningSnapshot { base: Some(4814528), origin: Some(4815264), mapped: Some(4815264), shift: 40325120, read_end: 4815776, written: 4880064, oldest: 4781760, mode: Protected, committed: true, confirmed: true, independent: false, synthetic: false }
+07:52:20.115 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=1 cmd=7 index=0 abs=Some(4797600) part=0 fffbd404ba0005ea5fd34b2f4ea0abcb5a7965e69e195d814bacb13c82af3029
+07:52:20.322 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=1 cmd=7 index=0 abs=Some(4797600) part=1 99a79a387290cbee758448699eb11ac79823d341215953544450b6b828b1bd50
+07:52:20.322 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=1 cmd=7 index=0 abs=Some(4797600) part=2 e3a353b6265f042624d34d512a54655ccd294aa91b0a838084459680dd9c96c2
+07:52:20.530 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=1 cmd=7 index=0 abs=Some(4797600) part=3 c59ad40921af041326e343923922aa8d0719b96304de88654fbc8874be51091d
+07:52:20.530 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=1 cmd=7 index=0 abs=Some(4797600) part=4 bec8786b5ab0c9f11eff32cbd6cdc1315b8ebd51a62bf22753f5b3dd591f30d6
+07:52:20.738 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=1 cmd=7 index=0 abs=Some(4797600) part=5 0d8aa127a036891b94559660b41512225e0c3a16d21626892d85994f319d3902
+07:52:20.738 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=1 cmd=7 index=0 abs=Some(4797600) part=6 3416b36c8ed032303647726cdb49b284e1c14931c408238a36c57425cedd645d
+07:52:20.945 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=1 cmd=7 index=0 abs=Some(4797600) part=7 6256de2f8000159d1e8d48b1e7e230e714c12a332e2858d091226074e324566b
+07:52:20.945 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=1 cmd=7 index=0 abs=Some(4797600) part=8 4b2839204f6318491562dd35db1f94b00f84a0ae8ee2b93704534ba83705e3d8
+07:52:21.153 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=1 cmd=7 index=0 abs=Some(4797600) part=9 115eb3424035a997035d6a74b244dd26f05dd6e7330612d5c27f4fa9e48dab6e
+07:52:21.153 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=1 cmd=7 index=0 abs=Some(4797600) part=10 4eea95efe8979e1eb79b7c5f6ba8e75cc03a324463277babd300b5ab97483140
+07:52:21.360 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=1 cmd=7 index=0 abs=Some(4797600) part=11 691cf14e64c5460633c64a276e1172a2db7fc9fff2c876f1272b74bb511ab7c4
+07:52:21.360 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=1 cmd=7 index=0 abs=Some(4797600) part=12 581024746a085759936972ac45cbf0b52004012ec24e1043b62024ce0d33821a
+07:52:21.568 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=1 cmd=7 index=0 abs=Some(4797600) part=13 13cc0c0134ebb0c6956f808842d74cbae76d0191332765572323991c75d0e8eb
+07:52:21.568 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=1 cmd=7 index=0 abs=Some(4797600) part=14 a37240b1c5972f7e4c410ca35a3b2475193ab7b05a065afdc09092db50cba50f
+07:52:21.775 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=1 cmd=7 index=0 abs=Some(4797600) part=15 02f9452ce661f70d913fb1bb94f103dccefb3bd762abc94b6eb1cb1651d616ee
+07:52:21.775 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=1 cmd=8 index=0 abs=Some(4797600) part=0 fffbd404ba0005ea5fd34b2f4ea0abcb5a7965e69e195d814bacb13c82af3029
+07:52:21.982 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=1 cmd=8 index=0 abs=Some(4797600) part=1 99a79a387290cbee758448699eb11ac79823d341215953544450b6b828b1bd50
+07:52:21.982 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=1 cmd=8 index=0 abs=Some(4797600) part=2 e3a353b6265f042624d34d512a54655ccd294aa91b0a838084459680dd9c96c2
+07:52:22.188 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=1 cmd=8 index=0 abs=Some(4797600) part=3 c59ad40921af041326e343923922aa8d0719b96304de88654fbc8874be51091d
+07:52:22.188 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=1 cmd=8 index=0 abs=Some(4797600) part=4 bec8786b5ab0c9f11eff32cbd6cdc1315b8ebd51a62bf22753f5b3dd591f30d6
+07:52:22.397 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=1 cmd=8 index=0 abs=Some(4797600) part=5 0d8aa127a036891b94559660b41512225e0c3a16d21626892d85994f319d3902
+07:52:22.397 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=1 cmd=8 index=0 abs=Some(4797600) part=6 3416b36c8ed032303647726cdb49b284e1c14931c408238a36c57425cedd645d
+07:52:22.606 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=1 cmd=8 index=0 abs=Some(4797600) part=7 6256de2f8000159d1e8d48b1e7e230e714c12a332e2858d091226074e324566b
+07:52:22.606 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=1 cmd=8 index=0 abs=Some(4797600) part=8 4b2839204f6318491562dd35db1f94b00f84a0ae8ee2b93704534ba83705e3d8
+07:52:22.816 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=1 cmd=8 index=0 abs=Some(4797600) part=9 115eb3424035a997035d6a74b244dd26f05dd6e7330612d5c27f4fa9e48dab6e
+07:52:23.024 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=1 cmd=8 index=0 abs=Some(4797600) part=10 4eea95efe8979e1eb79b7c5f6ba8e75cc03a324463277babd300b5ab97483140
+07:52:23.024 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=1 cmd=8 index=0 abs=Some(4797600) part=11 691cf14e64c5460633c64a276e1172a2db7fc9fff2c876f1272b74bb511ab7c4
+07:52:23.232 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=1 cmd=8 index=0 abs=Some(4797600) part=12 581024746a085759936972ac45cbf0b52004012ec24e1043b62024ce0d33821a
+07:52:23.232 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=1 cmd=8 index=0 abs=Some(4797600) part=13 13cc0c0134ebb0c6956f808842d74cbae76d0191332765572323991c75d0e8eb
+07:52:23.439 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=1 cmd=8 index=0 abs=Some(4797600) part=14 a37240b1c5972f7e4c410ca35a3b2475193ab7b05a065afdc09092db50cba50f
+07:52:23.439 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=1 cmd=8 index=0 abs=Some(4797600) part=15 02f9452ce661f70d913fb1bb94f103dccefb3bd762abc94b6eb1cb1651d616ee
+07:52:23.647 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=1 cmd=9 index=1 abs=Some(4798112) part=0 b6b5a52111b96261c15819aaa84fdb1b40b6db45f38dea71b82890dc271b8ac9
+07:52:23.647 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=1 cmd=9 index=1 abs=Some(4798112) part=1 deefd5f128abb18cef62b645d0ef62a56d2f1cca0cf6a2a9872cc7db71a52cf3
+07:52:23.856 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=1 cmd=9 index=1 abs=Some(4798112) part=2 53edac2627626e0953423d3ff500089a6800b98646211a7b09880599930356cc
+07:52:23.856 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=1 cmd=9 index=1 abs=Some(4798112) part=3 1aa2886ca0c40b77c9480b418f8344993544cf955194c14cb11b5c582d43284b
+07:52:24.063 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=1 cmd=9 index=1 abs=Some(4798112) part=4 9c958ebb1579da296701c14502721a2ceb716f346b21920392bd4ca63a0ef0c2
+07:52:24.063 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=1 cmd=9 index=1 abs=Some(4798112) part=5 8ef4ff3fcbb2852e7935a710e1ec7accb7152711524e24f20645e4562d5eba10
+07:52:24.271 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=1 cmd=9 index=1 abs=Some(4798112) part=6 5c012cd5101f2143acc99665e49252d2a4f26634c2090dc1f06a38afb96a04f7
+07:52:24.271 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=1 cmd=9 index=1 abs=Some(4798112) part=7 231e946fee6469fbe7044fad5d98d50a4d36aae42a22249630c931270c8bc962
+07:52:24.479 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=1 cmd=9 index=1 abs=Some(4798112) part=8 fffbe404b80465e95dd2b32c4f20c3cc0a3269e9b419a97f48cde12f83013069
+07:52:24.479 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=1 cmd=9 index=1 abs=Some(4798112) part=9 29a7a6d074968469a43d441658174b2c301edeffd208000fa36143103888742c
+07:52:24.688 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=1 cmd=9 index=1 abs=Some(4798112) part=10 691cbe8360034ce0c5952f050b1684187c59c30b194ae1921110398d4052c80e
+07:52:24.688 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=1 cmd=9 index=1 abs=Some(4798112) part=11 0062c3f35c08e85502f02e2a39d90231ad8c95d12ac0ce27f9c5687297a88430
+07:52:24.897 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=1 cmd=9 index=1 abs=Some(4798112) part=12 7be882cbc93dd6aab5b3b6da0f407b767c5f787ecbc36a4762b2733c603e21c1
+07:52:24.897 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=1 cmd=9 index=1 abs=Some(4798112) part=13 40a881009d1300403606c4a4614510cd1fdc48fea65032c93a0c9882455a5135
+07:52:25.106 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=1 cmd=9 index=1 abs=Some(4798112) part=14 6aa38b36c29266715b0cbabcb2abca5f4fc17424105189b3ac9596d2c1e6557b
+07:52:25.106 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=1 cmd=9 index=1 abs=Some(4798112) part=15 6c0d01826425eace166e0e5df18e4d5248e4095c892a56a0e008f86985ba35e9
+07:52:25.315 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=1 cmd=10 index=2 abs=Some(4798624) part=0 5ef4101005c10181ec410f8424c07ad27015d08a19905e346c0c190102a58c60
+07:52:25.315 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=1 cmd=10 index=2 abs=Some(4798624) part=1 c2a0965c4a6e012f925bc6030433707037557220535845165cd3d37a225502fd
+07:52:25.525 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=1 cmd=10 index=2 abs=Some(4798624) part=2 928834914ca9b7ee654ada90d6360bb97957aac7d2b875a294a937fd7301a691
+07:52:25.525 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=1 cmd=10 index=2 abs=Some(4798624) part=3 1d69b05e3122698549e54101f46e5d0329dcee305114b146711d4387a16dc97c
+07:52:25.732 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=1 cmd=10 index=2 abs=Some(4798624) part=4 86462b24ce562792c4a1950e8a0bd43d9ab1359c43340f74b136d66b4e5292d6
+07:52:25.732 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=1 cmd=10 index=2 abs=Some(4798624) part=5 5660da8864594450489136a0866ce2013b0a812e80c22612eca1bc245a392ea1
+07:52:25.940 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=1 cmd=10 index=2 abs=Some(4798624) part=6 c2bd2a3000000004c60b84978cf40900065018402477eda194663216502060c4
+07:52:25.940 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=1 cmd=10 index=2 abs=Some(4798624) part=7 e90867e2a24c8422e56023042630365fe08af5b41ccb1c9894831ab480374e24
+07:52:26.149 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=1 cmd=10 index=2 abs=Some(4798624) part=8 bd7b02a40e88a347cc0d40911653567f5b14c004cdcc0076dd1f118d2399b8c2
+07:52:26.149 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=1 cmd=10 index=2 abs=Some(4798624) part=9 dd843b0d017d0b1d78a2835abeedbe52f8c2e59e7f45a4a3a0acc964217589a4
+07:52:26.356 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=1 cmd=10 index=2 abs=Some(4798624) part=10 360b60f05227bc56798243291e128a6203c5bf434ad2f259f21306b5ae62c596
+07:52:26.356 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=1 cmd=10 index=2 abs=Some(4798624) part=11 8a2eb38f73af44b6dd5859d63de97fd9aaead2957e7f6affe33d1deab5e69459
+07:52:26.563 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=1 cmd=10 index=2 abs=Some(4798624) part=12 d4afbe9aa2ec61cf7684eb7cb678f4be736b7b567f119912041bb64748a464a5
+07:52:26.563 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=1 cmd=10 index=2 abs=Some(4798624) part=13 ed4182000000ce54581cc8d282100938c807031e132452cd19f890583c0010cc
+07:52:26.771 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=1 cmd=10 index=2 abs=Some(4798624) part=14 bf02306d9c503a72b5b12770d0b05871d96fd455a5208d934617b3646ac54028
+07:52:26.771 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=1 cmd=10 index=2 abs=Some(4798624) part=15 b4c19623d52c9a97555827fd4c6d481bf78adb09943446d20264f00bf92abf13
+07:52:35.276 INFO - streambewi::stream: stream: live=10470144 consumed=9574816 lead=895328
+07:53:55.316 INFO - streambewi::stream: stream: live=12528864 consumed=9574816 lead=2954048
+07:53:55.316 INFO - streambewi::stream: stream: REBASE on explicit head retry
+07:53:55.316 INFO - streambewi::stream: stream: consumer inactive, refreshing live window
+07:53:55.316 WARN - streambewi::opening_diag: OPEN_DIAG dropped=2
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG epoch=3 cmd=2472 ms=370896 READ lba=259 blocks=1
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG epoch=3 cmd=2472 ms=370902 FINISH Completed
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG epoch=3 cmd=2473 ms=370915 READ lba=1 blocks=1
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG epoch=3 cmd=2473 ms=370923 FINISH Completed
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG epoch=3 cmd=2474 ms=370942 READ lba=259 blocks=1
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG epoch=3 cmd=2474 ms=370952 FINISH Completed
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG epoch=3 cmd=2475 ms=370965 READ lba=261 blocks=1
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG epoch=4 cmd=2475 ms=370966 OPEN reason=explicit_retry
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG epoch=4 cmd=2475 ms=370966 SNAP reason=before_retry OpeningSnapshot { base: Some(4814528), origin: Some(4815264), mapped: None, shift: 40325120, read_end: 9574816, written: 12644928, oldest: 12546624, mode: Overwrite, committed: true, confirmed: false, independent: false, synthetic: false }
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG epoch=4 cmd=2475 ms=370966 SNAP reason=after_retry OpeningSnapshot { base: Some(12579392), origin: Some(12580320), mapped: Some(12580320), shift: 0, read_end: 12579392, written: 12644928, oldest: 12546624, mode: Protected, committed: false, confirmed: true, independent: false, synthetic: false }
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG epoch=4 cmd=2475 ms=370967 SECTOR index=0 status=ReadyAudio OpeningSnapshot { base: Some(12579392), origin: Some(12580320), mapped: Some(12580320), shift: 0, read_end: 12580832, written: 12644928, oldest: 12546624, mode: Protected, committed: false, confirmed: true, independent: false, synthetic: false }
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG epoch=4 cmd=2475 ms=370972 FINISH Completed
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG epoch=4 cmd=2476 ms=370979 READ lba=261 blocks=1
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG epoch=4 cmd=2476 ms=370980 SECTOR index=0 status=ReadyAudio OpeningSnapshot { base: Some(12579392), origin: Some(12580320), mapped: Some(12580320), shift: 0, read_end: 12580832, written: 12644928, oldest: 12546624, mode: Protected, committed: false, confirmed: true, independent: false, synthetic: false }
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG epoch=4 cmd=2476 ms=370987 FINISH Completed
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG epoch=4 cmd=2477 ms=370995 READ lba=262 blocks=1
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG epoch=4 cmd=2477 ms=370996 SECTOR index=1 status=ReadyAudio OpeningSnapshot { base: Some(12579392), origin: Some(12580320), mapped: Some(12580832), shift: 0, read_end: 12581344, written: 12644928, oldest: 12546624, mode: Protected, committed: false, confirmed: true, independent: false, synthetic: false }
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG epoch=4 cmd=2477 ms=371002 FINISH Completed
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG epoch=4 cmd=2478 ms=371011 READ lba=263 blocks=1
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG epoch=4 cmd=2478 ms=371012 SECTOR index=2 status=ReadyAudio OpeningSnapshot { base: Some(12579392), origin: Some(12580320), mapped: Some(12581344), shift: 0, read_end: 12581856, written: 12644928, oldest: 12546624, mode: Protected, committed: false, confirmed: true, independent: false, synthetic: false }
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG epoch=4 cmd=2478 ms=371032 FINISH Completed
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG epoch=4 cmd=2479 ms=371045 READ lba=261 blocks=1
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG epoch=4 cmd=2479 ms=371045 SECTOR index=0 status=ReadyAudio OpeningSnapshot { base: Some(12579392), origin: Some(12580320), mapped: Some(12580320), shift: 0, read_end: 12581856, written: 12649152, oldest: 12550848, mode: Protected, committed: false, confirmed: true, independent: false, synthetic: false }
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG epoch=4 cmd=2479 ms=371053 FINISH Completed
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=4 cmd=2475 index=0 abs=Some(12580320) part=0 fffbc404f58006006151734c4e30a64bda3e6186a8156d774dcd311922b52f28
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=4 cmd=2475 index=0 abs=Some(12580320) part=1 f197a5b11253a495b4146511c421b77d6757e8e9485be8331a2ef7669d14c6cd
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=4 cmd=2475 index=0 abs=Some(12580320) part=2 86dc26183db64ff568df5fcfc8430002da88152b301cd1969812358431e43303
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=4 cmd=2475 index=0 abs=Some(12580320) part=3 0aaa9cc82675c0a3a70b4e6f3e460161310eb43d5290d972d5aa519e68a6c489
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=4 cmd=2475 index=0 abs=Some(12580320) part=4 eac71cfe46cb229d7a09dcba34db707ebdbd6bfb8420594d3004290204b65a91
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=4 cmd=2475 index=0 abs=Some(12580320) part=5 a6ed55590c9d401abc66bda48c84ac5d6ccf275bf27585dba97156a94aec53e7
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=4 cmd=2475 index=0 abs=Some(12580320) part=6 4a25a9765cb61a8ca0d238491e7512a7762a31fb3cc8bf27d074b236925553dc
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=4 cmd=2475 index=0 abs=Some(12580320) part=7 6ad46deb4769d427b4c09c3c2a949d7aba21eff33f97fde28020824400fcb41e
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=4 cmd=2475 index=0 abs=Some(12580320) part=8 18e1cb11a93c048bd09f823222416eb2a45433424687cccad594c30163ad2cbe
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=4 cmd=2475 index=0 abs=Some(12580320) part=9 ed21bd825500f365f765cb91d2913a501a1bd7a24fc75edf27535671ddb6eb4c
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=4 cmd=2475 index=0 abs=Some(12580320) part=10 588d37493f657228a678568b5fb936dd6532fbcf3525bbb952725f17839f5885
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=4 cmd=2475 index=0 abs=Some(12580320) part=11 b8dd3eb92fa6cae5b9cb5ace92b53c62512ebd79fdb7769a53673fcb3ceed8af
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=4 cmd=2475 index=0 abs=Some(12580320) part=12 afbb63fb5e6f9ad5e9bcf7acb0fb39679ef0c2cf2de78635aedaa9abbbe6e76c
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=4 cmd=2475 index=0 abs=Some(12580320) part=13 e5dc28b3bdda9b99ecb398eb2cac7cd525252d0d2d9a6c7f2ad640b8084b628a
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=4 cmd=2475 index=0 abs=Some(12580320) part=14 8de429b9a46fedcc778068004d497ac17427798a89a03328012a00bc8145ec8f
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=4 cmd=2475 index=0 abs=Some(12580320) part=15 492010497ce0595a8bb9607e409aae66224c9a03458fc72e08516d318a11d4dc
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=4 cmd=2476 index=0 abs=Some(12580320) part=0 fffbc404f58006006151734c4e30a64bda3e6186a8156d774dcd311922b52f28
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=4 cmd=2476 index=0 abs=Some(12580320) part=1 f197a5b11253a495b4146511c421b77d6757e8e9485be8331a2ef7669d14c6cd
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=4 cmd=2476 index=0 abs=Some(12580320) part=2 86dc26183db64ff568df5fcfc8430002da88152b301cd1969812358431e43303
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=4 cmd=2476 index=0 abs=Some(12580320) part=3 0aaa9cc82675c0a3a70b4e6f3e460161310eb43d5290d972d5aa519e68a6c489
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=4 cmd=2476 index=0 abs=Some(12580320) part=4 eac71cfe46cb229d7a09dcba34db707ebdbd6bfb8420594d3004290204b65a91
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=4 cmd=2476 index=0 abs=Some(12580320) part=5 a6ed55590c9d401abc66bda48c84ac5d6ccf275bf27585dba97156a94aec53e7
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=4 cmd=2476 index=0 abs=Some(12580320) part=6 4a25a9765cb61a8ca0d238491e7512a7762a31fb3cc8bf27d074b236925553dc
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=4 cmd=2476 index=0 abs=Some(12580320) part=7 6ad46deb4769d427b4c09c3c2a949d7aba21eff33f97fde28020824400fcb41e
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=4 cmd=2476 index=0 abs=Some(12580320) part=8 18e1cb11a93c048bd09f823222416eb2a45433424687cccad594c30163ad2cbe
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=4 cmd=2476 index=0 abs=Some(12580320) part=9 ed21bd825500f365f765cb91d2913a501a1bd7a24fc75edf27535671ddb6eb4c
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=4 cmd=2476 index=0 abs=Some(12580320) part=10 588d37493f657228a678568b5fb936dd6532fbcf3525bbb952725f17839f5885
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=4 cmd=2476 index=0 abs=Some(12580320) part=11 b8dd3eb92fa6cae5b9cb5ace92b53c62512ebd79fdb7769a53673fcb3ceed8af
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=4 cmd=2476 index=0 abs=Some(12580320) part=12 afbb63fb5e6f9ad5e9bcf7acb0fb39679ef0c2cf2de78635aedaa9abbbe6e76c
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=4 cmd=2476 index=0 abs=Some(12580320) part=13 e5dc28b3bdda9b99ecb398eb2cac7cd525252d0d2d9a6c7f2ad640b8084b628a
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=4 cmd=2476 index=0 abs=Some(12580320) part=14 8de429b9a46fedcc778068004d497ac17427798a89a03328012a00bc8145ec8f
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=4 cmd=2476 index=0 abs=Some(12580320) part=15 492010497ce0595a8bb9607e409aae66224c9a03458fc72e08516d318a11d4dc
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=4 cmd=2477 index=1 abs=Some(12580832) part=0 f0f455a1acef5097c6ece712a22c0431c9cad9fa91e428ce2fd4af1ca75545ab
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=4 cmd=2477 index=1 abs=Some(12580832) part=1 e8712f1e1ba598b0d337d5e2c0d42abff8bd2d054169e16a0cef730e2bf42a3c
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=4 cmd=2477 index=1 abs=Some(12580832) part=2 36b5a6c57c29af47d1ab352252687465acb5870e252d0226151a513f968f9af6
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=4 cmd=2477 index=1 abs=Some(12580832) part=3 c11b52d22b0daf22615379af7dd5d4d5f377dab62252ad79dcf4bcb4fbcc522b
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=4 cmd=2477 index=1 abs=Some(12580832) part=4 0aa14136127375c8b27a9423756352696220113b558763a8b5ef070c0c426c40
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=4 cmd=2477 index=1 abs=Some(12580832) part=5 fffbe404d40006785f50e56b0000c38c1a1cacbc0028021b4bf9bd000538c428
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=4 cmd=2477 index=1 abs=Some(12580832) part=6 773790002e68e7461202708066248418bc042930c452aa4996258651c64cc490
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=4 cmd=2477 index=1 abs=Some(12580832) part=7 c046039f117c44541454fb9738990a860606911367c9421c10aa052414ad36cb
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=4 cmd=2477 index=1 abs=Some(12580832) part=8 d8be939a00499439b642cc861005022cc36859b7a595ac0090243a32d4e28e27
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=4 cmd=2477 index=1 abs=Some(12580832) part=9 4265ca1892d041b44669b16acdd9b0a29c2b2f716818f4b597db5318a382ff44
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=4 cmd=2477 index=1 abs=Some(12580832) part=10 23ac0195a9bb409e83596358811afc9639298459682c22379c3138c1b165ee93
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=4 cmd=2477 index=1 abs=Some(12580832) part=11 88c1252d7e4f0e48a0f7724b074fdc81f4eab9f6a9b297f60b8dbd0bf5c77de2
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=4 cmd=2477 index=1 abs=Some(12580832) part=12 52c96ce4fbdb1e821d75308ac371b82a1523c230ee4520674e7e0187a2b62e4b
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=4 cmd=2477 index=1 abs=Some(12580832) part=13 19733c7fdbbb94edbb724a9167ea30fc57973756ddbe715d78dc06c9dfba58bf
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=4 cmd=2477 index=1 abs=Some(12580832) part=14 39fdffe7feffffffffffffffffffffffff0fd7feb7f8ffe5fcdfff3bffffffff
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=4 cmd=2477 index=1 abs=Some(12580832) part=15 ffffffca4ceb63cd61db7ceeeddcc4ab50d6ec30a2d571991481936311101021
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=4 cmd=2478 index=2 abs=Some(12581344) part=0 98010986a81a9949bf58850dd4f01484c303cc80a0cd08c8988502ccbc404210
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=4 cmd=2478 index=2 abs=Some(12581344) part=1 0e9019090835918b4a1c401c93140282d250b88732832c80c52dba4b980016b1
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=4 cmd=2478 index=2 abs=Some(12581344) part=2 1d9470a112c02f418848700ad6e8278a45c625eb0011d2588d18fa010c0cd931
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=4 cmd=2478 index=2 abs=Some(12581344) part=3 19685034c868a3c143310688ce9cf7261e7c9cc9f6a09aca7935d75c55e9b0f7
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=4 cmd=2478 index=2 abs=Some(12581344) part=4 c62047d161d9da1a429be90b304c40086040c48357022095cacd5508e3b6fdc7
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=4 cmd=2478 index=2 abs=Some(12581344) part=5 9be9f5335d0a6948d09db9c923535468006c69409aee025dcdbaae340f0bb90d
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=4 cmd=2478 index=2 abs=Some(12581344) part=6 b77a59bb9561ba7955e96c468f8ed2c47394a23edce02a8ffc8b37b208719aed
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=4 cmd=2478 index=2 abs=Some(12581344) part=7 25ac9ba34ba68f3fb248838ed6a3f227ee6e629a2501ea86eb7760e946d054e5
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=4 cmd=2478 index=2 abs=Some(12581344) part=8 89baf2c69ac3dc3b1637ddeac59df70cfffbcd7ffffffffffffffff2d77f595b
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=4 cmd=2478 index=2 abs=Some(12581344) part=9 fbfde5fc72effffffffffffffffffd2439ba095fdbe76fdeb5ccf1bb9daa5b52
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=4 cmd=2478 index=2 abs=Some(12581344) part=10 4cabff592ab38a08b8c0c946a880625082660c9858c240b212cf0847a3cb3b93
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=4 cmd=2478 index=2 abs=Some(12581344) part=11 2a07e9dcc5dce8117481b24daaa53e647a85332893ca252a14a15e6e3023595e
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=4 cmd=2478 index=2 abs=Some(12581344) part=12 e0e5258f26883d85dc5cede33cb86b9574cacd134c598bbcd98609db66f656e8
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=4 cmd=2478 index=2 abs=Some(12581344) part=13 3ed2c6edcc5af4abc933bf5be331a67d0b16668524d06cf62c36dabd82db09dd
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=4 cmd=2478 index=2 abs=Some(12581344) part=14 21cd5bc8f6b2ea25a4d57d7cb9d62f68da9298d5ab897b5e778a38cf09f35d77
+07:53:55.316 INFO - streambewi::opening_diag: OPEN_DIAG_RAW epoch=4 cmd=2478 index=2 abs=Some(12581344) part=15 6c35b64b660cdd4d66a8b4d2e92ffb2f4a7dc950d13f13f471c15c4a4d577fe5
+07:54:35.397 INFO - streambewi::stream: stream: live=14395680 consumed=12581856 lead=1813824
+07:55:38.735 INFO - streambewi::stream: stream: live=16306272 consumed=12581856 lead=3724416

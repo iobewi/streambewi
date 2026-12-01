@@ -1,0 +1,17 @@
+07:39:42 control acquired, mode console
+07:39:43 chip esp32s3 flash 16777216 mode loader MAC matches: True
+07:39:46 bootloader+table equal to reference: True
+07:39:46 partitions OK: config 0x9000/0x40000, factory 0x50000/0x180000
+07:41:40 installed app (1282432 B) 9527cc74b3decbacd267654aeb0aa0a2e4986463218b4a99c07e6441067307fa
+07:42:03 config read BEFORE (kept in memory for comparison only)
+07:42:03 plan {"images": [{"address": 327680, "size": 1292560, "sha256": "176b93c2a8d4e18bd1f5311fb05371f6811beef2466b9e683be369c1162e8993"}]}
+07:42:03 WRITE start
+07:45:06 WRITE done in 183s state Terminée
+07:47:01 READBACK app 176b93c2a8d4e18bd1f5311fb05371f6811beef2466b9e683be369c1162e8993
+07:47:04 bootloader+table unchanged: True
+07:47:27 config unchanged: True
+07:47:27 DELIVERY PASS; single restart = return_console
+07:47:27 return_console done, mode console - continuous console capture
+07:56:00 UART capture end
+07:56:00 control released
+exit 0

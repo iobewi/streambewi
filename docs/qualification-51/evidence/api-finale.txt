@@ -1,0 +1,1 @@
+07:56:00 API {'stream': 'ready', 'system': 'running', 'usb': 'ready', 'wifi': 'connected'} reading False selected 3 stations [1, 2, 3] led 36

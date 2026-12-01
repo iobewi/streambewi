@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/tmp/qual-pr50/bin/deliver51.py", line 57, in <module>
+    with IDLabClient(token="").control("board_1", token) as b:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/idlab_client/__init__.py", line 330, in control
+    raise IDLabHTTPError(error.response.status_code, code) from None
+idlab_client.IDLabHTTPError: HTTP 404: device_disconnected
+exit 1

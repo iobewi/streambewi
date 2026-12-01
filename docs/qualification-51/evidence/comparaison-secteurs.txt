@@ -1,0 +1,20 @@
+== OUVERTURE REUSSIE (branchement)
+  cmd 7 secteur 0 abs 4797600 sha256 89805601fc42
+  cmd 8 secteur 0 abs 4797600 sha256 89805601fc42
+    relecture du secteur 0 identique : True
+  cmd 9 secteur 1 abs 4798112 sha256 cf34cb65240c
+  cmd 10 secteur 2 abs 4798624 sha256 b19a6e68c5f5
+  secteurs [0, 1, 2] positions contigues : True
+  offset    0: 256 kbit/s 48000 Hz mode 0 trame 768 o main_data_begin 372
+  offset  768: 320 kbit/s 48000 Hz mode 0 trame 960 o main_data_begin 368  (tronquee par la fin des secteurs captures)
+  octets captures 1536 ; debut fffbd404ba0005ea ; ID3 en tete : False
+== OUVERTURE INFRUCTUEUSE (F04 cycle 1)
+  cmd 2475 secteur 0 abs 12580320 sha256 39bfca2ec559
+  cmd 2476 secteur 0 abs 12580320 sha256 39bfca2ec559
+    relecture du secteur 0 identique : True
+  cmd 2477 secteur 1 abs 12580832 sha256 fe6d7c872838
+  cmd 2478 secteur 2 abs 12581344 sha256 b49a9e0432d3
+  secteurs [0, 1, 2] positions contigues : True
+  offset    0: 224 kbit/s 48000 Hz mode 0 trame 672 o main_data_begin 491
+  offset  672: 320 kbit/s 48000 Hz mode 0 trame 960 o main_data_begin 424  (tronquee par la fin des secteurs captures)
+  octets captures 1536 ; debut fffbc404f5800600 ; ID3 en tete : False
