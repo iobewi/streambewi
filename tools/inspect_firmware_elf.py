@@ -44,7 +44,9 @@ assert pools, 'product TaskPool symbol missing'
 result['product_task_pools'] = pools
 for name in ['_stack_end', '_stack_start']:
     result[name] = hex(symbols[name][0])
-result['linker_stack_reservation_bytes'] = symbols['_stack_start'][0] - symbols['_stack_end'][0]
-assert result['linker_stack_reservation_bytes'] >= 36 * 1024, 'below product stack reservation budget'
+reservation = symbols['_stack_start'][0] - symbols['_stack_end'][0]
+result['linker_stack_reservation_bytes'] = reservation
+minimum = 36 * 1024  # MIN_STACK_BYTES in targets/esp32/src/main.rs
+assert reservation >= minimum, f'linker reserved {reservation} stack bytes, minimum is {minimum}'
 result['hardware_stack_high_water_mark'] = 'NOT MEASURED'
 print(json.dumps(result, indent=2))

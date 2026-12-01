@@ -77,7 +77,9 @@ impl Live {
     pub(crate) fn ready_after(&self, checkpoint: u64) -> bool {
         !self.body_closed
             && self.audio.frames().next().is_some_and(|first| {
-                self.audio.written() - first.position.max(checkpoint).min(self.audio.written())
+                self.audio
+                    .written()
+                    .saturating_sub(first.position.max(checkpoint))
                     >= PREBUFFER_BYTES
             })
             && self.audio.select_origin(ORIGIN).is_some()
@@ -143,12 +145,6 @@ impl Live {
             })
         });
         let opening = opening || (sector == 0 && self.mapping.is_none());
-        let initial_head = sector == 0
-            && self.previous.is_none()
-            && self
-                .mapping
-                .as_ref()
-                .is_some_and(|mapping| mapping.anchor == 0);
         if (opening || (sector >= HEAD_SECTORS && continuation && expired))
             && !self.body_closed
             && let Some(consumer) = self.audio.open_consumer(ORIGIN)
@@ -175,8 +171,10 @@ impl Live {
                     anchor: sector,
                     consumer,
                 });
-                self.previous = None;
-                self.consumed = 0;
+                if opening {
+                    self.previous = None;
+                    self.consumed = 0;
+                }
             }
         }
 
@@ -185,7 +183,7 @@ impl Live {
         let started_at_anchor =
             self.mapping.as_ref().is_some_and(|m| m.anchor == sector) && self.previous.is_none();
         self.command = Some(Command {
-            playback: opening || initial_head || continuation || started_at_anchor,
+            playback: opening || continuation || started_at_anchor,
             served: None,
         });
     }
@@ -448,5 +446,29 @@ mod tests {
         assert_eq!(origin.main_data_begin, 0);
         assert!(live.audio.frames().any(|frame| frame == origin));
         assert!(live.audio.written() > 2 * RING_CAPACITY as u64);
+    }
+
+    #[test]
+    fn aborted_resynchronization_preserves_the_known_continuation() {
+        let mut live = Live::new();
+        feed(&mut live, 180, 0x11);
+        for sector in 0..8 {
+            assert_eq!(read(&mut live, sector).0, ReadStatus::Ready);
+        }
+        let before = live.progress().1;
+        feed(&mut live, 300, 0x22);
+        live.start_command(HEAD + 8, 1, HEAD, ROOT);
+        assert_eq!(
+            live.read_sector(8, &mut [0; SECTOR_SIZE]),
+            ReadStatus::Ready
+        );
+        let attempted = live.mapping.as_ref().unwrap().consumer.origin().position;
+        assert!(!live.finish_command(false));
+        assert_eq!(live.previous, Some(7..8));
+        assert_eq!(live.progress().1, before);
+        feed(&mut live, 300, 0x33);
+        assert_eq!(read(&mut live, 8).0, ReadStatus::Ready);
+        assert!(live.mapping.as_ref().unwrap().consumer.origin().position > attempted);
+        assert_eq!(live.previous, Some(8..9));
     }
 }

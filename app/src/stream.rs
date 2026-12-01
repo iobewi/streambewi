@@ -173,21 +173,17 @@ impl SharedStream {
     }
 
     pub(crate) fn finish_read(&self, completed: bool) {
-        if self
-            .inner
-            .lock(|cell| cell.borrow_mut().finish_command(completed))
-        {
-            self.last_read
-                .lock(|last| last.set(Instant::now().as_ticks().max(1)));
-        }
+        self.inner
+            .lock(|cell| cell.borrow_mut().finish_command(completed));
     }
 
     pub(crate) fn read_needs_recovery(&self, status: ReadStatus, idle: Duration) -> bool {
+        let silent = status == ReadStatus::Pending && self.producer_idle() >= idle;
         self.inner.lock(|cell| {
             let live = cell.borrow();
             live.recovering_read()
                 && match status {
-                    ReadStatus::Pending => self.producer_idle() >= idle,
+                    ReadStatus::Pending => silent,
                     ReadStatus::Expired => live.segment_expired() && !live.ready_after(0),
                     ReadStatus::Ready => false,
                 }
@@ -227,11 +223,8 @@ impl SharedStream {
 
     /// Keep the current consumer session across the host's next disconnection and reconnection:
     /// the end of the MSC session and the beginning of the next one leave the window untouched.
-    ///
-    /// A player that was disconnected for a while resumes at its previous file offset; rebasing on
-    /// the live edge would put that offset ahead of the stream (it would wait for data that arrives
-    /// much later) or serve it expired data. Keeping the session keeps the offsets continuous: the
-    /// bytes after the interruption are simply the data that arrived since.
+    /// The preserved mapping and last completed audio range let the player
+    /// resume at its previous file offset, even if it needs a new origin.
     pub fn hold_session(&self) {
         self.hold.store(true, Ordering::Release);
     }
@@ -305,9 +298,16 @@ impl FileSource for SharedStreamSource {
     }
 
     fn read_file_sector(&mut self, index: u32, out: &mut [u8; SECTOR_SIZE]) -> ReadStatus {
-        self.stream
+        let status = self
+            .stream
             .inner
-            .lock(|cell| cell.borrow_mut().read_sector(index, out))
+            .lock(|cell| cell.borrow_mut().read_sector(index, out));
+        if status == ReadStatus::Ready {
+            self.stream
+                .last_read
+                .lock(|last| last.set(Instant::now().as_ticks().max(1)));
+        }
+        status
     }
 }
 

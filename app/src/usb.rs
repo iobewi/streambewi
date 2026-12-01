@@ -439,7 +439,7 @@ mod tests {
             hold: Duration::from_millis(20),
             poll: Duration::from_millis(5),
         };
-        embassy_futures::block_on(embassy_futures::join::join(supervisor.cycle(), async {
+        let exercise = embassy_futures::join::join(supervisor.cycle(), async {
             Timer::after(Duration::from_millis(5)).await;
             assert_eq!(*link.0.lock().unwrap(), vec![false]);
             source.end_session();
@@ -452,7 +452,9 @@ mod tests {
             assert_eq!(*link.0.lock().unwrap(), vec![false]);
             // Same segment, no readers: the producer can accumulate the prebuffer.
             feed_test_mp3(stream, 80, 0x33);
-        }));
+        });
+        embassy_futures::block_on(embassy_time::with_timeout(Duration::from_secs(2), exercise))
+            .expect("supervisor did not reattach after a fresh segment");
         assert_eq!(*link.0.lock().unwrap(), vec![false, true]);
         assert!(!stall.signaled());
         source.begin_session();
