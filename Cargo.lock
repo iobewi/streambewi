@@ -1972,7 +1972,7 @@ dependencies = [
 [[package]]
 name = "iobewi-block"
 version = "0.1.0"
-source = "git+https://github.com/iobewi/rust-mcu-libs?rev=f9a2a9a4099dd43c3e9eb0b1410fc3a523286f53#f9a2a9a4099dd43c3e9eb0b1410fc3a523286f53"
+source = "git+https://github.com/iobewi/rust-mcu-libs?rev=14b7f4fd690edc079de93178a63689fb93ccea85#14b7f4fd690edc079de93178a63689fb93ccea85"
 
 [[package]]
 name = "iobewi-config-space"
@@ -2175,7 +2175,7 @@ dependencies = [
 [[package]]
 name = "iobewi-fat16"
 version = "0.1.0"
-source = "git+https://github.com/iobewi/rust-mcu-libs?rev=f9a2a9a4099dd43c3e9eb0b1410fc3a523286f53#f9a2a9a4099dd43c3e9eb0b1410fc3a523286f53"
+source = "git+https://github.com/iobewi/rust-mcu-libs?rev=14b7f4fd690edc079de93178a63689fb93ccea85#14b7f4fd690edc079de93178a63689fb93ccea85"
 dependencies = [
  "iobewi-block",
 ]
@@ -2273,7 +2273,16 @@ dependencies = [
 [[package]]
 name = "iobewi-mp3-framer"
 version = "0.1.0"
-source = "git+https://github.com/iobewi/rust-mcu-libs?rev=3e6c8b6ea587b27c51da0ee576a812b11dac2f23#3e6c8b6ea587b27c51da0ee576a812b11dac2f23"
+source = "git+https://github.com/iobewi/rust-mcu-libs?rev=14b7f4fd690edc079de93178a63689fb93ccea85#14b7f4fd690edc079de93178a63689fb93ccea85"
+
+[[package]]
+name = "iobewi-mp3-stream"
+version = "0.1.0"
+source = "git+https://github.com/iobewi/rust-mcu-libs?rev=14b7f4fd690edc079de93178a63689fb93ccea85#14b7f4fd690edc079de93178a63689fb93ccea85"
+dependencies = [
+ "iobewi-mp3-framer",
+ "iobewi-rolling-stream",
+]
 
 [[package]]
 name = "iobewi-net-io"
@@ -2309,7 +2318,7 @@ dependencies = [
 [[package]]
 name = "iobewi-rolling-stream"
 version = "0.1.0"
-source = "git+https://github.com/iobewi/rust-mcu-libs?rev=3e6c8b6ea587b27c51da0ee576a812b11dac2f23#3e6c8b6ea587b27c51da0ee576a812b11dac2f23"
+source = "git+https://github.com/iobewi/rust-mcu-libs?rev=14b7f4fd690edc079de93178a63689fb93ccea85#14b7f4fd690edc079de93178a63689fb93ccea85"
 
 [[package]]
 name = "iobewi-state"
@@ -2348,8 +2357,10 @@ dependencies = [
 [[package]]
 name = "iobewi-usb-msc"
 version = "0.1.0"
-source = "git+https://github.com/iobewi/rust-mcu-libs?rev=f9a2a9a4099dd43c3e9eb0b1410fc3a523286f53#f9a2a9a4099dd43c3e9eb0b1410fc3a523286f53"
+source = "git+https://github.com/iobewi/rust-mcu-libs?rev=14b7f4fd690edc079de93178a63689fb93ccea85#14b7f4fd690edc079de93178a63689fb93ccea85"
 dependencies = [
+ "embassy-futures",
+ "embassy-sync 0.8.0",
  "embassy-time",
  "embassy-usb",
  "iobewi-block",
@@ -3323,9 +3334,8 @@ dependencies = [
  "iobewi-indicator",
  "iobewi-log",
  "iobewi-log-config",
- "iobewi-mp3-framer",
+ "iobewi-mp3-stream",
  "iobewi-net-io",
- "iobewi-rolling-stream",
  "iobewi-state",
  "iobewi-usb-msc",
  "iobewi-wifi-core",

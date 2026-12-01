@@ -1,96 +1,68 @@
-# USB MSC: resuming at a remembered position (#31)
+# USB MSC playback and recovery
 
-The Metronic remembers the file offset it had reached (a byte offset, applied as is across stations and bit
-rates). When it reopens the disk it may ask for that offset as its *first audio read*, before any sequential
-read. A live stream cannot serve it: a position in the past has left the window, a position in the future does
-not exist yet. Waiting makes the host reset the bus after about 3 s and ask again (a re-enumeration loop);
-answering zeroes makes it give up.
+StreamBeWI presents a read-only FAT16 volume containing a virtual
+`RADIO.MP3`. The network producer continuously feeds complete confirmed frames
+into a 96 KiB rolling MP3 window. USB reads, suspension and detachment never
+pace the producer. The virtual volume geometry, station provisioning and OTA
+layout follow the OTA-based `main`.
 
-`streambewi::stream_policy::Resume` (always on in the product, `RESUME_REBASE` in `app/src/stream.rs`) therefore fixes the
-origin of an MSC session once, on its first audio read, when the stream could not serve that read.
+## Mapping the file
 
-| Event | Rule |
-|---|---|
-| New session | `begin_session` of the file: MSC connected, or the host reopening sector 0 |
-| Metadata | Reads below the volume data area (boot, FAT, root) never reach the file; sectors 0 to 7 of the file (`HEAD_SECTORS`) are never a resume |
-| Trigger | The first read of a file sector `>= HEAD_SECTORS` of the session whose end lies beyond `read_end + MAX_LEAD_BYTES` |
-| Why that limit | The producer may run `MAX_LEAD_BYTES` (80 KiB) past what the session has read. A sector beyond that stays `Pending` for as long as the host does not read: for ever |
-| Operation | `begin_session()` (origin at the live edge minus 64 KiB of history) and the file offset the host asked for is bound to it (`shift`). Audio is real stream bytes, never fabricated |
-| Reachable first read | No rebase, however close to the live edge: the producer gets there within a moment (at most 80 KiB, a few seconds at 16 KB/s) |
-| Refused | In the last 1 MiB of the file (Windows tail probe: zeroes at once, as before); or the origin is already fixed by an earlier audio read |
-| Before the origin | `Expired`, zeroes. Sector 0 reopens the file: the origin returns to sector 0 |
-| Later reads | Same mapping (`offset - shift`) for re-reads and multi-sector commands, until the window moves past them (`Expired`) |
-| Seeks later in a session | The unchanged policy: wait if near, zeroes beyond `FAR_AHEAD_BYTES`. The origin never moves again |
+At startup and after a recovery or station change the disk waits for 64 KiB
+of fresh confirmed audio in the current segment. A separate origin policy
+requires at least 60 KiB of confirmed audio after the origin. It seeks a frame
+64 KiB behind the live edge, preferring `main_data_begin == 0`. When there is no
+eligible independent frame, it can select a confirmed dependent frame within
+4 KiB of that target. Confirmation is structural. Audio decoding is observed
+separately on the Metronic.
 
-Invariants of a logical file session: the first audio read can commit its origin (including the remembered-offset
-rebase). Within the committed mapping, a retained sector answers the same bytes; expired sectors are not
-presented as audio. A recognized reopening starts a new logical file session, even if the USB connection
-itself stays up.
+| Observation | Action |
+| --- | --- |
+| First sector zero without a context, or ROOT, first FAT sector, ROOT, then file sector zero | Select a confirmed origin and bind file offset zero. For a repeated short open, a still-valid origin only renews when the candidate advances by at least one sector. |
+| Isolated head read or other read within the current mapping | Serve the same bytes while they remain available. |
+| Remembered nonzero offset in or immediately after the previous completed audio range | Serve retained bytes. If expired, bind the requested file offset to a new confirmed origin before the next command's first sector. |
+| Nonzero offset without a context, or a distant probe beyond the live edge | Return zeroes immediately for a cold, tail or far-ahead probe. A request still within the future-data window uses the normal Pending budget. |
+| Read before an anchored continuation | Return zeroes unless an explicit new opening establishes a new mapping. |
 
-Terminology:
+The root/FAT/root sequence is an observed host hint. USB exposes no STOP or PLAY
+event. An offset on a cold connection is ambiguous until a continuation sequence
+can be identified. The current policy uses only the last contiguous range of
+actual audio from a completed read, including its next sector, for nonzero
+resynchronization. An isolated retry or probe does not establish this range.
 
-| Concept | Meaning |
-|---|---|
-| Production position (written/live) | Absolute count of bytes accepted into the rolling window, not bytes received from HTTP |
-| Consumption position (read_end/consumed) | Highest successfully read absolute byte end in the current window session |
-| File origin and shift | Mapping from logical file offsets into the rolling window |
-| MSC connection | USB attachment and protocol lifecycle; not necessarily one logical file session |
-| Reopening / REBASE | A new logical mapping under the explicit policies described here |
-| Drain | Read and discard excess network bytes without advancing the production position |
-| Starvation recovery | Detach after a pending read under a silent producer, then wait for a fresh prebuffer before reattaching |
+## Command boundaries and outages
 
-StreamBeWI is a live radio adapter, not a time-shift cache. Temporal audio continuity is not guaranteed;
-stable retained bytes within a committed mapping and recovery of the audible service are the goals.
+The MSC read-start callback decides the mapping before reading any sector.
+Each sector copy and window update is serialized under the shared lock. The
+lock is released before USB transfer or a Pending retry. If data expires
+during a command, only the unavailable sectors become zeroes. A future sector
+can wait within the shared 5 s budget for the command. No command retains
+or reserves the producer's audio history.
 
-## Inactive consumer and head-only retry (#47)
+Only actual ready audio on a completed playback command advances the
+remembered range. Cancellation discards command progress. A completed
+zero-filled transfer does not establish progress.
 
-The network pump uses `iobewi-mp3-framer` for each HTTP body, including during drain.
-Only complete, structurally confirmed MP3 frames are inserted via `try_push_exact()`.
-It reserves room for the maximum buffered framer tail before each normal read; after two seconds
-without sufficient room (`CONSUMER_IDLE_LIMIT`) it consumes the body and discards whole frames.
-The retained bytes and virtual offsets do not move during drain. On forward consumer progress,
-normal writes resume. A connection or station change drops the incomplete framer tail.
-Genuine EOF, body errors and read timeout remain visible during drain.
+HTTP closure expires the segment for readers immediately. A new HTTP body resets
+the framer. Loss of framing also fences the current segment. A playback read
+starved by producer silence, or expired on a closed or interrupted segment
+without a fresh prebuffer, can trigger the existing 1.5 s USB detach. The link
+reattaches after 64 KiB fresh in the current segment since detachment. Another
+discontinuity resets that count. The old logical context can guide a legitimate
+continuation after re-enumeration. Brightness saves also preserve the logical
+context. A station change invalidates it and owns the reattachment.
 
-This is a live radio, not a time-shift recorder. At a new HTTP body or after discarded frames,
-the producer prefers a frame with `main_data_begin == 0`. It skips at most eight dependent frames
-before accepting a complete frame regardless of the reservoir, avoiding an unbounded wait on
-stations that never reset it. Observable loss of framer synchronization between input chunks
-also resets this policy. Loss and reacquisition within a single input chunk cannot be detected
-through the current framer API; that limitation is accepted pending material evidence (R2).
-This is a best-effort decoder restart, not a decoding guarantee.
+## Qualification
 
-A sparse, bounded index records accepted frame starts (one candidate per 1 KiB bucket, 128 buckets).
-New logical sessions choose a known frame boundary within 4 KiB ahead of the default retained
-origin, preferring a zero-reservoir candidate. If no candidate is available the original byte origin
-is used. The positive displacement is fixed throughout the session, including repeated reads and
-remembered-offset handling. Station change invalidates the index. Existing head retry recognition
-and expired-sector reopening remain in effect. No extra audio cache or USB detach is introduced.
+The recorded STOP/PLAY reads `0, 0, 1, 2, 0` and the remembered PAUSE sector
+1096 are software regression inputs. The qualification dossier records the
+same opening sequence on successful and unsuccessful attempts. The audible
+first PLAY after STOP, PAUSE resume, startup, sustained playback and recovery
+after network loss require operator confirmation on the Metronic 477144.
 
-Audible first-PLAY recovery, including STOP and HTTPS PAUSE, remains to be qualified; neither
-structural framing nor the bounded reservoir policy proves audio decoding.
+The linked OTA ESP32-S3 ELF must reserve at least 36 KiB of stack. This static
+measurement is separate from the observed stack high-water mark on hardware.
 
-The product disk wrapper recognizes the observed Metronic root/FAT/root/file-head sequence. A new
-such sequence after at least two seconds without a file read (`HEAD_REOPEN_IDLE_LIMIT`, independent of
-the saturation timeout despite the same initial value) can restart a **head-only** session
-(one to `HEAD_SECTORS` sectors consumed, at most 4 KiB, no shifted origin), only if the
-effective origin (rolling base plus MP3 displacement) can move forward by at least a sector.
-The candidate is computed before any session mutation; refusal preserves the current mapping and read end. Q47-06 showed that a refused open may read
-three sectors before stopping; the previous single-sector guard prevented every subsequent retry. Immediate or isolated re-reads keep the same bytes, and a session that progressed
-beyond the recognition zone cannot use this retry rule. Existing expired-sector-zero reopening is unchanged.
-This is a bounded-memory recovery opportunity, not a guarantee that a reader accepts the new content.
-No USB detach is requested by either policy. The existing starvation recovery is only eligible when
-the held session has enough free space for the complete recovery prebuffer; a far-ahead pending
-read against a full window must not initiate an unrecoverable disconnect. The capacity guard
-reserves 65,536 + 1,444 + 1,441 bytes. A host test exercises the real framed producer and link
-supervisor at this boundary, without consumer progress during the detach.
-
-For qualification (R5), a newly connected HTTP body may remain Connected but not Ready during
-STOP/PAUSE while accepted bytes are below 64 KiB. After PLAY, verify the `fresh prebuffer accepted,
-ready` log, health.stream=ready and steady green LED with healthy Wi-Fi (unless a higher-priority
-warning applies). Record actual sound and LED independently; do not infer either from successful
-MSC commands. Preserve the qualified Wi-Fi #113 revision in the classical hardware candidate;
-the OTA-based PR still retains its historical Wi-Fi dependencies.
-
-Not addressed here, tracked in #31: the host stopping after its first 16 audio sectors (also seen without a
-rebase, with valid MP3 data and correct answers), and the rare absence of enumeration.
+Historical protocols and evidence: [issue #31](https://github.com/iobewi/streambewi/issues/31),
+[issue #47](https://github.com/iobewi/streambewi/issues/47), and the
+[qualification dossier](https://github.com/iobewi/streambewi/tree/1a9f4f6/docs/qualification-51).

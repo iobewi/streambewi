@@ -45,6 +45,6 @@ result['product_task_pools'] = pools
 for name in ['_stack_end', '_stack_start']:
     result[name] = hex(symbols[name][0])
 result['linker_stack_reservation_bytes'] = symbols['_stack_start'][0] - symbols['_stack_end'][0]
-assert result['linker_stack_reservation_bytes'] >= 16 * 1024, 'below product stack reservation budget'
+assert result['linker_stack_reservation_bytes'] >= 36 * 1024, 'below product stack reservation budget'
 result['hardware_stack_high_water_mark'] = 'NOT MEASURED'
 print(json.dumps(result, indent=2))
