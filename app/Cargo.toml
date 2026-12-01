@@ -38,9 +38,9 @@ iobewi-log = { git = "https://github.com/iobewi/rust-mcu-libs", rev = "876d1404d
 iobewi-log-config = { git = "https://github.com/iobewi/rust-mcu-libs", rev = "876d1404d2bdb70dfdc68684867fea70a3e87620" }
 iobewi-http-client = { git = "https://github.com/iobewi/rust-mcu-libs", rev = "876d1404d2bdb70dfdc68684867fea70a3e87620" }
 iobewi-net-io = { git = "https://github.com/iobewi/rust-mcu-libs", rev = "876d1404d2bdb70dfdc68684867fea70a3e87620" }
-iobewi-fat16 = { git = "https://github.com/iobewi/rust-mcu-libs", rev = "14b7f4fd690edc079de93178a63689fb93ccea85" }
+iobewi-fat16 = { git = "https://github.com/iobewi/rust-mcu-libs", rev = "5e8822441ffc5784a61dc3d61fd4f499296b51e3" }
 iobewi-mp3-stream = { git = "https://github.com/iobewi/rust-mcu-libs", rev = "14b7f4fd690edc079de93178a63689fb93ccea85" }
-iobewi-usb-msc = { git = "https://github.com/iobewi/rust-mcu-libs", rev = "14b7f4fd690edc079de93178a63689fb93ccea85" }
+iobewi-usb-msc = { git = "https://github.com/iobewi/rust-mcu-libs", rev = "5e8822441ffc5784a61dc3d61fd4f499296b51e3" }
 iobewi-wifi-core = { git = "https://github.com/iobewi/rust-mcu-libs", rev = "876d1404d2bdb70dfdc68684867fea70a3e87620" }
 iobewi-wifi-manager = { git = "https://github.com/iobewi/rust-mcu-libs", rev = "876d1404d2bdb70dfdc68684867fea70a3e87620" }
 

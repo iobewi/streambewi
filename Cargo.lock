@@ -1963,7 +1963,7 @@ dependencies = [
 [[package]]
 name = "iobewi-block"
 version = "0.1.0"
-source = "git+https://github.com/iobewi/rust-mcu-libs?rev=14b7f4fd690edc079de93178a63689fb93ccea85#14b7f4fd690edc079de93178a63689fb93ccea85"
+source = "git+https://github.com/iobewi/rust-mcu-libs?rev=5e8822441ffc5784a61dc3d61fd4f499296b51e3#5e8822441ffc5784a61dc3d61fd4f499296b51e3"
 
 [[package]]
 name = "iobewi-config-space"
@@ -2119,7 +2119,7 @@ dependencies = [
 [[package]]
 name = "iobewi-fat16"
 version = "0.1.0"
-source = "git+https://github.com/iobewi/rust-mcu-libs?rev=14b7f4fd690edc079de93178a63689fb93ccea85#14b7f4fd690edc079de93178a63689fb93ccea85"
+source = "git+https://github.com/iobewi/rust-mcu-libs?rev=5e8822441ffc5784a61dc3d61fd4f499296b51e3#5e8822441ffc5784a61dc3d61fd4f499296b51e3"
 dependencies = [
  "iobewi-block",
 ]
@@ -2262,7 +2262,7 @@ dependencies = [
 [[package]]
 name = "iobewi-usb-msc"
 version = "0.1.0"
-source = "git+https://github.com/iobewi/rust-mcu-libs?rev=14b7f4fd690edc079de93178a63689fb93ccea85#14b7f4fd690edc079de93178a63689fb93ccea85"
+source = "git+https://github.com/iobewi/rust-mcu-libs?rev=5e8822441ffc5784a61dc3d61fd4f499296b51e3#5e8822441ffc5784a61dc3d61fd4f499296b51e3"
 dependencies = [
  "embassy-futures",
  "embassy-sync 0.8.0",

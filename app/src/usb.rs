@@ -3,6 +3,8 @@
 //! CONFIGURED and the stream is ready (on some boards the USB pins are shared with the serial
 //! port Improv uses).
 
+#[cfg(all(feature = "qual", feature = "usb-debug"))]
+use embassy_futures::join::join;
 use embassy_futures::join::join3;
 use embassy_sync::{blocking_mutex::raw::CriticalSectionRawMutex, signal::Signal};
 use embassy_time::{Duration, Instant, Timer};
@@ -10,6 +12,8 @@ use embassy_time::{Duration, Instant, Timer};
 use embassy_usb::Handler;
 use embassy_usb::{Builder, driver::Driver};
 use iobewi_fat16::{ReadStatus, VirtualFat16};
+#[cfg(all(feature = "qual", feature = "usb-debug"))]
+use iobewi_usb_msc::ReadTrace;
 use iobewi_usb_msc::{
     InquiryIdentity, MscClass, ReadAction, ReadCommand, ReadOutcome, ReadPolicy, State as MscState,
 };
@@ -384,6 +388,10 @@ where
     builder.handler(bus_log);
 
     let mut msc = MscClass::new(&mut builder, msc_state, MSC_IDENTITY);
+    #[cfg(all(feature = "qual", feature = "usb-debug"))]
+    let trace: &'static ReadTrace = mk_static!(ReadTrace, ReadTrace::new());
+    #[cfg(all(feature = "qual", feature = "usb-debug"))]
+    msc.set_read_trace(trace);
     let mut usb_device = builder.build();
     let mut disk = VirtualFat16::new(SharedStreamSource::new(&STREAM), FAT16_CONFIG)
         .expect("valid FAT16 config");
@@ -406,7 +414,33 @@ where
         hold: DISCONNECT_HOLD,
         poll: RECONNECT_POLL,
     };
-    join3(device_fut, msc_fut, supervisor.run()).await;
+    #[cfg(all(feature = "qual", feature = "usb-debug"))]
+    let background = join(supervisor.run(), report_read_trace(trace));
+    #[cfg(not(all(feature = "qual", feature = "usb-debug")))]
+    let background = supervisor.run();
+    join3(device_fut, msc_fut, background).await;
+}
+
+#[cfg(all(feature = "qual", feature = "usb-debug"))]
+async fn report_read_trace(trace: &ReadTrace) -> ! {
+    loop {
+        trace.wait_started().await;
+        Timer::after(Duration::from_secs(10)).await;
+        let omitted = trace.freeze();
+        log::info!("msc-trace: frozen omitted={omitted}");
+        while let Some(entry) = trace.pop() {
+            let end = entry.end.map(|(at, outcome)| (at.as_millis(), outcome));
+            log::info!(
+                "msc-trace: tag={} lba={} blocks={} start_ms={} end={:?}",
+                entry.tag,
+                entry.lba,
+                entry.blocks,
+                entry.started.as_millis(),
+                end
+            );
+        }
+        trace.rearm();
+    }
 }
 
 #[cfg(test)]
