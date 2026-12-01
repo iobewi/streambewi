@@ -44,6 +44,10 @@ struct Command {
     /// Eligible for advancing the confirmed playback range and initiating recovery.
     playback: bool,
     served: Option<Range<u32>>,
+    /// Candidate used only by this READ(10) until it completes with audio.
+    candidate: Option<Mapping>,
+    /// The first audio sector may retry origin selection while it is Pending.
+    pending_anchor: Option<u32>,
 }
 
 pub(crate) struct Live {
@@ -145,15 +149,17 @@ impl Live {
             })
         });
         let opening = opening || (sector == 0 && self.mapping.is_none());
-        if (opening || (sector >= HEAD_SECTORS && continuation && expired))
+        let resume = sector != 0 && continuation && expired;
+        let needs_origin = resume || (opening && (expired || self.mapping.is_none()));
+        let mut candidate = None;
+        if (opening || resume)
             && !self.body_closed
             && let Some(consumer) = self.audio.open_consumer(ORIGIN)
         {
             // A reissued complete metadata sequence after a short open can
             // renew it once at least a sector of fresh origin is available.
-            let replace = !opening
-                || expired
-                || self.mapping.as_ref().is_none_or(|old| {
+            let replace = needs_origin
+                || self.mapping.as_ref().is_some_and(|old| {
                     old.anchor != 0
                         || self
                             .previous
@@ -167,24 +173,18 @@ impl Live {
                                 .saturating_add(SECTOR_SIZE as u64)
                 });
             if replace {
-                self.mapping = Some(Mapping {
+                candidate = Some(Mapping {
                     anchor: sector,
                     consumer,
                 });
-                if opening {
-                    self.previous = None;
-                    self.consumed = 0;
-                }
             }
         }
 
-        // Head and continuation are distinct. A head re-read after a shifted
-        // resume cannot acquire its own context unless a new open is recognized.
-        let started_at_anchor =
-            self.mapping.as_ref().is_some_and(|m| m.anchor == sector) && self.previous.is_none();
         self.command = Some(Command {
-            playback: opening || continuation || started_at_anchor,
+            playback: opening || continuation,
             served: None,
+            pending_anchor: (needs_origin && candidate.is_none()).then_some(sector),
+            candidate,
         });
     }
 
@@ -196,10 +196,15 @@ impl Live {
 
     pub(crate) fn segment_expired(&self) -> bool {
         self.body_closed
-            || self.mapping.as_ref().is_some_and(|mapping| {
-                let edge = self.audio.written() - mapping.consumer.origin().position;
-                self.audio.read(&mapping.consumer, edge, &mut [0]) == AudioStatus::Expired
-            })
+            || self
+                .command
+                .as_ref()
+                .and_then(|command| command.candidate.as_ref())
+                .or(self.mapping.as_ref())
+                .is_some_and(|mapping| {
+                    let edge = self.audio.written() - mapping.consumer.origin().position;
+                    self.audio.read(&mapping.consumer, edge, &mut [0]) == AudioStatus::Expired
+                })
     }
 
     pub(crate) fn finish_command(&mut self, completed: bool) -> bool {
@@ -208,9 +213,19 @@ impl Live {
             self.probe = 0;
             return false;
         }
-        let Some(range) = command.and_then(|command| command.served) else {
+        let Some(Command {
+            served: Some(range),
+            candidate,
+            ..
+        }) = command
+        else {
             return false;
         };
+        if let Some(mapping) = candidate {
+            self.mapping = Some(mapping);
+            self.previous = None;
+            self.consumed = 0;
+        }
         let mapping = self.mapping.as_ref().expect("served audio had a mapping");
         let absolute_end = mapping.consumer.origin().position + mapping.offset(range.end).unwrap();
         self.consumed = self.consumed.max(absolute_end);
@@ -226,31 +241,39 @@ impl Live {
 
     pub(crate) fn read_sector(&mut self, sector: u32, out: &mut [u8; SECTOR_SIZE]) -> ReadStatus {
         out.fill(0);
-        if self.command.is_none() || sector >= TAIL_START {
+        let Some(command) = &mut self.command else {
+            return ReadStatus::Expired;
+        };
+        if sector >= TAIL_START || self.body_closed {
             return ReadStatus::Expired;
         }
-        let Some(mapping) = &self.mapping else {
-            return if self.recovering_read() && !self.body_closed {
-                ReadStatus::Pending
-            } else {
-                ReadStatus::Expired
+        if let Some(anchor) = command.pending_anchor {
+            if sector != anchor {
+                // MSC has moved past the first sector. This command can no
+                // longer start serving audio from a new origin.
+                return ReadStatus::Expired;
+            }
+            let Some(consumer) = self.audio.open_consumer(ORIGIN) else {
+                return ReadStatus::Pending;
             };
+            command.candidate = Some(Mapping { anchor, consumer });
+            command.pending_anchor = None;
+        }
+        let Some(mapping) = command.candidate.as_ref().or(self.mapping.as_ref()) else {
+            return ReadStatus::Expired;
         };
         let Some(offset) = mapping.offset(sector) else {
             return ReadStatus::Expired;
         };
-        if self.body_closed
-            || mapping.consumer.origin().position.saturating_add(offset)
-                > self.audio.written().saturating_add(FAR_AHEAD_BYTES)
+        if mapping.consumer.origin().position.saturating_add(offset)
+            > self.audio.written().saturating_add(FAR_AHEAD_BYTES)
         {
             return ReadStatus::Expired;
         }
 
         match self.audio.read(&mapping.consumer, offset, out) {
             AudioStatus::Ready => {
-                if let Some(command) = &mut self.command
-                    && command.playback
-                {
+                if command.playback {
                     if let Some(range) = &mut command.served
                         && range.end == sector
                     {
@@ -290,12 +313,136 @@ mod tests {
         (status, out)
     }
 
-    fn open(live: &mut Live) -> (ReadStatus, [u8; SECTOR_SIZE]) {
+    fn open_hint(live: &mut Live) {
         for lba in [ROOT, 1, ROOT] {
             live.start_command(lba, 1, HEAD, ROOT);
             assert!(!live.finish_command(true));
         }
+    }
+
+    fn open(live: &mut Live) -> (ReadStatus, [u8; SECTOR_SIZE]) {
+        open_hint(live);
         read(live, 0)
+    }
+
+    #[test]
+    fn aborted_open_preserves_the_committed_mapping_and_progress() {
+        let mut live = Live::new();
+        feed(&mut live, 180, 0x11);
+        assert_eq!(open(&mut live).0, ReadStatus::Ready);
+        for sector in 1..16 {
+            assert_eq!(read(&mut live, sector).0, ReadStatus::Ready);
+        }
+        let committed = live.mapping.as_ref().unwrap().consumer.origin();
+        let consumed = live.progress().1;
+        feed(&mut live, 32, 0x22);
+        open_hint(&mut live);
+        live.start_command(HEAD, 1, HEAD, ROOT);
+        let mut out = [0; SECTOR_SIZE];
+        assert_eq!(live.read_sector(0, &mut out), ReadStatus::Ready);
+        assert_ne!(
+            live.command
+                .as_ref()
+                .unwrap()
+                .candidate
+                .as_ref()
+                .unwrap()
+                .consumer
+                .origin(),
+            committed
+        );
+        assert!(!live.finish_command(false));
+        assert_eq!(live.mapping.as_ref().unwrap().consumer.origin(), committed);
+        assert_eq!(live.previous, Some(15..16));
+        assert_eq!(live.progress().1, consumed);
+        assert_eq!(read(&mut live, 16).0, ReadStatus::Ready);
+    }
+
+    #[test]
+    fn pending_head_selects_one_origin_before_its_first_audio_sector() {
+        let mut live = Live::new();
+        live.start_command(HEAD, 2, HEAD, ROOT);
+        let mut out = [0xff; SECTOR_SIZE];
+        assert_eq!(live.read_sector(0, &mut out), ReadStatus::Pending);
+        assert_eq!(out, [0; SECTOR_SIZE]);
+        feed(&mut live, 180, 0x11);
+        assert_eq!(live.read_sector(0, &mut out), ReadStatus::Ready);
+        let mut expected = [0; SECTOR_SIZE];
+        let origin = live
+            .command
+            .as_ref()
+            .unwrap()
+            .candidate
+            .as_ref()
+            .unwrap()
+            .consumer
+            .origin();
+        feed(&mut live, 30, 0x22);
+        assert_eq!(
+            live.audio.read_at(origin.position + 512, &mut expected),
+            AudioStatus::Ready
+        );
+        assert_eq!(live.read_sector(1, &mut out), ReadStatus::Ready);
+        assert_eq!(out, expected);
+        assert!(live.mapping.is_none());
+        assert!(live.finish_command(true));
+        assert_eq!(live.mapping.as_ref().unwrap().consumer.origin(), origin);
+        assert_eq!(live.previous, Some(0..2));
+    }
+
+    #[test]
+    fn a_zero_filled_head_cannot_acquire_a_mapping_at_a_later_sector() {
+        let mut live = Live::new();
+        live.start_command(HEAD, 2, HEAD, ROOT);
+        let mut out = [0; SECTOR_SIZE];
+        assert_eq!(live.read_sector(0, &mut out), ReadStatus::Pending);
+        feed(&mut live, 180, 0x11);
+        assert_eq!(live.read_sector(1, &mut out), ReadStatus::Expired);
+        assert_eq!(out, [0; SECTOR_SIZE]);
+        assert!(!live.finish_command(true));
+        assert!(live.mapping.is_none());
+    }
+
+    #[test]
+    fn committed_resume_discards_the_old_range_and_rejects_backward_reanchor() {
+        let mut live = Live::new();
+        feed(&mut live, 180, 0x11);
+        live.start_command(HEAD, 8, HEAD, ROOT);
+        let mut out = [0; SECTOR_SIZE];
+        for sector in 0..8 {
+            assert_eq!(live.read_sector(sector, &mut out), ReadStatus::Ready);
+        }
+        assert!(live.finish_command(true));
+        live.start_command(HEAD + 8, 16, HEAD, ROOT);
+        for sector in 8..24 {
+            assert_eq!(live.read_sector(sector, &mut out), ReadStatus::Ready);
+        }
+        assert!(live.finish_command(true));
+        assert_eq!(live.previous, Some(8..24));
+        feed(&mut live, 300, 0x22);
+        assert_eq!(read(&mut live, 16).0, ReadStatus::Ready);
+        assert_eq!(live.previous, Some(16..17));
+        assert_eq!(read(&mut live, 12), (ReadStatus::Expired, [0; SECTOR_SIZE]));
+        assert_eq!(live.mapping.as_ref().unwrap().anchor, 16);
+    }
+
+    #[test]
+    fn a_reattached_short_playback_resumes_at_sector_three() {
+        let mut live = Live::new();
+        feed(&mut live, 180, 0x11);
+        for sector in 0..3 {
+            assert_eq!(read(&mut live, sector).0, ReadStatus::Ready);
+        }
+        live.close_body();
+        live.reset_transport();
+        live.start_body();
+        feed(&mut live, 180, 0x22);
+        assert!(live.ready_after(0));
+        let (status, out) = read(&mut live, 3);
+        assert_eq!(status, ReadStatus::Ready);
+        assert_eq!(out[10], 0x22);
+        assert_eq!(live.mapping.as_ref().unwrap().anchor, 3);
+        assert_eq!(live.previous, Some(3..4));
     }
 
     #[test]
@@ -380,7 +527,16 @@ mod tests {
         let mut live = Live::new();
         feed(&mut live, 180, 0x11);
         live.start_command(HEAD, 3, HEAD, ROOT);
-        let base = live.mapping.as_ref().unwrap().consumer.origin().position;
+        let base = live
+            .command
+            .as_ref()
+            .unwrap()
+            .candidate
+            .as_ref()
+            .unwrap()
+            .consumer
+            .origin()
+            .position;
         let mut out = [0; SECTOR_SIZE];
         assert_eq!(live.read_sector(0, &mut out), ReadStatus::Ready);
         while live.audio.written().saturating_sub(RING_CAPACITY as u64) <= base + 512 {
@@ -396,9 +552,18 @@ mod tests {
         );
         assert_eq!(out, expected);
         assert_eq!(
-            live.mapping.as_ref().unwrap().consumer.origin().position,
+            live.command
+                .as_ref()
+                .unwrap()
+                .candidate
+                .as_ref()
+                .unwrap()
+                .consumer
+                .origin()
+                .position,
             base
         );
+        assert!(live.mapping.is_none());
         assert!(live.finish_command(true));
         assert_eq!(live.previous, Some(2..3));
     }
@@ -462,7 +627,16 @@ mod tests {
             live.read_sector(8, &mut [0; SECTOR_SIZE]),
             ReadStatus::Ready
         );
-        let attempted = live.mapping.as_ref().unwrap().consumer.origin().position;
+        let attempted = live
+            .command
+            .as_ref()
+            .unwrap()
+            .candidate
+            .as_ref()
+            .unwrap()
+            .consumer
+            .origin()
+            .position;
         assert!(!live.finish_command(false));
         assert_eq!(live.previous, Some(7..8));
         assert_eq!(live.progress().1, before);

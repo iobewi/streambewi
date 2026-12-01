@@ -32,16 +32,20 @@ resynchronization. An isolated retry or probe does not establish this range.
 
 ## Command boundaries and outages
 
-The MSC read-start callback decides the mapping before reading any sector.
+The MSC read-start callback decides whether the command may select an origin.
+If an eligible origin is missing, the first audio sector can retry selection
+within the command budget. Once selected, the mapping is fixed for the command.
 Each sector copy and window update is serialized under the shared lock. The
 lock is released before USB transfer or a Pending retry. If data expires
 during a command, only the unavailable sectors become zeroes. A future sector
 can wait within the shared 5 s budget for the command. No command retains
 or reserves the producer's audio history.
 
-Only actual ready audio on a completed playback command advances the
-remembered range. Cancellation discards command progress. A completed
-zero-filled transfer does not establish progress.
+Only a completed playback command that served audio commits a new mapping
+and its range. Cancellation or an all-zero-fill transfer preserves the last
+committed mapping and range. A committed mapping takes its continuation
+range from that command, including a short playback that resumes inside the
+first eight sectors.
 
 HTTP closure expires the segment for readers immediately. A new HTTP body resets
 the framer. Loss of framing also fences the current segment. A playback read

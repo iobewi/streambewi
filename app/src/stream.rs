@@ -253,7 +253,7 @@ impl SharedStream {
             live.audio.written()
         });
         self.last_push.lock(|last| last.set(0));
-        self.last_read.lock(|last| last.set(0));
+        // Preserve the last sector timestamp for the USB quiet wait before flash.
         written
     }
 
@@ -1034,6 +1034,30 @@ mod tests {
         stream.start_body();
         feed_test_mp3(stream, 172, 0x63);
         assert!(stream.ready_after(checkpoint));
+    }
+
+    #[test]
+    fn station_change_keeps_recent_sector_activity_for_the_flash_quiet_wait() {
+        let stream = fresh();
+        feed_test_mp3(stream, 180, 0x11);
+        let mut source = SharedStreamSource::new(stream);
+        source.begin_session();
+        stream.start_read(261, 1, 261, 259);
+        assert_eq!(
+            source.read_file_sector(0, &mut [0; SECTOR_SIZE]),
+            ReadStatus::Ready
+        );
+        stream.finish_read(true);
+        let timestamp = stream.last_read.lock(Cell::get);
+        assert_ne!(timestamp, 0);
+        stream.begin_station_change();
+        assert_eq!(stream.last_read.lock(Cell::get), timestamp);
+        assert!(
+            stream
+                .since_last_read()
+                .is_some_and(|idle| idle < QUIET_AFTER)
+        );
+        assert_eq!(stream.progress().1, 0);
     }
 
     // Inspect the retained bytes directly for the HTTP transport tests.
