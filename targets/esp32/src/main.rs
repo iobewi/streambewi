@@ -93,7 +93,11 @@ const AP_SOCKETS: usize = 3; // embassy-net's internal DNS socket, DHCP and one 
 const SOCKETS: usize = 5;
 // Measured on the S3 (qual image): heap peak ~60 KiB with the local UI; each HTTP request costs ~10 KiB of
 // stack (peak ~31 KiB). 96 KiB of heap left a 26.6 KiB stack and every request overflowed it.
-const HEAP_BYTES: usize = 80 * 1024;
+// The audio logic of PR #53 (#52) adds about 15 KiB of static RAM: with the 80 KiB heap used until then, the
+// linker reserved 27 760 B of stack (`board-devkitc-1,qual`), under `MIN_STACK_BYTES`. 68 KiB, the value of
+// PR #53, gives that memory back to the stack. The heap and stack margins of this classic build are NOT
+// MEASURED: the qualification probe has to confirm them on the board.
+const HEAP_BYTES: usize = 68 * 1024;
 const MIN_STACK_BYTES: usize = 36 * 1024;
 /// How long the disk stays off the USB bus before a software reset. Measured on the Metronic over 10
 /// restarts each: 0 resumed after the bare RTC reset, 10 resumed with this detach (first read 0.8 to 1.1 s
