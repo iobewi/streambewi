@@ -77,6 +77,18 @@ playback eligibility, ready audio sectors, zero-fill decisions and command
 outcome. On an aborted command, these counts describe what was prepared for
 transfer. Use the operator's timestamp to associate the records with PLAY.
 
+On the opening-audio diagnostic branch, `qual,usb-debug` additionally retains
+the first distinct file sectors 0, 1 and 2 of the first new zero-offset mapping
+in the MSC capture window. The delayed `msc-opening` summary includes the
+origin, the producer position when sector 0 was copied, the first frame's
+length and its `main_data_begin`. The masks mark sectors prepared with audio
+(`ready`), included in a completed MSC command with matching bytes
+(`completed`), and repeated with different bytes (`changed`).
+`msc-opening-data` dumps the captured bytes with their offsets after
+`msc-trace`. Missing chunks mean the sector was never available in that
+capture. Wait for the dump before requesting another PLAY to compare two
+openings. The capture is fixed at three sectors, without pinning the live ring.
+
 Historical protocols and evidence: [issue #31](https://github.com/iobewi/streambewi/issues/31),
 [issue #47](https://github.com/iobewi/streambewi/issues/47), and the
 [qualification dossier](https://github.com/iobewi/streambewi/tree/1a9f4f6/docs/qualification-51).

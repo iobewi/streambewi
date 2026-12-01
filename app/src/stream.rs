@@ -182,6 +182,29 @@ impl SharedStream {
         self.inner.lock(|cell| cell.borrow().read_trace())
     }
 
+    #[cfg(all(feature = "qual", feature = "usb-debug"))]
+    pub(crate) fn freeze_opening_audio(
+        &self,
+    ) -> Option<streambewi_core::opening_audio::OpeningSummary> {
+        self.inner
+            .lock(|cell| cell.borrow_mut().opening_audio.freeze())
+    }
+
+    #[cfg(all(feature = "qual", feature = "usb-debug"))]
+    pub(crate) fn opening_audio_chunk(
+        &self,
+        offset: usize,
+    ) -> Option<[u8; streambewi_core::opening_audio::CHUNK_BYTES]> {
+        self.inner
+            .lock(|cell| cell.borrow().opening_audio.chunk(offset))
+    }
+
+    #[cfg(all(feature = "qual", feature = "usb-debug"))]
+    pub(crate) fn rearm_opening_audio(&self) {
+        self.inner
+            .lock(|cell| cell.borrow_mut().opening_audio.rearm());
+    }
+
     pub(crate) fn read_needs_recovery(&self, status: ReadStatus, idle: Duration) -> bool {
         let silent = status == ReadStatus::Pending && self.producer_idle() >= idle;
         self.inner.lock(|cell| {

@@ -427,6 +427,7 @@ async fn report_read_trace(trace: &ReadTrace) -> ! {
         trace.wait_started().await;
         Timer::after(Duration::from_secs(10)).await;
         let omitted = trace.freeze();
+        let opening = STREAM.freeze_opening_audio();
         log::info!("msc-trace: frozen omitted={omitted}");
         while let Some(entry) = trace.pop() {
             let end = entry.end.map(|(at, outcome)| (at.as_millis(), outcome));
@@ -439,6 +440,26 @@ async fn report_read_trace(trace: &ReadTrace) -> ! {
                 end
             );
         }
+        if let Some(opening) = opening {
+            log::info!(
+                "msc-opening: origin={} written={} frame_len={} main_data_begin={} ready={:#05b} completed={:#05b} changed={:#05b}",
+                opening.frame.position,
+                opening.written,
+                opening.frame.length,
+                opening.frame.main_data_begin,
+                opening.ready,
+                opening.completed,
+                opening.changed
+            );
+            use streambewi_core::opening_audio::{CHUNK_BYTES, HEAD_BYTES};
+            for offset in (0..HEAD_BYTES).step_by(CHUNK_BYTES) {
+                if let Some(bytes) = STREAM.opening_audio_chunk(offset) {
+                    log::info!("msc-opening-data: offset={} bytes={:02x?}", offset, bytes);
+                    Timer::after(Duration::from_millis(1)).await;
+                }
+            }
+        }
+        STREAM.rearm_opening_audio();
         trace.rearm();
     }
 }

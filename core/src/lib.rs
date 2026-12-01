@@ -2,6 +2,10 @@
 
 //! StreamBeWI's virtual file and its command-boundary playback policy.
 
+#[cfg(all(feature = "qual", feature = "usb-debug"))]
+pub mod opening_audio;
+#[cfg(all(feature = "qual", feature = "usb-debug"))]
+use crate::opening_audio::OpeningAudio;
 use core::ops::Range;
 use iobewi_fat16::{ReadStatus, SECTOR_SIZE};
 use iobewi_mp3_stream::{
@@ -53,6 +57,8 @@ struct Command {
     pending_anchor: Option<u32>,
     #[cfg(feature = "qual")]
     ready_sectors: u32,
+    #[cfg(all(feature = "qual", feature = "usb-debug"))]
+    opening_mask: u8,
 }
 
 #[cfg(feature = "qual")]
@@ -76,6 +82,8 @@ pub struct Live {
     consumed: u64,
     probe: u8,
     command: Option<Command>,
+    #[cfg(all(feature = "qual", feature = "usb-debug"))]
+    pub opening_audio: OpeningAudio,
 }
 
 impl Live {
@@ -91,6 +99,8 @@ impl Live {
             consumed: 0,
             probe: 0,
             command: None,
+            #[cfg(all(feature = "qual", feature = "usb-debug"))]
+            opening_audio: OpeningAudio::new(),
         }
     }
 
@@ -209,6 +219,8 @@ impl Live {
             candidate,
             #[cfg(feature = "qual")]
             ready_sectors: 0,
+            #[cfg(all(feature = "qual", feature = "usb-debug"))]
+            opening_mask: 0,
         });
     }
 
@@ -237,6 +249,10 @@ impl Live {
         if !completed {
             self.probe = 0;
             return false;
+        }
+        #[cfg(all(feature = "qual", feature = "usb-debug"))]
+        if let Some(command) = &command {
+            self.opening_audio.complete(command.opening_mask);
         }
         let Some(Command {
             served: Some(range),
@@ -324,6 +340,16 @@ impl Live {
 
         match self.audio.read(&mapping.consumer, offset, out) {
             AudioStatus::Ready => {
+                #[cfg(all(feature = "qual", feature = "usb-debug"))]
+                if mapping.anchor == 0 {
+                    command.opening_mask |= self.opening_audio.record(
+                        command.candidate.is_some(),
+                        mapping.consumer.origin(),
+                        self.audio.written(),
+                        sector,
+                        out,
+                    );
+                }
                 #[cfg(feature = "qual")]
                 {
                     command.ready_sectors += 1;
@@ -744,5 +770,48 @@ mod tests {
         assert_eq!(read(&mut live, 8).0, ReadStatus::Ready);
         assert!(live.mapping.as_ref().unwrap().consumer.origin().position > attempted);
         assert_eq!(live.previous, Some(8..9));
+    }
+
+    #[cfg(all(feature = "qual", feature = "usb-debug"))]
+    #[test]
+    fn opening_audio_preserves_wire_sectors_after_ring_overwrite() {
+        use crate::opening_audio::{CHUNK_BYTES, HEAD_BYTES};
+
+        let mut live = Live::new();
+        feed(&mut live, 180, 0x11);
+        assert_eq!(open(&mut live).0, ReadStatus::Ready);
+        let origin = live.mapping.as_ref().unwrap().consumer.origin();
+        let mut expected = [0; HEAD_BYTES];
+        assert_eq!(
+            live.audio.read_at(origin.position, &mut expected),
+            AudioStatus::Ready
+        );
+
+        // Prepare sector 1 without a successful command outcome.
+        let mut out = [0; SECTOR_SIZE];
+        live.start_command(HEAD + 1, 1, HEAD, ROOT);
+        assert_eq!(live.read_sector(1, &mut out), ReadStatus::Ready);
+        assert!(!live.finish_command(false));
+        assert_eq!(read(&mut live, 2).0, ReadStatus::Ready);
+        assert_eq!(read(&mut live, 0).0, ReadStatus::Ready);
+
+        feed(&mut live, 300, 0x22);
+        assert_eq!(
+            live.audio.read_at(origin.position, &mut out),
+            AudioStatus::Expired
+        );
+        let summary = live.opening_audio.freeze().unwrap();
+        assert_eq!(summary.frame, origin);
+        assert_eq!(summary.ready, 0b111);
+        assert_eq!(summary.completed, 0b101);
+        assert_eq!(summary.changed, 0);
+        for offset in (0..HEAD_BYTES).step_by(CHUNK_BYTES) {
+            assert_eq!(
+                live.opening_audio.chunk(offset).unwrap(),
+                expected[offset..offset + CHUNK_BYTES]
+            );
+        }
+        live.opening_audio.rearm();
+        assert!(live.opening_audio.freeze().is_none());
     }
 }
