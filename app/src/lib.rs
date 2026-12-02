@@ -28,6 +28,9 @@ pub mod status;
 pub mod stream;
 pub mod usb;
 
+#[cfg(test)]
+pub(crate) mod test_frames;
+
 use core::fmt::{Debug, Display};
 use embassy_futures::join::{join, join3, join4};
 use embassy_net::Stack;
