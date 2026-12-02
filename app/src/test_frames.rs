@@ -15,6 +15,15 @@ fn filler_byte(i: usize, fill: u8) -> u8 {
     }
 }
 
+/// The `FrameInfo` the producer's framer gives `frame`.
+pub(crate) fn info(frame: &[u8]) -> iobewi_mp3_framer::FrameInfo {
+    let mut framer = iobewi_mp3_framer::Framer::new();
+    let mut info = None;
+    framer.push(frame, |_, _| unreachable!());
+    framer.push(&frame[..4], |_, i| info = Some(i));
+    info.expect("a complete frame")
+}
+
 pub(crate) fn filler(fill: u8) -> [u8; FRAME] {
     core::array::from_fn(|i| filler_byte(i, fill))
 }

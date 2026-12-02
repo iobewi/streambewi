@@ -15,7 +15,7 @@ use embassy_sync::blocking_mutex::{Mutex, raw::CriticalSectionRawMutex};
 use embassy_time::{Duration, Instant, Timer, with_timeout};
 use iobewi_fat16::{FileSource, ReadStatus, SECTOR_SIZE};
 use iobewi_http_client::{HeadError, Target, get, read_head};
-use iobewi_mp3_framer::{Framer, MAX_FRAME_LEN};
+use iobewi_mp3_framer::{FrameInfo, Framer, MAX_FRAME_LEN};
 use iobewi_net_io::{Close, Connector, ErrorType};
 use streambewi_core::{
     PREBUFFER_BYTES, Resume, Stream, StreamFile, is_ready, new_stream, progress,
@@ -233,8 +233,9 @@ impl SharedStream {
     #[cfg(test)]
     pub(crate) fn fill_frames(&self, end: u64, fill: u8) {
         let frame = crate::test_frames::filler(fill);
+        let info = crate::test_frames::info(&frame);
         while self.progress().0 < end {
-            self.push_frame(&frame);
+            assert!(self.push_frame(&frame, info));
         }
     }
 
@@ -242,14 +243,18 @@ impl SharedStream {
     #[cfg(test)]
     pub(crate) fn fill_to_capacity(&self, fill: u8) {
         let frame = crate::test_frames::filler(fill);
+        let info = crate::test_frames::info(&frame);
         while self.writable() > 0 {
-            self.push_frame(&frame);
+            assert!(self.push_frame(&frame, info));
         }
     }
 
-    fn push_frame(&self, frame: &[u8]) {
-        self.inner.lock(|cell| cell.borrow_mut().push_frame(frame));
+    fn push_frame(&self, frame: &[u8], info: FrameInfo) -> bool {
+        let published = self
+            .inner
+            .lock(|cell| cell.borrow_mut().push_frame(frame, info));
         self.note_producer_activity();
+        published
     }
 
     fn note_producer_activity(&self) {
@@ -1057,9 +1062,11 @@ where
                     if draining {
                         join.gap();
                     } else if join.allows(info.main_data_begin) {
-                        stream.push_frame(frame);
-                        pushed += frame.len();
-                        return;
+                        if stream.push_frame(frame, info) {
+                            pushed += frame.len();
+                            return;
+                        }
+                        join.gap();
                     }
                     discarded = discarded.saturating_add(frame.len() as u64);
                 });
@@ -1499,10 +1506,9 @@ mod tests {
         }
         assert_eq!(index, first + (offset + 768) as u32 / SECTOR_SIZE as u32);
         assert!(got.len() > offset);
-        // The last 0x55 frame, held until a next frame arrived, then the first 0x99 frame; the second
-        // 0x99 frame is held in turn.
         let mut expected = [0x99; 768];
-        expected[..FRAME].copy_from_slice(&crate::test_frames::filler(0x55));
+        expected[..4].copy_from_slice(&[0xff, 0xfb, 0x94, 0]);
+        expected[4..6].fill(0);
         expected[384..388].copy_from_slice(&[0xff, 0xfb, 0x94, 0]);
         expected[388..390].fill(0);
         let end = got.len().min(offset + 768);
@@ -1513,9 +1519,7 @@ mod tests {
     fn real_producer_wrap_drain_reopen_and_station_change() {
         let stream = fresh();
         run(feed_test_mp3(stream, 400, 0x31));
-        // The feed ends with the header that confirms frame 400 to the producer; the window publishes
-        // that last frame only when the next one arrives.
-        assert_eq!(stream.progress().0, 399 * 384);
+        assert_eq!(stream.progress().0, 400 * 384);
         let mut source = SharedStreamSource::new(stream);
         source.begin_session();
         let mut first = [0; SECTOR_SIZE];
@@ -1589,10 +1593,8 @@ mod tests {
         bytes
     }
 
-    /// Bytes the window publishes for `len` bytes of 384-byte frames: the producer confirms a frame
-    /// with the next header, and the window publishes it once the next frame arrives.
     fn confirmed_len(len: usize) -> usize {
-        (len.saturating_sub(4) / 384).saturating_sub(1) * 384
+        len.saturating_sub(4) / 384 * 384
     }
 
     /// `data` as an HTTP chunked body, in chunks of the given sizes, then the last chunk.
@@ -1903,11 +1905,8 @@ mod tests {
                 "{status}"
             );
             let got = window_bytes(stream);
-            assert_eq!(
-                got.len(),
-                confirmed_len(audio.len()) / SECTOR_SIZE * SECTOR_SIZE
-            );
-            assert_eq!(got[..], audio[..got.len()], "{status}");
+            assert_eq!(got.len(), 1536);
+            assert_eq!(got[..], audio[..1536], "{status}");
         }
     }
 

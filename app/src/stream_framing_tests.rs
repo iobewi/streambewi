@@ -31,6 +31,15 @@ fn mpeg1_48k(index: usize, fill: u8) -> Vec<u8> {
     )
 }
 
+/// MPEG-1 Layer III, 44.1 kHz, stereo, no padding.
+fn mpeg1_44k(index: usize, fill: u8) -> Vec<u8> {
+    frame(
+        [0xff, 0xfb, (index as u8) << 4, 0],
+        144_000 * MPEG1_KBPS[index] / 44_100,
+        fill,
+    )
+}
+
 /// MPEG-2 Layer III, 8 kbit/s, 24 kHz, mono: 24 bytes, the shortest Layer III frame.
 fn mpeg2_8k(fill: u8) -> Vec<u8> {
     frame([0xff, 0xf3, 0x14, 0xc0], 24, fill)
@@ -164,6 +173,53 @@ fn a_low_rate_session_starts_and_progresses_inside_the_retained_frames() {
     );
 }
 
+/// Produce on `body` until `done` holds; the written position then.
+fn produce_until(
+    stream: &'static SharedStream,
+    body: &mut Fragmented,
+    done: impl Fn() -> bool,
+) -> u64 {
+    let reached = embassy_futures::block_on(embassy_futures::select::select(
+        pump_with_limits(
+            stream,
+            body,
+            Duration::from_secs(30),
+            Duration::from_secs(30),
+        ),
+        async {
+            while !done() {
+                Timer::after(Duration::from_millis(1)).await;
+            }
+            stream.progress().0
+        },
+    ));
+    match reached {
+        embassy_futures::select::Either::Second(written) => written,
+        embassy_futures::select::Either::First(_) => panic!("the body ended first"),
+    }
+}
+
+#[test]
+fn a_low_rate_prebuffer_completes_at_start_and_after_a_station_change() {
+    // The prebuffer is a share of what the window retains, which only grows with the data written:
+    // it completes once the frame index fills, without waiting for 64 KiB.
+    let stream = fresh();
+    let mut body = Fragmented::new(audio(200 * 1024, |_| mpeg2_8k(0x71)), true);
+    let ready_at = produce_until(stream, &mut body, || stream.is_ready());
+    assert!(ready_at < PREBUFFER_BYTES, "ready at {ready_at}");
+    assert!(ready_at >= stream.prebuffer());
+    let live = stream.begin_station_change();
+    let mut body = Fragmented::new(audio(200 * 1024, |_| mpeg2_8k(0x72)), true);
+    let back_at = produce_until(stream, &mut body, || {
+        stream.progress().0 >= live + stream.prebuffer()
+    });
+    assert!(
+        back_at - live < PREBUFFER_BYTES,
+        "disk back after {} bytes",
+        back_at - live
+    );
+}
+
 // ---- P2-2: production reaches what the file source waits for -----------------------------------
 
 fn reaches_the_last_reachable_sectors(make: fn(usize) -> Vec<u8>) {
@@ -257,6 +313,11 @@ fn reconnection_keeps_published_frames(next: fn(usize) -> Vec<u8>) {
 #[test]
 fn reconnection_with_the_same_format_keeps_published_frames() {
     reconnection_keeps_published_frames(|_| mpeg1_48k(9, 0x52));
+}
+
+#[test]
+fn reconnection_from_48_to_44_1_khz_keeps_published_frames() {
+    reconnection_keeps_published_frames(|_| mpeg1_44k(9, 0x53));
 }
 
 #[test]
