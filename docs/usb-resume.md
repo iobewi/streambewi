@@ -47,8 +47,8 @@ stable retained bytes within a committed mapping and recovery of the audible ser
 The network pump uses `iobewi-mp3-framer` for each HTTP body, including during drain.
 Only complete, structurally confirmed MP3 frames are handed to the window (`iobewi-mp3-stream`,
 `Mp3Stream<98304, 1024>`), whole or not at all.
-It reserves room for the maximum buffered framer tail before each normal read; after two seconds
-without sufficient room (`CONSUMER_IDLE_LIMIT`) it consumes the body and discards whole frames.
+It reads while the published lead is below the limit; after two seconds without room
+(`CONSUMER_IDLE_LIMIT`) it consumes the body and discards whole frames.
 The retained bytes and virtual offsets do not move during drain. On forward consumer progress,
 normal writes resume. A connection or station change drops the incomplete framer tail.
 Genuine EOF, body errors and read timeout remain visible during drain.
@@ -69,11 +69,21 @@ previous station's frames expire. `Mp3Stream::select_origin` is not used for thi
 the distance to an independent frame, so it would move session origins. Existing head retry recognition
 and expired-sector reopening remain in effect. No extra audio cache or USB detach is introduced.
 
+**Retained range.** The window's frame index (1,024 entries) can retain fewer than 96 KiB when frames
+are short: 24-byte MPEG-2 frames at 8 kbit/s fill it with 24 KiB. The session history (64 KiB, also the
+fresh prebuffer awaited before the disk is presented) and the producer lead (80 KiB) then keep their
+share of what is retained (2/3 and 5/6), so a new session never starts on bytes already gone and unread
+bytes do not expire while the host waits. With MPEG-1 frames the byte capacity binds and both keep
+their historical values.
+
 **Temporary producer lead.** The producer still waits for the consumer: the window wrapper keeps the
-previous window's `MAX_LEAD_BYTES` gate over the session's read end, counting the frame not yet
-published, so that the storage migration changes the storage only. The window itself never waits. The
-gate is marked `TEMPORARY` in `stream_policy.rs` and goes with the step that makes the producer
-independent of the consumer.
+previous window's lead limit over the session's read end, so that the storage migration changes the
+storage only. The limit applies to published bytes, as the file source's reachability rule does: the
+producer reads the HTTP body while the published lead is below the limit, and every confirmed frame it
+then holds is admitted, so every sector the file source waits for is produced (the previous read
+reservation stopped production about 1.4 KiB short of what was judged reachable). The window itself
+never waits. The gate is marked `TEMPORARY` in `stream_policy.rs` and goes with the step that makes the
+producer independent of the consumer.
 
 Audible first-PLAY recovery, including STOP and HTTPS PAUSE, remains to be qualified; neither
 structural framing nor the bounded reservoir policy proves audio decoding.
@@ -90,7 +100,7 @@ This is a bounded-memory recovery opportunity, not a guarantee that a reader acc
 No USB detach is requested by either policy. The existing starvation recovery is only eligible when
 the held session has enough free space for the complete recovery prebuffer; a far-ahead pending
 read against a full window must not initiate an unrecoverable disconnect. The capacity guard
-reserves 65,536 + 1,444 + 1,441 bytes. A host test exercises the real framed producer and link
+reserves the prebuffer (65,536 bytes, or its share of a shorter retention) + 1,444 + 1,441 bytes. A host test exercises the real framed producer and link
 supervisor at this boundary, without consumer progress during the detach.
 
 For qualification (R5), a newly connected HTTP body may remain Connected but not Ready during

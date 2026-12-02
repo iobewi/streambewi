@@ -51,10 +51,13 @@ pub struct Session {
 
 /// The product's live window: complete MP3 frames in `iobewi-mp3-stream`, and the single MSC
 /// session that reads them.
+///
+/// The frame index can retain fewer bytes than `RING_CAPACITY` when frames are short (an MPEG-2
+/// Layer III frame can be 24 bytes). The session history (`PREBUFFER_BYTES`) and the producer lead
+/// (`MAX_LEAD_BYTES`) keep their share of what the window actually retains, so that a new session
+/// never starts on bytes already gone and unread bytes do not expire while the host waits.
 pub struct Window {
     frames: Mp3Stream<RING_CAPACITY, RING_INDEX>,
-    /// Length of the last frame handed in: `Mp3Stream` publishes it when the next one arrives.
-    held: usize,
     session: Option<Session>,
 }
 
@@ -63,7 +66,6 @@ impl Window {
         assert!(PREBUFFER_BYTES <= MAX_LEAD_BYTES && MAX_LEAD_BYTES <= RING_CAPACITY as u64);
         Self {
             frames: Mp3Stream::new(),
-            held: 0,
             session: None,
         }
     }
@@ -77,11 +79,39 @@ impl Window {
         self.session
     }
 
-    /// Rebase offset zero `PREBUFFER_BYTES` behind the live edge, including after a disconnected
-    /// interval.
+    /// Bytes the window retains: `RING_CAPACITY`, or what the frames span once the index is full.
+    fn retained(&self) -> u64 {
+        let mut frames = self.frames.frames();
+        let Some(oldest) = frames.next() else {
+            return RING_CAPACITY as u64;
+        };
+        if frames.count() + 1 < RING_INDEX {
+            return RING_CAPACITY as u64;
+        }
+        (self.written() - oldest.position).min(RING_CAPACITY as u64)
+    }
+
+    /// `share` of the retained bytes, as `share` is of `RING_CAPACITY`.
+    fn share(&self, share: u64) -> u64 {
+        share.min(self.retained() * share / RING_CAPACITY as u64)
+    }
+
+    /// History behind the live edge where a session starts: `PREBUFFER_BYTES`, or its share of a
+    /// shorter retention. Also the fresh data awaited before the disk is presented.
+    pub fn prebuffer(&self) -> u64 {
+        self.share(PREBUFFER_BYTES)
+    }
+
+    /// How far the producer runs ahead of what the session has read: `MAX_LEAD_BYTES`, or its share
+    /// of a shorter retention.
+    pub fn lead_limit(&self) -> u64 {
+        self.share(MAX_LEAD_BYTES)
+    }
+
+    /// Rebase offset zero `prebuffer()` behind the live edge, including after a disconnected interval.
     pub fn begin_session(&mut self) -> Session {
         let written = self.written();
-        let base = written - written.min(PREBUFFER_BYTES);
+        let base = written - written.min(self.prebuffer());
         let session = Session {
             base,
             read_end: base,
@@ -98,30 +128,28 @@ impl Window {
     /// enforced it, so that this step changes the storage only. It goes with the step that makes the
     /// producer independent of the consumer; the window itself never waits.
     ///
-    /// Maximum safe next producer chunk. No session means the live edge keeps moving. The lead counts
-    /// every byte handed in, the frame not yet published included, as the previous window did.
+    /// Bytes the producer may still read before its published lead reaches `lead_limit()`. Frames it
+    /// already holds are always admitted, so the published lead reaches the limit and every sector the
+    /// file source waits for is produced. It exceeds the limit by less than two maximal frames: the
+    /// producer framer's tail and the frame `Mp3Stream` holds until the next one arrives.
+    /// No session means the live edge keeps moving.
     pub fn writable(&self) -> usize {
-        let accepted = self.written() + self.held as u64;
+        let written = self.written();
         let allowance = self.session.map_or(RING_CAPACITY as u64, |s| {
-            MAX_LEAD_BYTES.saturating_sub(accepted.saturating_sub(s.read_end))
+            self.lead_limit()
+                .saturating_sub(written.saturating_sub(s.read_end))
         });
-        allowance.min(RING_CAPACITY as u64).min(u64::MAX - accepted) as usize
+        allowance.min(RING_CAPACITY as u64).min(u64::MAX - written) as usize
     }
 
-    /// Hand one complete frame to the window, or refuse it whole when it exceeds `writable()`.
-    pub fn push_frame(&mut self, frame: &[u8]) -> bool {
-        if frame.len() > self.writable() {
-            return false;
-        }
+    /// Hand one complete frame to the window.
+    pub fn push_frame(&mut self, frame: &[u8]) {
         self.frames.push(frame);
-        self.held = frame.len();
-        true
     }
 
     /// A new station: the previous frames expire and the unpublished one is dropped.
     pub fn discontinuity(&mut self) {
         self.frames.discontinuity();
-        self.held = 0;
     }
 
     /// Session-relative read. Unavailable reads fill output with zeroes and do not advance the lead.
@@ -175,7 +203,7 @@ impl Default for Window {
 
 /// True once enough data is buffered to present the USB disk.
 pub fn is_ready(stream: &Stream) -> bool {
-    stream.written() >= PREBUFFER_BYTES
+    stream.written() >= stream.prebuffer()
 }
 
 /// `(written, consumed)` absolute positions, for progress logs.
@@ -205,8 +233,8 @@ pub const TAIL_GUARD_SECTORS: u32 = 2048;
 ///
 /// - **New session**: `begin_session` of the file (MSC connected, or the host reopening the file at sector 0).
 /// - **Trigger**: the first read of a sector `>= HEAD_SECTORS` in the session, if the stream *cannot reach it*:
-///   the producer may run at most `MAX_LEAD_BYTES` ahead of what the session has read (`read_end`), so a sector
-///   ending beyond `read_end + MAX_LEAD_BYTES` would stay `Pending` for as long as the host does not read, which
+///   the producer runs up to `lead_limit()` (`MAX_LEAD_BYTES`) ahead of what the session has read (`read_end`), so
+///   a sector ending beyond `read_end + lead_limit()` would stay `Pending` for as long as the host does not read, which
 ///   is for ever (the host resets the bus after about 3 s and asks again: #31). It is not in the last
 ///   `TAIL_GUARD_SECTORS` of the file.
 /// - **Not a resume** (no rebase): a first audio read the stream can reach, however close to the live edge: the
@@ -296,7 +324,10 @@ impl<'a> StreamFile<'a> {
         if consumed == 0 || consumed > head_bytes {
             return false;
         }
-        let base = self.stream.written().saturating_sub(PREBUFFER_BYTES);
+        let base = self
+            .stream
+            .written()
+            .saturating_sub(self.stream.prebuffer());
         let next = base + self.stream.origin_after(base);
         let current = session.base + origin_delta;
         if next.saturating_sub(current) < SECTOR_SIZE as u64 {
@@ -340,7 +371,7 @@ impl FileSource for StreamFile<'_> {
                     .saturating_add(r.origin_delta)
                     .saturating_add(offset)
                     .saturating_add(SECTOR_SIZE as u64);
-                let unreachable = end > session.read_end.saturating_add(MAX_LEAD_BYTES);
+                let unreachable = end > session.read_end.saturating_add(self.stream.lead_limit());
                 if unreachable && index < FILE_SECTORS - TAIL_GUARD_SECTORS {
                     let session = self.stream.begin_session();
                     r.new_session(self.stream.origin_after(session.base));
@@ -475,7 +506,7 @@ mod tests {
     fn fill_with(s: &mut Stream, end: u64, dependent: impl Fn(u64) -> bool) {
         while s.written() < end {
             let k = handed(s);
-            assert!(s.push_frame(&test_frame(k, dependent(k))));
+            s.push_frame(&test_frame(k, dependent(k)));
         }
     }
 
@@ -588,31 +619,65 @@ mod tests {
     }
 
     #[test]
-    fn the_lead_counts_the_frame_not_yet_published() {
+    fn the_published_lead_reaches_the_limit() {
         let mut s = filled(70 * 1024);
         let session = s.begin_session();
-        let accepted = s.written() + FRAME;
         assert_eq!(
             s.writable() as u64,
-            MAX_LEAD_BYTES - (accepted - session.read_end)
+            MAX_LEAD_BYTES - (s.written() - session.read_end)
         );
-        // Up to the lead, every byte handed in counts, as in the previous window.
-        while s.push_frame(&test_frame(handed(&s), false)) {}
-        let lead = s.written() + FRAME - session.read_end;
+        // The producer reads while the published lead is below the limit, and every frame it then
+        // holds is admitted: the lead reaches the limit, by less than two frames beyond it.
+        while s.writable() > 0 {
+            s.push_frame(&test_frame(handed(&s), false));
+        }
+        let lead = s.written() - session.read_end;
         assert!(
-            lead <= MAX_LEAD_BYTES && lead > MAX_LEAD_BYTES - FRAME,
+            (MAX_LEAD_BYTES..MAX_LEAD_BYTES + FRAME).contains(&lead),
             "lead={lead}"
         );
-        assert!((s.writable() as u64) < FRAME);
-        // A new station drops the unpublished frame and its share of the lead.
+        s.push_frame(&test_frame(handed(&s), false));
+        assert_eq!(s.writable(), 0);
+        // A new station: the previous frames expire, the lead stays measured on published bytes.
         let written = s.written();
         s.discontinuity();
         assert_eq!(s.written(), written);
-        assert_eq!(
-            s.writable() as u64,
-            MAX_LEAD_BYTES - (written - session.read_end)
-        );
         assert_eq!(s.origin_after(0), 0);
+    }
+
+    #[test]
+    fn a_short_frame_retention_scales_the_history_and_the_lead() {
+        // MPEG-2 Layer III, 8 kbit/s, 24 kHz, mono: 24-byte frames; the index holds 24 KiB.
+        let short: [u8; 24] = core::array::from_fn(|i| match i {
+            0 => 0xff,
+            1 => 0xf3,
+            2 => 0x14,
+            3 => 0xc0,
+            _ => 0,
+        });
+        let mut s = new_stream();
+        assert_eq!(s.prebuffer(), PREBUFFER_BYTES);
+        for _ in 0..2 * RING_INDEX {
+            s.push_frame(&short);
+        }
+        let retained = 24 * RING_INDEX as u64;
+        assert_eq!(s.retained(), retained);
+        assert_eq!(
+            s.prebuffer(),
+            retained * PREBUFFER_BYTES / RING_CAPACITY as u64
+        );
+        assert_eq!(
+            s.lead_limit(),
+            retained * MAX_LEAD_BYTES / RING_CAPACITY as u64
+        );
+        let session = s.begin_session();
+        assert_eq!(session.base, s.written() - s.prebuffer());
+        // The session origin is a retained frame boundary within 4 KiB of the base.
+        let delta = s.origin_after(session.base);
+        assert!(delta < 24);
+        let mut out = [0u8; SECTOR_SIZE];
+        assert_eq!(s.read(delta, &mut out), WindowStatus::Ready);
+        assert_eq!(&out[..4], &short[..4]);
     }
 
     #[test]
@@ -665,8 +730,8 @@ mod tests {
                 pos += 1;
             }
             let k = handed(file.stream);
-            if file.stream.writable() >= FRAME as usize {
-                assert!(file.stream.push_frame(&test_frame(k, false)));
+            if file.stream.writable() > 0 {
+                file.stream.push_frame(&test_frame(k, false));
             }
         }
         // Any other expired sector is still answered as Expired (zeroes): no hidden rebase.

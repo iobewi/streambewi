@@ -213,43 +213,43 @@ impl SharedStream {
         self.inner.lock(|cell| cell.borrow().writable())
     }
 
+    /// Fresh data a new session or a returning disk waits for: `Window::prebuffer`.
+    pub(crate) fn prebuffer(&self) -> u64 {
+        self.inner.lock(|cell| cell.borrow().prebuffer())
+    }
+
     /// A held-session USB recovery must be able to write a complete fresh prebuffer
     /// without depending on further reads from the disconnected host.
     pub(crate) fn recovery_start(&self) -> Option<u64> {
         self.inner.lock(|cell| {
             let stream = cell.borrow();
             (stream.writable() as u64
-                >= PREBUFFER_BYTES + FRAME_LOOKAHEAD as u64 + MAX_FRAME_LEN as u64)
+                >= stream.prebuffer() + FRAME_LOOKAHEAD as u64 + MAX_FRAME_LEN as u64)
                 .then(|| stream.written())
         })
     }
 
-    /// Hand `filler(fill)` frames until `written()` reaches `end` or the window refuses one.
-    /// Returns whether every frame was accepted.
+    /// Hand `filler(fill)` frames until `written()` reaches `end`.
     #[cfg(test)]
-    pub(crate) fn fill_frames(&self, end: u64, fill: u8) -> bool {
+    pub(crate) fn fill_frames(&self, end: u64, fill: u8) {
         let frame = crate::stream_policy::test_frames::filler(fill);
         while self.progress().0 < end {
-            if !self.push_frame(&frame) {
-                return false;
-            }
+            self.push_frame(&frame);
         }
-        true
     }
 
-    /// Hand `filler(fill)` frames until the window refuses one.
+    /// Hand `filler(fill)` frames while the producer may, as the producer does.
     #[cfg(test)]
     pub(crate) fn fill_to_capacity(&self, fill: u8) {
         let frame = crate::stream_policy::test_frames::filler(fill);
-        while self.push_frame(&frame) {}
+        while self.writable() > 0 {
+            self.push_frame(&frame);
+        }
     }
 
-    fn push_frame(&self, frame: &[u8]) -> bool {
-        let accepted = self.inner.lock(|cell| cell.borrow_mut().push_frame(frame));
-        if accepted {
-            self.note_producer_activity();
-        }
-        accepted
+    fn push_frame(&self, frame: &[u8]) {
+        self.inner.lock(|cell| cell.borrow_mut().push_frame(frame));
+        self.note_producer_activity();
     }
 
     fn note_producer_activity(&self) {
@@ -453,7 +453,7 @@ where
         let url = active_url().await;
         let attach = async {
             if let (Some(link), Some((since, live))) = (link, pending_attach) {
-                while stream.progress().0 < live + PREBUFFER_BYTES {
+                while stream.progress().0 < live + stream.prebuffer() {
                     Timer::after(Duration::from_millis(100)).await;
                 }
                 Timer::at(since + SWITCH_DETACH).await;
@@ -1019,7 +1019,7 @@ where
             log::info!("stream: consumer active, discarded={} bytes", discarded);
             discarded = 0;
         }
-        if !draining && !stream.wait_for_room(FRAME_LOOKAHEAD + 1, idle_limit).await {
+        if !draining && !stream.wait_for_room(1, idle_limit).await {
             draining = true;
             log::info!("stream: consumer inactive, draining HTTP body");
         }
@@ -1027,10 +1027,7 @@ where
         let want = if draining {
             buf.len()
         } else {
-            stream
-                .writable()
-                .saturating_sub(FRAME_LOOKAHEAD)
-                .min(buf.len())
+            stream.writable().min(buf.len())
         };
         if want == 0 {
             continue;
@@ -1060,11 +1057,9 @@ where
                     if draining {
                         join.gap();
                     } else if join.allows(info.main_data_begin) {
-                        if stream.push_frame(frame) {
-                            pushed += frame.len();
-                            return;
-                        }
-                        join.gap();
+                        stream.push_frame(frame);
+                        pushed += frame.len();
+                        return;
                     }
                     discarded = discarded.saturating_add(frame.len() as u64);
                 });
@@ -1079,7 +1074,7 @@ where
                 let (written, consumed) = stream.progress();
                 if !ready {
                     delivered += pushed as u64;
-                    if delivered >= PREBUFFER_BYTES {
+                    if delivered >= stream.prebuffer() {
                         ready = true;
                         crate::status::stream_ready();
                         log::info!("stream: fresh prebuffer accepted, ready");
@@ -1254,7 +1249,7 @@ mod tests {
     #[test]
     fn a_station_change_ends_the_session_and_drops_the_hold() {
         let stream: &'static SharedStream = Box::leak(Box::new(SharedStream::new()));
-        assert!(stream.fill_frames(80 * 1024, 0x55));
+        stream.fill_frames(80 * 1024, 0x55);
         let written = stream.progress().0;
         let mut source = SharedStreamSource::new(stream);
         source.begin_session();
@@ -1276,10 +1271,10 @@ mod tests {
         // much longer than the limit; the read that follows is still given its full limit and succeeds.
         let stream: &'static SharedStream = Box::leak(Box::new(SharedStream::new()));
         let mut source = SharedStreamSource::new(stream);
-        assert!(stream.fill_frames(80 * 1024, 0x55));
+        stream.fill_frames(80 * 1024, 0x55);
         source.begin_session();
         stream.fill_to_capacity(0x55);
-        assert!(stream.writable() < FRAME);
+        assert_eq!(stream.writable(), 0);
         let limit = Duration::from_millis(60);
         let (out, took) = run(async {
             let freeing = async {
@@ -1310,10 +1305,10 @@ mod tests {
     fn saturated() -> (&'static SharedStream, SharedStreamSource) {
         let stream = fresh();
         let mut source = SharedStreamSource::new(stream);
-        assert!(stream.fill_frames(40 * CHUNK_BYTES as u64, 0x55));
+        stream.fill_frames(40 * CHUNK_BYTES as u64, 0x55);
         source.begin_session();
         stream.fill_to_capacity(0x55);
-        assert!(stream.writable() < FRAME);
+        assert_eq!(stream.writable(), 0);
         (stream, source)
     }
 
@@ -2120,3 +2115,7 @@ mod tests {
 #[cfg(test)]
 #[path = "stream_save_tests.rs"]
 mod save_tests;
+
+#[cfg(test)]
+#[path = "stream_framing_tests.rs"]
+mod framing_tests;

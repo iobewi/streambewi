@@ -16,7 +16,7 @@ use crate::provisioning;
 #[cfg(test)]
 use crate::stream::CONSUMER_IDLE_LIMIT;
 use crate::stream::{STREAM, SharedStream, SharedStreamSource};
-use crate::stream_policy::{FAT16_CONFIG, PREBUFFER_BYTES};
+use crate::stream_policy::FAT16_CONFIG;
 
 /// Longest total wait for stream data inside one READ(10) command (not per sector): a host aborts
 /// a command after its own timeout (Windows gave up after ~20 s) whatever the number of sectors
@@ -203,17 +203,15 @@ impl LinkSupervisor {
             return;
         };
         let generation = self.stream.generation();
+        let prebuffer = self.stream.prebuffer();
         log::info!("usb: stream stalled, leaving the bus");
-        log::debug!(
-            "usb: stall recovery waits for {} more bytes",
-            PREBUFFER_BYTES
-        );
+        log::debug!("usb: stall recovery waits for {} more bytes", prebuffer);
         crate::status::usb_off_bus();
         // The player will resume at the offset it had: keep the session through the reconnection.
         self.stream.hold_session();
         self.link.set_connected(false);
         Timer::after(self.hold).await;
-        while self.stream.progress().0 < written_at_stall + PREBUFFER_BYTES
+        while self.stream.progress().0 < written_at_stall + prebuffer
             && self.stream.generation() == generation
         {
             Timer::after(self.poll).await;
@@ -414,6 +412,7 @@ where
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::stream_policy::PREBUFFER_BYTES;
     use crate::stream_policy::test_frames::{FRAME, filler_sector};
 
     #[test]
@@ -430,7 +429,7 @@ mod tests {
         let stream: &'static SharedStream = Box::leak(Box::new(SharedStream::new()));
         // 80 KiB of frames whose content changes from one frame to the next.
         for k in 1..=(160 * SECTOR_SIZE / FRAME) as u64 {
-            assert!(stream.fill_frames(k * FRAME as u64, k as u8));
+            stream.fill_frames(k * FRAME as u64, k as u8);
         }
         let mut disk = StreamDisk::new(stream, Duration::from_millis(20));
         disk.begin_session();
@@ -569,7 +568,7 @@ mod tests {
         let stall: &'static Signal<CriticalSectionRawMutex, ()> =
             Box::leak(Box::new(Signal::new()));
         let link: &'static FakeLink = Box::leak(Box::new(FakeLink(Default::default())));
-        assert!(stream.fill_frames(80 * 1024, 0x55));
+        stream.fill_frames(80 * 1024, 0x55);
         // A reader is served and has drained the window: it starves, as in a stream interruption.
         let mut source = SharedStreamSource::new(stream);
         source.begin_session();
@@ -593,7 +592,7 @@ mod tests {
             Timer::after(Duration::from_millis(60)).await;
             // Held down: the stream has not delivered a fresh prebuffer yet.
             assert_eq!(*link.0.lock().unwrap(), vec![false]);
-            assert!(stream.fill_frames(stream.progress().0 + 70 * 1024, 0x55));
+            stream.fill_frames(stream.progress().0 + 70 * 1024, 0x55);
         }));
         assert_eq!(*link.0.lock().unwrap(), vec![false, true]);
         assert!(stream.progress().0 >= written_at_stall + PREBUFFER_BYTES);
@@ -628,7 +627,7 @@ mod tests {
             Box::leak(Box::new(Signal::new()));
         let link: &'static FakeLink = Box::leak(Box::new(FakeLink(Default::default())));
         let mut source = SharedStreamSource::new(stream);
-        assert!(stream.fill_frames(80 * 1024, 0x55));
+        stream.fill_frames(80 * 1024, 0x55);
         source.begin_session();
         let mut sector = [0; SECTOR_SIZE];
         let mut index = 0;
@@ -641,7 +640,7 @@ mod tests {
         // Leave the guard's minimum writable space, to the frame.
         let minimum = PREBUFFER_BYTES as usize + 1444 + 1441;
         while stream.writable() >= minimum + FRAME {
-            assert!(stream.fill_frames(stream.progress().0 + 1, 0x55));
+            stream.fill_frames(stream.progress().0 + 1, 0x55);
         }
         assert!(stream.writable() < minimum + FRAME);
         let start = stream.recovery_start().unwrap();
@@ -694,7 +693,7 @@ mod tests {
     fn a_throttled_producer_is_not_a_stalled_one() {
         use iobewi_fat16::FileSource;
         let stream: &'static SharedStream = Box::leak(Box::new(SharedStream::new()));
-        assert!(stream.fill_frames(80 * 1024, 0x55));
+        stream.fill_frames(80 * 1024, 0x55);
         // A reader that has read nothing: the window fills up to the lead and the producer is held.
         let mut source = SharedStreamSource::new(stream);
         source.begin_session();
