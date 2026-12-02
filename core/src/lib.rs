@@ -20,6 +20,12 @@ pub const RING_INDEX: usize = RING_CAPACITY / 96;
 pub const PREBUFFER_BYTES: u64 = 64 * 1024;
 /// Producer lead over the consumer (backpressure).
 pub const MAX_LEAD_BYTES: u64 = 80 * 1024;
+/// TEMPORARY, with the producer lead gate: frames the producer may publish past what the session
+/// has read, the share of the index that `MAX_LEAD_BYTES` is of `RING_CAPACITY` (853 of 1024). The
+/// unread frames never fill the index, so short frames cannot expire them.
+pub const LEAD_FRAMES: usize = RING_INDEX * MAX_LEAD_BYTES as usize / RING_CAPACITY;
+/// Shortest Layer III frame of any MPEG version (8 kbit/s, 24 kHz: `iobewi_mp3_framer::MIN_FRAME_LEN`).
+const SHORTEST_FRAME: u64 = 24;
 
 /// A read starting more than this many bytes past the live edge of the stream is answered at
 /// once with zeroes instead of waiting. The Metronic reads just behind the live edge; hosts such
@@ -55,12 +61,15 @@ pub struct Session {
 /// session that reads them.
 ///
 /// The frame index can retain fewer bytes than `RING_CAPACITY` when frames are short (an MPEG-2
-/// Layer III frame can be 24 bytes). The session history (`PREBUFFER_BYTES`) and the producer lead
-/// (`MAX_LEAD_BYTES`) keep their share of what the window actually retains, so that a new session
-/// never starts on bytes already gone and unread bytes do not expire while the host waits.
+/// Layer III frame can be 24 bytes). The session history (`PREBUFFER_BYTES`) keeps its share of what
+/// the window actually retains, so that a new session never starts on bytes already gone. The
+/// producer lead is bounded in bytes and in frames (`LEAD_FRAMES`), so that unread frames never
+/// expire while the host waits, whatever the frame sizes do.
 pub struct Window {
     frames: Mp3Stream<RING_CAPACITY, RING_INDEX>,
     session: Option<Session>,
+    /// Shortest Layer III frame at the MPEG version and sample rate of the latest frame.
+    shortest: u64,
 }
 
 impl Window {
@@ -69,6 +78,7 @@ impl Window {
         Self {
             frames: Mp3Stream::new(),
             session: None,
+            shortest: SHORTEST_FRAME,
         }
     }
 
@@ -104,10 +114,27 @@ impl Window {
         self.share(PREBUFFER_BYTES)
     }
 
-    /// How far the producer runs ahead of what the session has read: `MAX_LEAD_BYTES`, or its share
-    /// of a shorter retention.
+    /// Published bytes past what the session has read.
+    fn lead(&self) -> u64 {
+        self.session
+            .map_or(0, |s| self.written().saturating_sub(s.read_end))
+    }
+
+    /// How far past what the session has read the producer is sure to publish: `MAX_LEAD_BYTES`,
+    /// or `LEAD_FRAMES` frames of the shortest length at the current MPEG version and sample rate,
+    /// and at least what is already published.
     pub fn lead_limit(&self) -> u64 {
-        self.share(MAX_LEAD_BYTES)
+        MAX_LEAD_BYTES
+            .min(LEAD_FRAMES as u64 * self.shortest)
+            .max(self.lead())
+    }
+
+    /// Bytes the producer may still publish before its lead reaches `MAX_LEAD_BYTES`; `RING_CAPACITY`
+    /// without a session.
+    pub fn lead_room(&self) -> u64 {
+        self.session.map_or(RING_CAPACITY as u64, |_| {
+            MAX_LEAD_BYTES.saturating_sub(self.lead())
+        })
     }
 
     /// Rebase offset zero `prebuffer()` behind the live edge, including after a disconnected interval.
@@ -130,24 +157,49 @@ impl Window {
     /// enforced it, so that this step changes the storage only. It goes with the step that makes the
     /// producer independent of the consumer; the window itself never waits.
     ///
-    /// Bytes the producer may still read before its published lead reaches `lead_limit()`. Frames it
-    /// already holds are always admitted, so the published lead reaches the limit and every sector the
-    /// file source waits for is produced. It exceeds the limit by at most the producer framer's tail,
-    /// less than one maximal frame: frames are published as soon as the producer confirms them.
-    /// No session means the live edge keeps moving.
+    /// Bytes the producer may still read: while its published lead is below `MAX_LEAD_BYTES` and
+    /// fewer than `LEAD_FRAMES` frames start at or past `read_end`, and no more than the remaining
+    /// frames fill at the shortest length of the current version and sample rate. Frames it already
+    /// holds are always admitted, so the producer stops only at one of the two limits and every
+    /// sector below `lead_limit()` is produced.
+    ///
+    /// The producer's framer keeps less than one frame and a header, so a read of `n` bytes publishes
+    /// at most `n.div_ceil(shortest)` frames while the format holds. A read that changes the format
+    /// publishes at most `n.div_ceil(SHORTEST_FRAME)` (86 for a 2 KiB read), and one that loses
+    /// synchronization at most 60 more, found in the framer's tail: the unread frames stay below
+    /// `LEAD_FRAMES + 146 < RING_INDEX`, so short frames never expire unread bytes. The published
+    /// bytes exceed `MAX_LEAD_BYTES` by less than the framer's tail. No session means the live edge
+    /// keeps moving.
     pub fn writable(&self) -> usize {
         let written = self.written();
-        let allowance = self.session.map_or(RING_CAPACITY as u64, |s| {
-            self.lead_limit()
-                .saturating_sub(written.saturating_sub(s.read_end))
+        let frames = self.session.map_or(u64::MAX, |s| {
+            let unread = self
+                .frames
+                .frames()
+                .filter(|f| f.position >= s.read_end)
+                .count();
+            LEAD_FRAMES.saturating_sub(unread) as u64 * self.shortest
         });
-        allowance.min(RING_CAPACITY as u64).min(u64::MAX - written) as usize
+        self.lead_room()
+            .min(frames)
+            .min(RING_CAPACITY as u64)
+            .min(u64::MAX - written) as usize
     }
 
     /// Publish one frame the producer's framer confirmed. `false`: the frame does not match `info`
     /// or exceeds the window, and nothing changed.
     pub fn push_frame(&mut self, frame: &[u8], info: FrameInfo) -> bool {
-        self.frames.push_frame(frame, info)
+        let published = self.frames.push_frame(frame, info);
+        if published && info.sample_rate > 0 {
+            // Layer III at the lowest bit rate: MPEG-1 (32 kHz and up) 32 kbit/s, else 8 kbit/s.
+            let (factor, bitrate) = if info.sample_rate >= 32_000 {
+                (144, 32_000)
+            } else {
+                (72, 8_000)
+            };
+            self.shortest = factor * bitrate / u64::from(info.sample_rate);
+        }
+        published
     }
 
     /// A new station: the previous frames expire.
@@ -657,10 +709,7 @@ mod tests {
             s.prebuffer(),
             retained * PREBUFFER_BYTES / RING_CAPACITY as u64
         );
-        assert_eq!(
-            s.lead_limit(),
-            retained * MAX_LEAD_BYTES / RING_CAPACITY as u64
-        );
+        assert_eq!(s.lead_limit(), LEAD_FRAMES as u64 * 24);
         let session = s.begin_session();
         assert_eq!(session.base, s.written() - s.prebuffer());
         // The session origin is a retained frame boundary within 4 KiB of the base.
@@ -669,6 +718,44 @@ mod tests {
         let mut out = [0u8; SECTOR_SIZE];
         assert_eq!(s.read(delta, &mut out), WindowStatus::Ready);
         assert_eq!(&out[..4], &short[..4]);
+    }
+
+    #[test]
+    fn the_lead_is_bounded_in_frames_and_reaches_its_limit() {
+        assert_eq!(LEAD_FRAMES, 853);
+        assert_eq!(SHORTEST_FRAME, iobewi_mp3_framer::MIN_FRAME_LEN as u64);
+        // 24-byte frames from the start: the producer stops at LEAD_FRAMES unread frames, before
+        // the index is full, and that is what the stream promises to reach.
+        let short: [u8; 24] = core::array::from_fn(|i| match i {
+            0 => 0xff,
+            1 => 0xf3,
+            2 => 0x14,
+            3 => 0xc0,
+            _ => 0,
+        });
+        let mut s = new_stream();
+        for _ in 0..100 {
+            push(&mut s, &short);
+        }
+        let session = s.begin_session();
+        while s.writable() > 0 {
+            let n = s.writable().div_ceil(24);
+            for _ in 0..n {
+                push(&mut s, &short);
+            }
+        }
+        let lead = s.written() - session.read_end;
+        assert_eq!(lead, LEAD_FRAMES as u64 * 24);
+        assert_eq!(s.lead_limit(), lead);
+        let mut out = [0u8; SECTOR_SIZE];
+        assert_eq!(s.read(0, &mut out), WindowStatus::Ready);
+        // MPEG-1: 853 of the shortest frames at 48 kHz, 96 bytes; the byte limit at 44.1 kHz.
+        let mut s = filled(70 * 1024);
+        s.begin_session();
+        assert_eq!(s.lead_limit(), LEAD_FRAMES as u64 * 96);
+        // 128 kbit/s at 44.1 kHz, 417 bytes.
+        push(&mut s, &[&[0xff, 0xfb, 0x90, 0][..], &[0; 413]].concat());
+        assert_eq!(s.lead_limit(), MAX_LEAD_BYTES);
     }
 
     #[test]
@@ -947,10 +1034,10 @@ mod tests {
         assert_eq!(r.shift(), 3000 * 512);
     }
 
-    /// The sector a first audio read can still reach: the producer may run `MAX_LEAD_BYTES` past what was read.
+    /// The sector a first audio read can still reach: the producer runs `lead_limit()` past what was read.
     fn last_reachable_index(file: &StreamFile<'_>) -> u32 {
         let session = file.stream.session().unwrap();
-        let end = session.read_end + MAX_LEAD_BYTES;
+        let end = session.read_end + file.stream.lead_limit();
         ((end - origin_of(file)) / SECTOR_SIZE as u64) as u32 - 1
     }
 
