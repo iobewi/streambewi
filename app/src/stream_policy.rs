@@ -5,7 +5,7 @@
 
 pub use iobewi_fat16::{Fat16Config, Geometry};
 use iobewi_fat16::{FileSource, ReadStatus, SECTOR_SIZE};
-use iobewi_mp3_stream::{Mp3Stream, ReadStatus as WindowStatus};
+use iobewi_mp3_stream::{FrameInfo, Mp3Stream, ReadStatus as WindowStatus};
 
 /// Rolling window capacity in RAM.
 pub const RING_CAPACITY: usize = 96 * 1024;
@@ -70,7 +70,7 @@ impl Window {
         }
     }
 
-    /// Exclusive end of the published frames. A frame is published once the next one arrives.
+    /// Exclusive end of the published frames.
     pub fn written(&self) -> u64 {
         self.frames.written()
     }
@@ -130,8 +130,8 @@ impl Window {
     ///
     /// Bytes the producer may still read before its published lead reaches `lead_limit()`. Frames it
     /// already holds are always admitted, so the published lead reaches the limit and every sector the
-    /// file source waits for is produced. It exceeds the limit by less than two maximal frames: the
-    /// producer framer's tail and the frame `Mp3Stream` holds until the next one arrives.
+    /// file source waits for is produced. It exceeds the limit by at most the producer framer's tail,
+    /// less than one maximal frame: frames are published as soon as the producer confirms them.
     /// No session means the live edge keeps moving.
     pub fn writable(&self) -> usize {
         let written = self.written();
@@ -142,12 +142,13 @@ impl Window {
         allowance.min(RING_CAPACITY as u64).min(u64::MAX - written) as usize
     }
 
-    /// Hand one complete frame to the window.
-    pub fn push_frame(&mut self, frame: &[u8]) {
-        self.frames.push(frame);
+    /// Publish one frame the producer's framer confirmed. `false`: the frame does not match `info`
+    /// or exceeds the window, and nothing changed.
+    pub fn push_frame(&mut self, frame: &[u8], info: FrameInfo) -> bool {
+        self.frames.push_frame(frame, info)
     }
 
-    /// A new station: the previous frames expire and the unpublished one is dropped.
+    /// A new station: the previous frames expire.
     pub fn discontinuity(&mut self) {
         self.frames.discontinuity();
     }
@@ -446,6 +447,15 @@ pub(crate) mod test_frames {
         }
     }
 
+    /// The `FrameInfo` the producer's framer gives `frame`.
+    pub(crate) fn info(frame: &[u8]) -> iobewi_mp3_stream::FrameInfo {
+        let mut framer = iobewi_mp3_framer::Framer::new();
+        let mut info = None;
+        framer.push(frame, |_, _| unreachable!());
+        framer.push(&frame[..4], |_, i| info = Some(i));
+        info.expect("a complete frame")
+    }
+
     pub(crate) fn filler(fill: u8) -> [u8; FRAME] {
         core::array::from_fn(|i| filler_byte(i, fill))
     }
@@ -460,6 +470,11 @@ pub(crate) mod test_frames {
 mod tests {
     use super::*;
     use iobewi_fat16::VirtualFat16;
+
+    /// Publish `frame` as the producer does.
+    fn push(s: &mut Stream, frame: &[u8]) {
+        assert!(s.push_frame(frame, test_frames::info(frame)));
+    }
 
     // ---- test stream ----
 
@@ -493,20 +508,16 @@ mod tests {
         frame
     }
 
-    /// Frames handed to the window so far. The window publishes a frame when the next one arrives.
+    /// Frames handed to the window so far: each is published at once.
     fn handed(s: &Stream) -> u64 {
-        if s.written() == 0 {
-            0
-        } else {
-            s.written() / FRAME + 1
-        }
+        s.written() / FRAME
     }
 
     /// Hand frames until `written()` reaches `end`; `dependent(k)` chooses frame `k`'s reservoir.
     fn fill_with(s: &mut Stream, end: u64, dependent: impl Fn(u64) -> bool) {
         while s.written() < end {
             let k = handed(s);
-            s.push_frame(&test_frame(k, dependent(k)));
+            push(s, &test_frame(k, dependent(k)));
         }
     }
 
@@ -629,14 +640,16 @@ mod tests {
         // The producer reads while the published lead is below the limit, and every frame it then
         // holds is admitted: the lead reaches the limit, by less than two frames beyond it.
         while s.writable() > 0 {
-            s.push_frame(&test_frame(handed(&s), false));
+            let k = handed(&s);
+            push(&mut s, &test_frame(k, false));
         }
         let lead = s.written() - session.read_end;
         assert!(
             (MAX_LEAD_BYTES..MAX_LEAD_BYTES + FRAME).contains(&lead),
             "lead={lead}"
         );
-        s.push_frame(&test_frame(handed(&s), false));
+        let k = handed(&s);
+        push(&mut s, &test_frame(k, false));
         assert_eq!(s.writable(), 0);
         // A new station: the previous frames expire, the lead stays measured on published bytes.
         let written = s.written();
@@ -658,7 +671,7 @@ mod tests {
         let mut s = new_stream();
         assert_eq!(s.prebuffer(), PREBUFFER_BYTES);
         for _ in 0..2 * RING_INDEX {
-            s.push_frame(&short);
+            push(&mut s, &short);
         }
         let retained = 24 * RING_INDEX as u64;
         assert_eq!(s.retained(), retained);
@@ -731,7 +744,7 @@ mod tests {
             }
             let k = handed(file.stream);
             if file.stream.writable() > 0 {
-                file.stream.push_frame(&test_frame(k, false));
+                push(file.stream, &test_frame(k, false));
             }
         }
         // Any other expired sector is still answered as Expired (zeroes): no hidden rebase.

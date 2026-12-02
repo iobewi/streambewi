@@ -31,7 +31,7 @@ Terminology:
 
 | Concept | Meaning |
 |---|---|
-| Production position (written/live) | Absolute count of bytes published in the MP3 frame window, not bytes received from HTTP. A frame is published when the next one arrives |
+| Production position (written/live) | Absolute count of bytes published in the MP3 frame window, not bytes received from HTTP. A frame is published as soon as the producer confirms it |
 | Consumption position (read_end/consumed) | Highest successfully read absolute byte end in the current window session |
 | File origin and shift | Mapping from logical file offsets into the rolling window |
 | MSC connection | USB attachment and protocol lifecycle; not necessarily one logical file session |
@@ -46,7 +46,8 @@ stable retained bytes within a committed mapping and recovery of the audible ser
 
 The network pump uses `iobewi-mp3-framer` for each HTTP body, including during drain.
 Only complete, structurally confirmed MP3 frames are handed to the window (`iobewi-mp3-stream`,
-`Mp3Stream<98304, 1024>`), whole or not at all.
+`Mp3Stream<98304, 1024>`, `push_frame`): each is published at once, without a second confirmation, so
+a change of sample rate or version between HTTP bodies keeps the retained frames.
 It reads while the published lead is below the limit; after two seconds without room
 (`CONSUMER_IDLE_LIMIT`) it consumes the body and discards whole frames.
 The retained bytes and virtual offsets do not move during drain. On forward consumer progress,
