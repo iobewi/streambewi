@@ -414,6 +414,7 @@ where
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::stream_policy::test_frames::{FRAME, filler_sector};
 
     #[test]
     fn explicit_open_pattern_excludes_bare_head_rereads() {
@@ -427,8 +428,9 @@ mod tests {
 
     fn retry_fixture() -> (&'static SharedStream, StreamDisk) {
         let stream: &'static SharedStream = Box::leak(Box::new(SharedStream::new()));
-        for tag in 0..160u8 {
-            assert_eq!(stream.push(&[tag; SECTOR_SIZE]), SECTOR_SIZE);
+        // 80 KiB of frames whose content changes from one frame to the next.
+        for k in 1..=(160 * SECTOR_SIZE / FRAME) as u64 {
+            assert!(stream.fill_frames(k * FRAME as u64, k as u8));
         }
         let mut disk = StreamDisk::new(stream, Duration::from_millis(20));
         disk.begin_session();
@@ -444,7 +446,7 @@ mod tests {
     }
 
     fn fill_window(stream: &SharedStream, tag: u8) {
-        while stream.push(&[tag; SECTOR_SIZE]) > 0 {}
+        stream.fill_to_capacity(tag);
     }
 
     #[test]
@@ -567,10 +569,7 @@ mod tests {
         let stall: &'static Signal<CriticalSectionRawMutex, ()> =
             Box::leak(Box::new(Signal::new()));
         let link: &'static FakeLink = Box::leak(Box::new(FakeLink(Default::default())));
-        let data = [0x55u8; 1024];
-        for _ in 0..80 {
-            stream.push(&data);
-        }
+        assert!(stream.fill_frames(80 * 1024, 0x55));
         // A reader is served and has drained the window: it starves, as in a stream interruption.
         let mut source = SharedStreamSource::new(stream);
         source.begin_session();
@@ -594,9 +593,7 @@ mod tests {
             Timer::after(Duration::from_millis(60)).await;
             // Held down: the stream has not delivered a fresh prebuffer yet.
             assert_eq!(*link.0.lock().unwrap(), vec![false]);
-            for _ in 0..70 {
-                assert_eq!(stream.push(&data), data.len());
-            }
+            assert!(stream.fill_frames(stream.progress().0 + 70 * 1024, 0x55));
         }));
         assert_eq!(*link.0.lock().unwrap(), vec![false, true]);
         assert!(stream.progress().0 >= written_at_stall + PREBUFFER_BYTES);
@@ -611,7 +608,11 @@ mod tests {
             source.read_file_sector(index, &mut sector),
             ReadStatus::Ready
         );
-        assert!(sector.iter().all(|b| *b == 0x55));
+        // The session origin is a frame boundary of the 0x55 frames.
+        assert_eq!(
+            sector,
+            filler_sector(index as u64 * SECTOR_SIZE as u64, 0x55)
+        );
         // Only that one reconnection is kept: the next session starts on the live edge as usual.
         source.end_session();
         source.begin_session();
@@ -627,9 +628,7 @@ mod tests {
             Box::leak(Box::new(Signal::new()));
         let link: &'static FakeLink = Box::leak(Box::new(FakeLink(Default::default())));
         let mut source = SharedStreamSource::new(stream);
-        for _ in 0..80 {
-            assert_eq!(stream.push(&[0x55; 1024]), 1024);
-        }
+        assert!(stream.fill_frames(80 * 1024, 0x55));
         source.begin_session();
         let mut sector = [0; SECTOR_SIZE];
         let mut index = 0;
@@ -637,10 +636,14 @@ mod tests {
             index += 1;
         }
         let consumed = stream.progress().1;
-        // Leave exactly the guard's minimum writable space.
+        // The session origin is a frame boundary: sector `index` starts at `consumed`.
+        let origin = consumed - index as u64 * SECTOR_SIZE as u64;
+        // Leave the guard's minimum writable space, to the frame.
         let minimum = PREBUFFER_BYTES as usize + 1444 + 1441;
-        let prefix = stream.writable() - minimum;
-        assert_eq!(stream.push(&vec![0x55; prefix]), prefix);
+        while stream.writable() >= minimum + FRAME {
+            assert!(stream.fill_frames(stream.progress().0 + 1, 0x55));
+        }
+        assert!(stream.writable() < minimum + FRAME);
         let start = stream.recovery_start().unwrap();
         let supervisor = LinkSupervisor {
             stream,
@@ -669,33 +672,38 @@ mod tests {
             source.read_file_sector(index, &mut sector),
             ReadStatus::Ready
         );
-        assert_eq!(sector, [0x55; SECTOR_SIZE]);
-        let first_fresh = index + (prefix / SECTOR_SIZE) as u32;
+        assert_eq!(
+            sector,
+            filler_sector(index as u64 * SECTOR_SIZE as u64, 0x55)
+        );
+        // The fresh frames follow the last 0x55 frame, which the window published when they arrived.
+        let fresh = start + FRAME as u64 - origin;
+        let first_fresh = (fresh / SECTOR_SIZE as u64) as u32;
         assert_eq!(
             source.read_file_sector(first_fresh, &mut sector),
             ReadStatus::Ready
         );
-        let offset = prefix % SECTOR_SIZE;
+        let offset = (fresh % SECTOR_SIZE as u64) as usize;
         assert_eq!(&sector[offset..offset + 4], &[0xff, 0xfb, 0x94, 0]);
+        if offset + 10 < SECTOR_SIZE {
+            assert_eq!(sector[offset + 10], 0x66);
+        }
     }
 
     #[test]
     fn a_throttled_producer_is_not_a_stalled_one() {
         use iobewi_fat16::FileSource;
         let stream: &'static SharedStream = Box::leak(Box::new(SharedStream::new()));
-        let data = [0x55u8; 1024];
-        for _ in 0..80 {
-            stream.push(&data);
-        }
+        assert!(stream.fill_frames(80 * 1024, 0x55));
         // A reader that has read nothing: the window fills up to the lead and the producer is held.
         let mut source = SharedStreamSource::new(stream);
         source.begin_session();
-        while stream.push(&data) > 0 {}
-        assert_eq!(stream.writable(), 0);
+        stream.fill_to_capacity(0x55);
+        assert!(stream.writable() < FRAME);
         // The producer waits for room for a long time (the host reads ahead of the stream, or not at
         // all): that is not silence of the stream.
         embassy_futures::block_on(embassy_futures::join::join(
-            stream.wait_for_room(1, CONSUMER_IDLE_LIMIT),
+            stream.wait_for_room(FRAME, CONSUMER_IDLE_LIMIT),
             async {
                 Timer::after(Duration::from_millis(120)).await;
                 assert!(stream.producer_idle() < Duration::from_millis(40));

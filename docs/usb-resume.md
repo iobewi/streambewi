@@ -31,7 +31,7 @@ Terminology:
 
 | Concept | Meaning |
 |---|---|
-| Production position (written/live) | Absolute count of bytes accepted into the rolling window, not bytes received from HTTP |
+| Production position (written/live) | Absolute count of bytes published in the MP3 frame window, not bytes received from HTTP. A frame is published when the next one arrives |
 | Consumption position (read_end/consumed) | Highest successfully read absolute byte end in the current window session |
 | File origin and shift | Mapping from logical file offsets into the rolling window |
 | MSC connection | USB attachment and protocol lifecycle; not necessarily one logical file session |
@@ -45,7 +45,8 @@ stable retained bytes within a committed mapping and recovery of the audible ser
 ## Inactive consumer and head-only retry (#47)
 
 The network pump uses `iobewi-mp3-framer` for each HTTP body, including during drain.
-Only complete, structurally confirmed MP3 frames are inserted via `try_push_exact()`.
+Only complete, structurally confirmed MP3 frames are handed to the window (`iobewi-mp3-stream`,
+`Mp3Stream<98304, 1024>`), whole or not at all.
 It reserves room for the maximum buffered framer tail before each normal read; after two seconds
 without sufficient room (`CONSUMER_IDLE_LIMIT`) it consumes the body and discards whole frames.
 The retained bytes and virtual offsets do not move during drain. On forward consumer progress,
@@ -60,12 +61,19 @@ also resets this policy. Loss and reacquisition within a single input chunk cann
 through the current framer API; that limitation is accepted pending material evidence (R2).
 This is a best-effort decoder restart, not a decoding guarantee.
 
-A sparse, bounded index records accepted frame starts (one candidate per 1 KiB bucket, 128 buckets).
-New logical sessions choose a known frame boundary within 4 KiB ahead of the default retained
-origin, preferring a zero-reservoir candidate. If no candidate is available the original byte origin
-is used. The positive displacement is fixed throughout the session, including repeated reads and
-remembered-offset handling. Station change invalidates the index. Existing head retry recognition
+New logical sessions choose a retained frame boundary within 4 KiB ahead of the default retained
+origin, preferring a zero-reservoir frame, from the window's own frame index. If no frame starts there
+the original byte origin is used. The positive displacement is fixed throughout the session, including
+repeated reads and remembered-offset handling. A station change is a discontinuity of the window: the
+previous station's frames expire. `Mp3Stream::select_origin` is not used for this: it does not bound
+the distance to an independent frame, so it would move session origins. Existing head retry recognition
 and expired-sector reopening remain in effect. No extra audio cache or USB detach is introduced.
+
+**Temporary producer lead.** The producer still waits for the consumer: the window wrapper keeps the
+previous window's `MAX_LEAD_BYTES` gate over the session's read end, counting the frame not yet
+published, so that the storage migration changes the storage only. The window itself never waits. The
+gate is marked `TEMPORARY` in `stream_policy.rs` and goes with the step that makes the producer
+independent of the consumer.
 
 Audible first-PLAY recovery, including STOP and HTTPS PAUSE, remains to be qualified; neither
 structural framing nor the bounded reservoir policy proves audio decoding.
