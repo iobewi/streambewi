@@ -1,0 +1,17 @@
+11:42:17.977 control acquired mode console generation a4047a3d9d234ac183c491b31b716ca3
+11:42:17.989 retained history saved 65536 bytes, dropped 0
+11:42:18.093 api reading = True health {'stream': 'ready', 'system': 'running', 'usb': 'ready', 'wifi': 'connected'} selected 1
+11:43:26.268 api reading = False health {'stream': 'ready', 'system': 'running', 'usb': 'ready', 'wifi': 'connected'} selected 1
+11:44:13.466 api reading = True health {'stream': 'ready', 'system': 'running', 'usb': 'ready', 'wifi': 'connected'} selected 1
+11:44:50.231 api reading = False health {'stream': 'ready', 'system': 'running', 'usb': 'ready', 'wifi': 'connected'} selected 1
+11:45:46.358 api reading = True health {'stream': 'ready', 'system': 'running', 'usb': 'ready', 'wifi': 'connected'} selected 1
+11:46:28.791 api reading = False health {'stream': 'ready', 'system': 'running', 'usb': 'ready', 'wifi': 'connected'} selected 1
+11:47:51.754 api reading = True health {'stream': 'ready', 'system': 'running', 'usb': 'ready', 'wifi': 'connected'} selected 1
+11:48:16.610 api reading = False health {'stream': 'ready', 'system': 'running', 'usb': 'ready', 'wifi': 'connected'} selected 1
+11:49:25.070 api reading = True health {'stream': 'ready', 'system': 'running', 'usb': 'ready', 'wifi': 'connected'} selected 1
+11:50:07.990 api reading = False health {'stream': 'ready', 'system': 'running', 'usb': 'ready', 'wifi': 'connected'} selected 1
+11:51:11.118 api reading = True health {'stream': 'ready', 'system': 'running', 'usb': 'ready', 'wifi': 'connected'} selected 1
+11:51:53.611 api reading = False health {'stream': 'ready', 'system': 'running', 'usb': 'ready', 'wifi': 'connected'} selected 1
+11:53:56.649 api reading = True health {'stream': 'ready', 'system': 'running', 'usb': 'ready', 'wifi': 'connected'} selected 1
+11:54:15.034 capture stopped stop file
+11:54:15.037 control released

@@ -1,0 +1,596 @@
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x1 (POWERON),boot:0x8 (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x3fce2820,len:0x13b0
+load:0x403c8700,len:0xd74
+load:0x403cb700,len:0x2ef8
+entry 0x403c88f4
+I (29) boot: ESP-IDF v6.1-829-g9a97f6c54ec 2nd stage bootloader
+I (29) boot: chip revision: v0.2
+I (30) boot.esp32s3: Boot SPIESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x1 (POWERON),boot:0x8 (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x3fce2820,len:0x13b0
+load:0x403c8700,len:0xd74
+load:0x403cb700,len:0x2ef8
+entry 0x403c88f4
+I (29) boot: ESP-IDF v6.1-829-g9a97f6c54ec 2nd stage bootloader
+I (29) boot: chip revision: v0.2
+I (30) boot.esp32s3: Boot SPI Speed : 40MHz
+I (30) boot.esp32s3: SPI Mode       : DIO
+I (34) boot.esp32s3: SPI Flash Size : 4MB
+I (38) boot: Partition Table:
+I (40) boot: ## Label            Usage          Type ST Offset   Length
+I (47) boot:  0 config           Unknown data     01 40 00009000 00040000
+I (53) boot:  1 factory          factory app      00 00 00050000 00180000
+I (60) esp_image: segment 0: paddr=00050020 vaddr=3c000020 size=3b5e0h (243168) map
+I (129) esp_image: segment 1: paddr=0008b608 vaddr=3fc92ba0 size=04a10h ( 18960) load
+I (134) esp_image: segment 2: paddr=00090020 vaddr=42040020 size=e6c28h (945192) map
+I (372) esp_image: segment 3: paddr=00176c50 vaddr=3fc975b0 size=1cd2ch (118060) load
+I (406) esp_image: segment 4: paddr=00193984 vaddr=40378000 size=0aba0h ( 43936) load
+I (430) boot: Loaded app from partition at offset 0x50000
+DEBUG - streambewi::provisioning: wifi: maintaining the saved network
+INFO - streambewi::usb: provisioning: CONFIGURED
+INFO - streambewi::usb: stream: waiting for the prebuffer written=0 consumed=0
+DEBUG - streambewi::status: status: LED task started
+INFO - streambewi::status: status: LED blue blinking slowly (state rev 8)
+INFO - streambewi::provisioning: wifi: ready
+INFO - streambewi::stream: net: got IP 192.168.100.109/24
+INFO - streambewi::stream: stream: connecting attempt=1 to https://icecast.walmradio.com:8443
+DEBUG - streambewi::stream: stream: request to https://icecast.walmradio.com:8443
+INFO - streambewi::stream: stream: tls connect to https://icecast.walmradio.com:8443 failed: clock not synchronized yet (SNTP) (failure 1)
+INFO - streambewi::status: status: LED green pulsing (state rev 11)
+INFO - streambewi::stream: stream: connecting attempt=2 to https://icecast.walmradio.com:8443
+DEBUG - streambewi::stream: stream: request to https://icecast.walmradio.com:8443
+DEBUG - streambewi::stream: stream: tls up in 1345 ms
+INFO - streambewi::stream: stream: HTTP status=200 content_length=None chunked=true
+INFO - streambewi::stream: stream: fresh prebuffer accepted, ready
+INFO - streambewi::status: status: LED green steady (state rev 13)
+INFO - streambewi::usb: stream: prebuffer bytes=75552
+INFO - streambewi::usb: usb: enabling MSC for Metronic
+TRACE - embassy_usb::builder: USB: config_descriptor used: 32
+TRACE - embassy_usb::builder: USB: bos_descriptor used: 12
+TRACE - embassy_usb::builder: USB: msos_descriptor used: 0
+TRACE - embassy_usb::builder: USB: control_buf size: 64
+TRACE - embassy_usb: usb: power detected
+INFO - streambewi::usb: usb: enabled=true
+TRACE - embassy_usb: usb: suspend
+INFO - streambewi::usb: usb: suspended=true
+TRACE - embassy_usb: usb: resume
+INFO - streambewi::usb: usb: suspended=false
+TRACE - embassy_usb: usb: reset
+INFO - streambewi::usb: usb: bus reset
+TRACE - embassy_usb: control request: Request { direction: In, request_type: Standard, recipient: Device, request: 6, value: 256, index: 0, length: 18 }
+TRACE - embassy_usb: control request: Request { direction: Out, request_type: Standard, recipient: Device, request: 5, value: 2, index: 0, length: 0 }
+TRACE - embassy_usb:   control out data: []
+INFO - streambewi::usb: usb: addressed=2
+TRACE - embassy_usb: control request: Request { direction: In, request_type: Standard, recipient: Device, request: 6, value: 512, index: 0, length: 9 }
+TRACE - embassy_usb: control request: Request { direction: In, request_type: Standard, recipient: Device, request: 6, value: 512, index: 0, length: 32 }
+TRACE - embassy_usb: control request: Request { direction: Out, request_type: Standard, recipient: Device, request: 9, value: 1, index: 0, length: 0 }
+TRACE - embassy_usb:   control out data: []
+DEBUG - embassy_usb: SET_CONFIGURATION: configured
+INFO - streambewi::usb: usb: configured=true
+INFO - iobewi_usb_msc: msc: connected
+TRACE - embassy_usb: control request: Request { direction: In, request_type: Class, recipient: Interface, request: 254, value: 0, index: 0, length: 1 }
+INFO - iobewi_usb_msc: msc: get max lun
+INFO - iobewi_usb_msc: msc: cmd op=0x12 xfer=36 tag=2834569214
+INFO - iobewi_usb_msc: msc: cmd op=0x00 xfer=0 tag=2851346430
+INFO - iobewi_usb_msc: msc: cmd op=0x25 xfer=8 tag=2868123646
+INFO - streambewi::usb: qual-read: lba=0 blocks=1 anchor=None origin=None playback=false candidate=false ready=0 zero_fill=0 outcome=Completed committed=false elapsed_ms=6
+INFO - streambewi::usb: qual-read: lba=0 blocks=1 anchor=None origin=None playback=false candidate=false ready=0 zero_fill=0 outcome=Completed committed=false elapsed_ms=5
+INFO - streambewi::usb: qual-read: lba=0 blocks=1 anchor=None origin=None playback=false candidate=false ready=0 zero_fill=0 outcome=Completed committed=false elapsed_ms=10
+INFO - streambewi::usb: qual-read: lba=259 blocks=1 anchor=None origin=None playback=false candidate=false ready=0 zero_fill=0 outcome=Completed committed=false elapsed_ms=10
+INFO - streambewi::usb: qual-read: lba=1 blocks=1 anchor=None origin=None playback=false candidate=false ready=0 zero_fill=0 outcome=Completed committed=false elapsed_ms=11
+INFO - streambewi::usb: qual-read: lba=259 blocks=1 anchor=None origin=None playback=false candidate=false ready=0 zero_fill=0 outcome=Completed committed=false elapsed_ms=16
+INFO - streambewi::usb: qual-read: lba=261 blocks=1 anchor=Some(0) origin=Some(222912) playback=true candidate=true ready=1 zero_fill=0 outcome=Completed committed=true elapsed_ms=4
+INFO - streambewi::usb: qual-read: lba=261 blocks=1 anchor=Some(0) origin=Some(222912) playback=true candidate=false ready=1 zero_fill=0 outcome=Completed committed=true elapsed_ms=4
+INFO - streambewi::usb: qual-read: lba=262 blocks=1 anchor=Some(0) origin=Some(222912) playback=true candidate=false ready=1 zero_fill=0 outcome=Completed committed=true elapsed_ms=7
+INFO - streambewi::usb: qual-read: lba=263 blocks=1 anchor=Some(0) origin=Some(222912) playback=true candidate=false ready=1 zero_fill=0 outcome=Completed committed=true elapsed_ms=12
+INFO - streambewi::usb: qual-read: lba=261 blocks=1 anchor=Some(0) origin=Some(222912) playback=false candidate=false ready=1 zero_fill=0 outcome=Completed committed=false elapsed_ms=13
+INFO - streambewi::usb: qual-read: lba=1 blocks=1 anchor=None origin=None playback=false candidate=false ready=0 zero_fill=0 outcome=Completed committed=false elapsed_ms=5
+INFO - streambewi::usb: qual-read: lba=2 blocks=1 anchor=None origin=None playback=false candidate=false ready=0 zero_fill=0 outcome=Completed committed=false elapsed_ms=25
+INFO - streambewi::usb: qual-read: lba=261 blocks=4 anchor=Some(0) origin=Some(222912) playback=false candidate=false ready=4 zero_fill=0 outcome=Completed committed=false elapsed_ms=28
+INFO - streambewi::usb: qual-read: lba=265 blocks=4 anchor=Some(0) origin=Some(222912) playback=false candidate=false ready=4 zero_fill=0 outcome=Completed committed=false elapsed_ms=24
+INFO - streambewi::usb: qual-read: lba=3 blocks=1 anchor=None origin=None playback=false candidate=false ready=0 zero_fill=0 outcome=Completed committed=false elapsed_ms=11
+INFO - iobewi_usb_msc: msc: unavailable sector lba=282 status=Expired
+WARN - streambewi::usb: usb: ZEROFILL #1 status=Expired command_elapsed=23 ms
+INFO - iobewi_usb_msc: msc: unavailable sector lba=283 status=Expired
+WARN - streambewi::usb: usb: ZEROFILL #2 status=Expired command_elapsed=37 ms
+INFO - iobewi_usb_msc: msc: unavailable sector lba=284 status=Expired
+WARN - streambewi::usb: usb: ZEROFILL #3 status=Expired command_elapsed=48 ms
+INFO - iobewi_usb_msc: msc: unavailable sector lba=285 status=Expired
+INFO - iobewi_usb_msc: msc: unavailable sector lba=286 status=Expired
+INFO - iobewi_usb_msc: msc: unavailable sector lba=287 status=Expired
+INFO - iobewi_usb_msc: msc: unavailable sector lba=288 status=Expired
+INFO - iobewi_usb_msc: msc: unavailable sector lba=289 status=Expired
+INFO - iobewi_usb_msc: msc: unavailable sector lba=290 status=Expired
+INFO - iobewi_usb_msc: msc: unavailable sector lba=291 status=Expired
+INFO - iobewi_usb_msc: msc: unavailable sector lba=292 status=Expired
+WARN - streambewi::usb: usb: ZEROFILL series ended: 11 sectors
+INFO - iobewi_usb_msc: msc: unavailable sector lba=314 status=Expired
+WARN - streambewi::usb: usb: ZEROFILL #1 status=Expired command_elapsed=25 ms
+INFO - iobewi_usb_msc: msc: unavailable sector lba=315 status=Expired
+WARN - streambewi::usb: usb: ZEROFILL #2 status=Expired command_elapsed=42 ms
+INFO - iobewi_usb_msc: msc: unavailable sector lba=316 status=Expired
+WARN - streambewi::usb: usb: ZEROFILL #3 status=Expired command_elapsed=49 ms
+INFO - iobewi_usb_msc: msc: unavailable sector lba=317 status=Expired
+INFO - iobewi_usb_msc: msc: unavailable sector lba=318 status=Expired
+INFO - iobewi_usb_msc: msc: unavailable sector lba=319 status=Expired
+INFO - iobewi_usb_msc: msc: unavailable sector lba=320 status=Expired
+INFO - iobewi_usb_msc: msc: unavailable sector lba=321 status=Expired
+INFO - iobewi_usb_msc: msc: unavailable sector lba=322 status=Expired
+INFO - iobewi_usb_msc: msc: unavailable sector lba=323 status=Expired
+INFO - iobewi_usb_msc: msc: unavailable sector lba=324 status=Expired
+INFO - iobewi_usb_msc: msc: unavailable sector lba=327 status=Expired
+INFO - iobewi_usb_msc: msc: unavailable sector lba=328 status=Expired
+INFO - iobewi_usb_msc: msc: unavailable sector lba=329 status=Expired
+INFO - iobewi_usb_msc: msc: unavailable sector lba=330 status=Expired
+INFO - iobewi_usb_msc: msc: unavailable sector lba=331 status=Expired
+INFO - iobewi_usb_msc: msc: unavailable sector lba=332 status=Expired
+INFO - iobewi_usb_msc: msc: unavailable sector lba=333 status=Expired
+INFO - iobewi_usb_msc: msc: unavailable sector lba=334 status=Expired
+INFO - iobewi_usb_msc: msc: unavailable sector lba=335 status=Expired
+INFO - iobewi_usb_msc: msc: unavailable sector lba=336 status=Expired
+INFO - iobewi_usb_msc: msc: unavailable sector lba=337 status=Expired
+INFO - iobewi_usb_msc: msc: unavailable sector lba=338 status=Expired
+INFO - iobewi_usb_msc: msc: unavailable sector lba=339 status=Expired
+INFO - iobewi_usb_msc: msc: unavailable sector lba=340 status=Expired
+INFO - streambewi::usb: msc-trace: frozen omitted=26
+INFO - streambewi::usb: msc-trace: tag=2884900862 lba=0 blocks=1 start_ms=9206 end=Some((9216, Completed))
+INFO - streambewi::usb: msc-trace: tag=2901678078 lba=0 blocks=1 start_ms=9216 end=Some((9231, Completed))
+INFO - streambewi::usb: msc-trace: tag=2918455294 lba=0 blocks=1 start_ms=9231 end=Some((9246, Completed))
+INFO - streambewi::usb: msc-trace: tag=2935232510 lba=259 blocks=1 start_ms=9254 end=Some((9269, Completed))
+INFO - streambewi::usb: msc-trace: tag=2952009726 lba=1 blocks=1 start_ms=11343 end=Some((11359, Completed))
+INFO - streambewi::usb: msc-trace: tag=2968786942 lba=259 blocks=1 start_ms=11369 end=Some((11390, Completed))
+INFO - streambewi::usb: msc-trace: tag=2985564158 lba=261 blocks=1 start_ms=11400 end=Some((11410, Completed))
+INFO - streambewi::usb: msc-trace: tag=3002341374 lba=261 blocks=1 start_ms=11416 end=Some((11426, Completed))
+INFO - streambewi::usb: msc-trace: tag=3019118590 lba=262 blocks=1 start_ms=11431 end=Some((11444, Completed))
+INFO - streambewi::usb: msc-trace: tag=3035895806 lba=263 blocks=1 start_ms=11444 end=Some((11462, Completed))
+INFO - streambewi::usb: msc-trace: tag=3052673022 lba=261 blocks=1 start_ms=11466 end=Some((11485, Completed))
+INFO - streambewi::usb: msc-trace: tag=3069450238 lba=1 blocks=1 start_ms=11494 end=Some((11503, Completed))
+INFO - streambewi::usb: msc-opening: origin=222912 written=288480 frame_len=960 main_data_begin=121 ready=0b111 completed=0b111 changed=0b000
+INFO - streambewi::usb: msc-opening-data: offset=0 bytes=[ff, fb, e4, 04, 3c, 80, 05, ca, 5e, d4, 7f, 65, e0, 00, bb, 2b, 9a, ac, ed, 60, 00, 16, 45, 83, 49, 6d, 24, d7, 02, b9, 30, 69]
+INFO - streambewi::usb: msc-opening-data: offset=32 bytes=[b1, 94, 9b, 20, c2, b4, 1a, 46, 71, db, e8, 15, a4, 59, b5, 5d, 62, b1, a9, 88, 75, dc, 79, ac, cc, f2, 2c, f0, a2, 33, fc, 63]
+INFO - streambewi::usb: msc-opening-data: offset=64 bytes=[13, 67, c6, bf, a6, ad, 07, 70, 3b, 76, e7, c7, b5, 61, d6, 26, 7e, 2f, 66, bc, 4b, 89, 73, 9b, b9, 6c, 48, 32, 3d, ba, 79, 12]
+INFO - streambewi::usb: msc-opening-data: offset=96 bytes=[46, 77, 6d, c5, a5, 9e, 82, 43, 2d, 55, 4c, 59, c1, 2d, 42, 30, 25, 04, 8c, 4a, 42, f7, 18, aa, c6, 08, 4a, e9, 1e, 80, 4c, f9]
+INFO - streambewi::usb: msc-opening-data: offset=128 bytes=[a7, 90, 05, 5c, 93, ab, a5, f5, 76, 21, 6f, a9, 13, 98, 9a, c7, 75, dd, 9b, 70, 1c, be, f6, e0, f7, 4a, 3d, 35, 29, 89, c7, 2f]
+INFO - streambewi::usb: msc-opening-data: offset=160 bytes=[4b, a5, d5, 6b, 4a, a9, 63, 13, 55, a9, 62, 13, f8, 55, cb, 77, b1, a4, 9e, bb, 6e, 3b, 28, 95, d0, 4c, c6, 64, 1a, ca, ad, cf]
+INFO - streambewi::usb: msc-opening-data: offset=192 bytes=[c3, 57, 6c, 5e, a7, b1, 57, 7d, ed, a9, 4c, cf, 77, fa, e6, f5, 62, ff, 2f, 53, 4d, 5c, c2, 9e, a5, 4e, 5f, af, cc, b7, 8e, 36]
+INFO - streambewi::usb: msc-opening-data: offset=224 bytes=[6b, 5a, c2, b6, 14, 39, 47, 2c, d3, 55, a4, cf, 5a, cf, 78, 4f, 5c, ee, 37, 6b, 5d, df, 67, ed, e3, ad, ef, 5f, de, e7, ae, fe]
+INFO - streambewi::usb: msc-opening-data: offset=256 bytes=[18, 7f, fe, 5b, d6, b0, fa, f9, e1, bc, b1, ef, 39, 5e, 9b, f9, 77, 9f, 97, ea, b0, 4c, f8, 22, c1, e9, 57, fa, 7e, ee, 8d, 61]
+INFO - streambewi::usb: msc-opening-data: offset=288 bytes=[46, c0, 20, 04, fc, 28, 98, 38, 59, 22, 39, 70, ca, b0, 12, 63, 16, bc, 20, 61, 60, 71, 82, 42, 0b, 75, 19, 4e, a2, c0, 78, 6d]
+INFO - streambewi::usb: msc-opening-data: offset=320 bytes=[75, 38, 0a, 6e, e3, 30, f0, 40, 26, ef, 1c, 63, ab, f5, f7, 66, 0d, 66, 66, 26, d3, 1c, 58, bc, 3b, 01, c0, 24, 01, 40, ba, a6]
+INFO - streambewi::usb: msc-opening-data: offset=352 bytes=[c8, 94, 21, 3e, 9c, a0, 1f, 0d, a1, 9a, 22, 51, ae, 8a, 48, e6, 08, 93, 12, 56, 0c, e1, 09, 67, 98, 54, 66, 62, be, 72, 10, d4]
+INFO - streambewi::usb: msc-opening-data: offset=384 bytes=[1a, 4a, 91, 28, 81, 1f, 65, 1b, 31, bf, 02, 0e, 7c, c1, 25, 16, 44, 1c, 9d, 39, 32, 49, 6e, 98, 4c, 90, 75, bf, 39, ae, 8c, 89]
+INFO - streambewi::usb: msc-opening-data: offset=416 bytes=[37, c4, 96, cc, 0d, 90, 84, ba, cd, 3c, 64, d1, 91, ae, 97, d9, b3, 34, cc, 4f, 67, 24, 5e, 1d, 56, d5, 9d, fe, 5b, 24, 73, 93]
+INFO - streambewi::usb: msc-opening-data: offset=448 bytes=[a6, 15, 13, 1e, b9, 94, aa, 0a, 29, 2d, 52, 95, 63, 67, eb, 46, c9, 53, 4d, 80, 20, 80, 0a, 03, 01, 22, 16, 3c, 57, 13, 0d, a3]
+INFO - streambewi::usb: msc-opening-data: offset=480 bytes=[61, 56, 42, 68, da, 6e, 06, 38, 81, a5, 28, 6e, dc, 76, 86, 01, 7d, 9d, 68, 15, 67, c5, 90, 65, 0c, 97, 2b, 40, 48, 97, 92, 57]
+INFO - streambewi::usb: msc-opening-data: offset=512 bytes=[10, 77, 68, e5, 30, c3, 05, 85, cf, 3b, f1, d8, cc, e5, 69, 73, cf, 85, 5d, a3, 3f, 51, 1b, 44, 54, 76, 6b, 82, 4c, 27, 0c, 6d]
+INFO - streambewi::usb: msc-opening-data: offset=544 bytes=[82, 07, 82, 72, 3a, d5, 46, 02, 47, 33, 49, 90, e2, 03, 8f, a5, c8, 63, 22, 06, 5a, b4, d8, ea, 4e, d0, aa, 9b, 9a, b4, c9, 6c]
+INFO - streambewi::usb: msc-opening-data: offset=576 bytes=[3e, 97, c3, a8, 9a, 92, ec, 2c, 5b, d5, 55, 65, 1a, 75, cb, 64, 6a, 72, 71, 22, e9, 05, 9e, 04, ec, 97, 52, a6, 59, b6, 7a, 6e]
+INFO - streambewi::usb: msc-opening-data: offset=608 bytes=[cf, 43, dd, 25, d7, 73, 90, 72, 29, d6, f8, 40, c4, 74, 49, 06, e0, 44, 90, 16, 87, ae, 85, 2d, c3, 9a, 80, ec, b5, ed, 67, a9]
+INFO - streambewi::usb: msc-opening-data: offset=640 bytes=[16, d0, 50, 11, 24, 52, 49, 28, 42, d0, d0, 00, 87, 4d, 70, 8c, 16, 80, 54, 1e, c7, 82, 47, 48, 82, 03, 43, 26, 71, c2, a2, 85]
+INFO - streambewi::usb: msc-opening-data: offset=672 bytes=[c4, 71, 62, 74, cd, 1e, 25, 21, 28, 95, 86, 33, 95, 35, 63, 59, bb, 95, 73, eb, 73, 1a, 2e, 23, a6, ef, 29, 1a, b4, 63, 64, 49]
+INFO - streambewi::usb: msc-opening-data: offset=704 bytes=[03, e4, 25, 53, 90, b9, d5, e8, dc, 25, 34, f9, 46, 6d, ea, a2, 45, 07, aa, 49, d1, b4, d3, 4b, 28, b2, 96, d5, 28, 99, 2a, 6f]
+INFO - streambewi::usb: msc-opening-data: offset=736 bytes=[66, 18, 94, 59, 62, a7, 04, d0, 52, 38, 9c, 49, ab, 65, 01, 56, 19, d8, cb, 71, 13, 70, b6, 32, e3, a6, f6, 62, dd, 86, 5d, a3]
+INFO - streambewi::usb: msc-opening-data: offset=768 bytes=[d9, 8e, ed, 23, cb, a2, 3f, 5d, f2, 5f, 6f, e7, 96, cf, f6, 4b, f9, 4f, 76, 2e, b6, 5a, 15, d0, 5b, d2, d6, 6c, 65, f0, 69, 5d]
+INFO - streambewi::usb: msc-opening-data: offset=800 bytes=[97, e8, b5, 3b, 38, ff, 9f, 08, 43, 02, 24, 10, 02, 00, 63, 35, 07, 00, 4a, b8, 67, c7, 3a, 4e, 41, d0, 0a, db, 59, 01, 64, cd]
+INFO - streambewi::usb: msc-opening-data: offset=832 bytes=[d0, 9d, 84, f3, 2f, 32, 7f, ae, e7, a5, 32, 5b, e8, 49, 32, a2, c8, ca, b4, a2, 6e, 20, 0c, a8, 72, b5, 5e, 0d, 7b, b7, 27, e0]
+INFO - streambewi::usb: msc-opening-data: offset=864 bytes=[55, 5b, 43, fd, 05, 57, 1c, 80, e8, c8, 11, 08, c9, 86, 9b, 91, 19, f4, e3, 22, 52, 74, b4, ca, 94, bb, 89, 14, 7e, de, 96, f0]
+INFO - streambewi::usb: msc-opening-data: offset=896 bytes=[7f, 59, 1a, 89, 92, d6, b0, 41, 2e, 87, 14, 82, 38, 64, d9, 7d, 51, 2b, 70, bc, 8a, 78, a2, 74, fc, e5, 99, b6, 1c, c4, e9, 28]
+INFO - streambewi::usb: msc-opening-data: offset=928 bytes=[c3, 20, eb, 66, 53, c8, a4, de, 54, 47, 0c, 96, 4f, 5b, 62, 5f, 6e, 2b, 42, 89, ae, 2a, b5, d5, df, c4, 33, 15, 45, a5, 8a, cd]
+INFO - streambewi::usb: msc-opening-data: offset=960 bytes=[ff, fb, d4, 04, a0, 00, 05, 3e, 5e, d3, 6b, 29, 65, d2, ad, ec, 0a, 5c, 65, e9, 86, 14, 59, 81, 49, ac, 25, 17, 42, fb, b0, 28]
+INFO - streambewi::usb: msc-opening-data: offset=992 bytes=[b1, 9c, 31, 38, 91, 10, 65, 35, 8b, 2a, 41, 74, 85, 53, 25, 85, ba, 6e, ab, 50, 7a, f6, f6, 71, d8, a8, 90, 12, 48, 25, 82, 4a]
+INFO - streambewi::usb: msc-opening-data: offset=1024 bytes=[01, 40, a9, 07, c8, 01, a8, 09, c7, a8, 86, 04, 55, cf, 60, 88, 83, 39, 00, 02, 28, 83, a5, b5, 87, 1f, 99, 12, c9, 83, 8a, 80]
+INFO - streambewi::usb: msc-opening-data: offset=1056 bytes=[12, 8c, 79, 35, f7, c6, 91, 4d, 22, ec, 00, 88, 65, e2, 5f, 8f, 24, 51, d0, 68, fa, 82, 10, 84, 98, 15, 81, 81, b6, 46, 92, 64]
+INFO - streambewi::usb: msc-opening-data: offset=1088 bytes=[64, 94, f4, f1, 5c, 4a, 1a, 3a, 51, e4, f2, 61, 05, 64, 56, d8, d3, 67, 9c, d1, 91, 11, e0, 57, da, c2, 66, 14, ea, 2e, 94, 89]
+INFO - streambewi::usb: msc-opening-data: offset=1120 bytes=[17, cb, c5, ae, 6f, 7c, d7, 76, c7, a1, b5, 60, 9c, 5c, 6c, fe, d3, dd, e9, 6d, 07, 55, c2, ea, f0, 48, 8c, 24, 1e, e3, 16, cb]
+INFO - streambewi::usb: msc-opening-data: offset=1152 bytes=[61, 7b, 97, 94, 11, 9a, 82, 64, 2e, 7a, 1b, 8c, 22, c6, b3, f6, 3a, 89, 56, 2c, 57, 18, ae, 70, c9, 55, 1d, bd, 63, 02, 01, 20]
+INFO - streambewi::usb: msc-opening-data: offset=1184 bytes=[00, 00, 47, 42, 71, 5c, 80, d8, 4f, 72, 8f, 63, d9, 99, 87, 43, 11, 1c, 10, 2c, 88, 3e, 0f, 00, 10, 67, 68, b2, c7, 71, 77, 92]
+INFO - streambewi::usb: msc-opening-data: offset=1216 bytes=[46, 30, 54, 32, 13, de, 84, 9b, 85, 48, 60, 27, 89, ee, 76, 21, e5, 13, 2d, f4, 73, b4, 11, 29, 9b, b3, b2, 56, 69, 6a, 62, 5e]
+INFO - streambewi::usb: msc-opening-data: offset=1248 bytes=[02, 13, cd, ac, 4d, 0a, da, 74, f7, 88, 6c, 62, c3, be, 78, ed, c5, 46, 89, 65, 85, 97, cb, 30, bc, 89, 45, 7a, ec, 02, 0d, 68]
+INFO - streambewi::usb: msc-opening-data: offset=1280 bytes=[fc, d5, c6, f9, 99, 60, 7c, 41, a9, 55, 82, b2, 6f, d0, 8b, 5f, ca, 4b, 37, e4, b8, b5, 91, 3e, fc, 26, da, 34, 2d, 2f, ab, 6b]
+INFO - streambewi::usb: msc-opening-data: offset=1312 bytes=[3a, 96, 38, 5c, 61, 7d, 84, c5, d7, ca, c3, bf, 9f, 12, 20, 66, 16, 25, 85, ec, 58, db, 07, 88, db, 61, 22, 35, b6, 5d, 73, d3]
+INFO - streambewi::usb: msc-opening-data: offset=1344 bytes=[e4, d5, 81, 58, 5f, ed, b6, 3f, be, ea, 41, e1, 42, 05, e0, 85, 69, 8a, 2c, eb, ba, 5d, a6, 5d, df, 5d, 3a, d5, b7, de, ed, 19]
+INFO - streambewi::usb: msc-opening-data: offset=1376 bytes=[b5, 23, 64, aa, 0d, 94, 4a, d0, b1, e1, c7, 1e, 6b, 01, 9f, 31, 5f, 53, 50, 43, 46, 18, 23, 46, d3, 2c, 3a, 25, c7, 59, f4, 0d]
+INFO - streambewi::usb: msc-opening-data: offset=1408 bytes=[01, ce, b7, 6b, 51, 36, d2, 2d, 29, af, 56, dd, 49, 53, 77, 16, 42, 86, 21, 2a, ca, 58, b5, 42, 16, 29, 71, c9, 29, f8, f6, 24]
+INFO - streambewi::usb: msc-opening-data: offset=1440 bytes=[c2, ba, ef, 40, ed, e9, 12, 1b, 05, 28, 4e, ca, af, 1d, dc, e4, bc, ae, e4, f8, f6, e7, ee, 65, 58, 5c, 15, 93, 6a, b1, f4, 51]
+INFO - streambewi::usb: msc-opening-data: offset=1472 bytes=[a3, 7b, 6c, f3, df, 34, 29, 2a, d3, 2a, c3, 29, a6, 20, 82, 33, f2, 79, 4b, 4f, 50, 54, a5, 75, 7b, 3c, fb, b3, 5d, 95, 6b, 16]
+INFO - streambewi::usb: msc-opening-data: offset=1504 bytes=[f2, 26, 61, 63, 50, c4, a3, 69, a5, 2b, d9, 2e, d5, 5a, 70, 26, af, 29, c6, 19, 07, 87, b2, 17, 16, 95, fa, 71, 5b, ba, e5, 09]
+INFO - streambewi::qual: qual-mem periodic: region0 size 69632 used 69500 free 132
+INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 34232 free 39512
+INFO - streambewi::qual: qual-mem periodic: heap size 143376 used 103732 free 39644 max_used 124848 min_free 18528; stack reserved 37656 max_used 23776 margin 13880; painted 35640 B
+INFO - streambewi::qual: qual-mem periodic: region0 size 69632 used 69500 free 132
+INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 34232 free 39512
+INFO - streambewi::qual: qual-mem periodic: heap size 143376 used 103732 free 39644 max_used 124848 min_free 18528; stack reserved 37656 max_used 23776 margin 13880; painted 35640 B
+INFO - streambewi::stream: stream: live=2291616 consumed=250048 lead=2041568
+INFO - streambewi::qual: qual-mem periodic: region0 size 69632 used 69500 free 132
+INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 34232 free 39512
+INFO - streambewi::qual: qual-mem periodic: heap size 143376 used 103732 free 39644 max_used 124848 min_free 18528; stack reserved 37656 max_used 23776 margin 13880; painted 35640 B
+INFO - streambewi::qual: qual-mem periodic: region0 size 69632 used 69500 free 132
+INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 34232 free 39512
+INFO - streambewi::qual: qual-mem periodic: heap size 143376 used 103732 free 37940 max_used 124848 min_free 18528; stack reserved 37656 max_used 23776 margin 13880; painted 35640 B
+INFO - streambewi::stream: stream: live=4150776 consumed=250048 lead=3900728
+INFO - streambewi::qual: qual-mem periodic: region0 size 69632 used 69500 free 132
+INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 34232 free 39512
+INFO - streambewi::qual: qual-mem periodic: heap size 143376 used 103732 free 39644 max_used 124848 min_free 18528; stack reserved 37656 max_used 23776 margin 13880; painted 35640 B
+INFO - streambewi::qual: qual-mem periodic: region0 size 69632 used 69500 free 132
+INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 34232 free 39512
+INFO - streambewi::qual: qual-mem periodic: heap size 143376 used 103732 free 39644 max_used 124848 min_free 18528; stack reserved 37656 max_used 23776 margin 13880; painted 35640 B
+INFO - streambewi::stream: stream: live=6053400 consumed=250048 lead=5803352
+INFO - streambewi::qual: qual-mem periodic: region0 size 69632 used 69500 free 132
+INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 34232 free 39512
+INFO - streambewi::qual: qual-mem periodic: heap size 143376 used 103732 free 37940 max_used 124848 min_free 18528; stack reserved 37656 max_used 23776 margin 13880; painted 35640 B
+INFO - streambewi::qual: qual-mem periodic: region0 size 69632 used 69500 free 132
+INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 34232 free 39512
+INFO - streambewi::qual: qual-mem periodic: heap size 143376 used 103732 free 39644 max_used 124848 min_free 18528; stack reserved 37656 max_used 23776 margin 13880; painted 35640 B
+INFO - streambewi::stream: stream: live=8011704 consumed=250048 lead=7761656
+INFO - streambewi::qual: qual-mem periodic: region0 size 69632 used 69500 free 132
+INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 34232 free 39512
+INFO - streambewi::qual: qual-mem periodic: heap size 143376 used 103732 free 39644 max_used 124848 min_free 18528; stack reserved 37656 max_used 23776 margin 13880; painted 35640 B
+INFO - streambewi::qual: qual-mem periodic: region0 size 69632 used 69500 free 132
+INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 34232 free 39512
+INFO - streambewi::qual: qual-mem periodic: heap size 143376 used 103732 free 39644 max_used 124848 min_free 18528; stack reserved 37656 max_used 23776 margin 13880; painted 35640 B
+INFO - streambewi::stream: stream: live=9979800 consumed=250048 lead=9729752
+INFO - streambewi::qual: qual-mem periodic: region0 size 69632 used 69500 free 132
+INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 34232 free 39512
+INFO - streambewi::qual: qual-mem periodic: heap size 143376 used 103732 free 39644 max_used 124848 min_free 18528; stack reserved 37656 max_used 23776 margin 13880; painted 35640 B
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x1 (POWERON),boot:0x8 (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x3fce2820,len:0x13b0
+load:0x403c8700,len:0xd74
+load:0x403cb700,len:0x2ef8
+entry 0x403c88f4
+I (29) boot: ESP-IDF v6.1-829-g9a97f6c54ec 2nd stage bootloader
+I (29) boot: chip revision: v0.2
+I (30) boot.esp32s3: Boot SPI Speed : 40MHz
+I (30) boot.esp32s3: SPI Mode       : DIO
+I (34) boot.esp32s3: SPI Flash Size : 4MB
+I (38) boot: Partition Table:
+I (40) boot: ## Label            Usage          Type ST Offset   Length
+I (47) boot:  0 config           Unknown data     01 40 00009000 00040000
+I (53) boot:  1 factory          factory app      00 00 00050000 00180000
+I (60) esp_image: segment 0: paddr=00050020 vaddr=3c000020 size=3b5e0h (243168) map
+I (129) esp_image: segment 1: paddr=0008b608 vaddr=3fc92ba0 size=04a10h ( 18960) load
+I (139) esp_image: segment 2: paddr=00090020 vaddr=42040020 size=e6c28h (945192) map
+I (377) esp_image: segment 3: paddr=00176c50 vaddr=3fc975b0 size=1cd2ch (118060) load
+I (416) esp_image: segment 4: paddr=00193984 vaddr=40378000 size=0aba0h ( 43936) load
+I (440) boot: Loaded app from partition at offset 0x50000
+DEBUG - streambewi::provisioning: wifi: maintaining the saved network
+INFO - streambewi::usb: provisioning: CONFIGURED
+INFO - streambewi::usb: stream: waiting for the prebuffer written=0 consumed=0
+DEBUG - streambewi::status: status: LED task started
+INFO - streambewi::status: status: LED blue blinking slowly (state rev 8)
+INFO - streambewi::provisioning: wifi: ready
+INFO - streambewi::stream: net: got IP 192.168.100.109/24
+INFO - streambewi::stream: stream: connecting attempt=1 to https://icecast.walmradio.com:8443
+DEBUG - streambewi::stream: stream: request to https://icecast.walmradio.com:8443
+INFO - streambewi::stream: stream: tls connect to https://icecast.walmradio.com:8443 failed: clock not synchronized yet (SNTP) (failure 1)
+INFO - streambewi::status: status: LED green pulsing (state rev 11)
+INFO - streambewi::stream: stream: connecting attempt=2 to https://icecast.walmradio.com:8443
+DEBUG - streambewi::stream: stream: request to https://icecast.walmradio.com:8443
+DEBUG - streambewi::stream: stream: tls up in 1378 ms
+INFO - streambewi::stream: stream: HTTP status=200 content_length=None chunked=true
+INFO - streambewi::stream: stream: fresh prebuffer accepted, ready
+INFO - streambewi::status: status: LED green steady (state rev 13)
+INFO - streambewi::usb: stream: prebuffer bytes=77568
+INFO - streambewi::usb: usb: enabling MSC for Metronic
+TRACE - embassy_usb::builder: USB: config_descriptor used: 32
+TRACE - embassy_usb::builder: USB: bos_descriptor used: 12
+TRACE - embassy_usb::builder: USB: msos_descriptor used: 0
+TRACE - embassy_usb::builder: USB: control_buf size: 64
+TRACE - embassy_usb: usb: power detected
+INFO - streambewi::usb: usb: enabled=true
+TRACE - embassy_usb: usb: suspend
+INFO - streambewi::usb: usb: suspended=true
+TRACE - embassy_usb: usb: reset
+INFO - streambewi::usb: usb: bus reset
+TRACE - embassy_usb: usb: resume
+INFO - streambewi::usb: usb: suspended=false
+TRACE - embassy_usb: control request: Request { direction: In, request_type: Standard, recipient: Device, request: 6, value: 256, index: 0, length: 18 }
+TRACE - embassy_usb: control request: Request { direction: Out, request_type: Standard, recipient: Device, request: 5, value: 2, index: 0, length: 0 }
+TRACE - embassy_usb:   control out data: []
+INFO - streambewi::usb: usb: addressed=2
+TRACE - embassy_usb: control request: Request { direction: In, request_type: Standard, recipient: Device, request: 6, value: 512, index: 0, length: 9 }
+TRACE - embassy_usb: control request: Request { direction: In, request_type: Standard, recipient: Device, request: 6, value: 512, index: 0, length: 32 }
+TRACE - embassy_usb: control request: Request { direction: Out, request_type: Standard, recipient: Device, request: 9, value: 1, index: 0, length: 0 }
+TRACE - embassy_usb:   control out data: []
+DEBUG - embassy_usb: SET_CONFIGURATION: configured
+INFO - streambewi::usb: usb: configured=true
+INFO - iobewi_usb_msc: msc: connected
+TRACE - embassy_usb: control request: Request { direction: In, request_type: Class, recipient: Interface, request: 254, value: 0, index: 0, length: 1 }
+INFO - iobewi_usb_msc: msc: get max lun
+INFO - iobewi_usb_msc: msc: cmd op=0x12 xfer=36 tag=3522435070
+INFO - iobewi_usb_msc: msc: cmd op=0x00 xfer=0 tag=3539212286
+INFO - iobewi_usb_msc: msc: cmd op=0x25 xfer=8 tag=3555989502
+INFO - streambewi::usb: qual-read: lba=0 blocks=1 anchor=None origin=None playback=false candidate=false ready=0 zero_fill=0 outcome=Completed committed=false elapsed_ms=4
+INFO - streambewi::usb: qual-read: lba=0 blocks=1 anchor=None origin=None playback=false candidate=false ready=0 zero_fill=0 outcome=Completed committed=false elapsed_ms=7
+INFO - streambewi::usb: qual-read: lba=0 blocks=1 anchor=None origin=None playback=false candidate=false ready=0 zero_fill=0 outcome=Completed committed=false elapsed_ms=5
+INFO - streambewi::usb: qual-read: lba=259 blocks=1 anchor=None origin=None playback=false candidate=false ready=0 zero_fill=0 outcome=Completed committed=false elapsed_ms=6
+INFO - streambewi::usb: qual-read: lba=1 blocks=1 anchor=None origin=None playback=false candidate=false ready=0 zero_fill=0 outcome=Completed committed=false elapsed_ms=8
+INFO - streambewi::usb: qual-read: lba=259 blocks=1 anchor=None origin=None playback=false candidate=false ready=0 zero_fill=0 outcome=Completed committed=false elapsed_ms=4
+INFO - streambewi::usb: qual-read: lba=261 blocks=1 anchor=Some(0) origin=Some(142176) playback=true candidate=true ready=1 zero_fill=0 outcome=Completed committed=true elapsed_ms=12
+INFO - streambewi::usb: qual-read: lba=261 blocks=1 anchor=Some(0) origin=Some(142176) playback=true candidate=false ready=1 zero_fill=0 outcome=Completed committed=true elapsed_ms=5
+INFO - streambewi::usb: qual-read: lba=262 blocks=1 anchor=Some(0) origin=Some(142176) playback=true candidate=false ready=1 zero_fill=0 outcome=Completed committed=true elapsed_ms=8
+INFO - streambewi::usb: qual-read: lba=263 blocks=1 anchor=Some(0) origin=Some(142176) playback=true candidate=false ready=1 zero_fill=0 outcome=Completed committed=true elapsed_ms=10
+INFO - streambewi::usb: qual-read: lba=261 blocks=1 anchor=Some(0) origin=Some(142176) playback=false candidate=false ready=1 zero_fill=0 outcome=Completed committed=false elapsed_ms=5
+INFO - streambewi::usb: qual-read: lba=1 blocks=1 anchor=None origin=None playback=false candidate=false ready=0 zero_fill=0 outcome=Completed committed=false elapsed_ms=4
+INFO - streambewi::usb: qual-read: lba=2 blocks=1 anchor=None origin=None playback=false candidate=false ready=0 zero_fill=0 outcome=Completed committed=false elapsed_ms=8
+INFO - streambewi::usb: qual-read: lba=261 blocks=4 anchor=Some(0) origin=Some(142176) playback=false candidate=false ready=4 zero_fill=0 outcome=Completed committed=false elapsed_ms=50
+INFO - streambewi::usb: qual-read: lba=265 blocks=4 anchor=Some(0) origin=Some(142176) playback=false candidate=false ready=4 zero_fill=0 outcome=Completed committed=false elapsed_ms=28
+INFO - streambewi::usb: qual-read: lba=3 blocks=1 anchor=None origin=None playback=false candidate=false ready=0 zero_fill=0 outcome=Completed committed=false elapsed_ms=4
+INFO - iobewi_usb_msc: msc: unavailable sector lba=326 status=Expired
+WARN - streambewi::usb: usb: ZEROFILL #1 status=Expired command_elapsed=16 ms
+INFO - iobewi_usb_msc: msc: unavailable sector lba=444 status=Expired
+WARN - streambewi::usb: usb: ZEROFILL #1 status=Expired command_elapsed=74 ms
+INFO - iobewi_usb_msc: msc: unavailable sector lba=445 status=Expired
+WARN - streambewi::usb: usb: ZEROFILL #2 status=Expired command_elapsed=88 ms
+INFO - iobewi_usb_msc: msc: unavailable sector lba=446 status=Expired
+WARN - streambewi::usb: usb: ZEROFILL #3 status=Expired command_elapsed=0 ms
+INFO - iobewi_usb_msc: msc: unavailable sector lba=447 status=Expired
+INFO - iobewi_usb_msc: msc: unavailable sector lba=448 status=Expired
+INFO - iobewi_usb_msc: msc: unavailable sector lba=449 status=Expired
+INFO - iobewi_usb_msc: msc: unavailable sector lba=450 status=Expired
+INFO - iobewi_usb_msc: msc: unavailable sector lba=451 status=Expired
+INFO - iobewi_usb_msc: msc: unavailable sector lba=452 status=Expired
+INFO - iobewi_usb_msc: msc: unavailable sector lba=453 status=Expired
+INFO - iobewi_usb_msc: msc: unavailable sector lba=454 status=Expired
+WARN - streambewi::usb: usb: ZEROFILL series ended: 11 sectors
+INFO - iobewi_usb_msc: msc: unavailable sector lba=789 status=Expired
+WARN - streambewi::usb: usb: ZEROFILL #1 status=Expired command_elapsed=75 ms
+INFO - iobewi_usb_msc: msc: unavailable sector lba=790 status=Expired
+WARN - streambewi::usb: usb: ZEROFILL #2 status=Expired command_elapsed=82 ms
+INFO - iobewi_usb_msc: msc: unavailable sector lba=791 status=Expired
+WARN - streambewi::usb: usb: ZEROFILL #3 status=Expired command_elapsed=0 ms
+INFO - streambewi::usb: msc-trace: frozen omitted=158
+INFO - streambewi::usb: msc-trace: tag=3572766718 lba=0 blocks=1 start_ms=8327 end=Some((8335, Completed))
+INFO - streambewi::usb: msc-trace: tag=3589543934 lba=0 blocks=1 start_ms=8337 end=Some((8350, Completed))
+INFO - streambewi::usb: msc-trace: tag=3606321150 lba=0 blocks=1 start_ms=8350 end=Some((8365, Completed))
+INFO - streambewi::usb: msc-trace: tag=3623098366 lba=259 blocks=1 start_ms=8365 end=Some((8380, Completed))
+INFO - streambewi::usb: msc-trace: tag=3639875582 lba=1 blocks=1 start_ms=10418 end=Some((10431, Completed))
+INFO - streambewi::usb: msc-trace: tag=3656652798 lba=259 blocks=1 start_ms=10440 end=Some((10448, Completed))
+INFO - streambewi::usb: msc-trace: tag=3673430014 lba=261 blocks=1 start_ms=10455 end=Some((10473, Completed))
+INFO - streambewi::usb: msc-trace: tag=3690207230 lba=261 blocks=1 start_ms=10477 end=Some((10489, Completed))
+INFO - streambewi::usb: msc-trace: tag=3706984446 lba=262 blocks=1 start_ms=10489 end=Some((10505, Completed))
+INFO - streambewi::usb: msc-trace: tag=3723761662 lba=263 blocks=1 start_ms=10505 end=Some((10521, Completed))
+INFO - streambewi::usb: msc-trace: tag=3740538878 lba=261 blocks=1 start_ms=10522 end=Some((10537, Completed))
+INFO - streambewi::usb: msc-trace: tag=3757316094 lba=1 blocks=1 start_ms=10544 end=Some((10553, Completed))
+INFO - streambewi::usb: msc-opening: origin=142176 written=207744 frame_len=768 main_data_begin=461 ready=0b111 completed=0b111 changed=0b000
+INFO - streambewi::usb: msc-opening-data: offset=0 bytes=[ff, fb, d4, 04, e6, 80, 05, 99, 5f, d1, fb, 2f, 64, 78, b0, ab, ea, 2f, 6b, 0c, 2f, 15, 0d, 7d, 49, ec, b1, 75, ea, cb, 2f, a8]
+INFO - streambewi::usb: msc-opening-data: offset=32 bytes=[bd, a7, b2, 3d, 79, 9a, 24, d5, af, 5e, cd, 3e, 18, 1e, 71, 3f, c0, 98, bc, 74, f7, 6d, db, b3, bd, f5, c7, ad, 76, dc, 71, 77]
+INFO - streambewi::usb: msc-opening-data: offset=64 bytes=[b2, f7, d9, 2c, b1, bd, 2a, f7, 3b, 96, f0, c6, df, a8, d9, 66, e4, 1f, 0f, 07, 4d, 3a, 78, 92, bf, fc, b7, 69, b8, fa, bc, 1e]
+INFO - streambewi::usb: msc-opening-data: offset=96 bytes=[fd, 15, 85, 00, 13, d4, c4, bb, a6, d7, 5d, 1b, e6, 9d, f0, 3c, e1, 9c, 0a, 9c, e3, d5, 03, 8a, 91, 6c, 1e, 22, 2a, 28, a8, 1c]
+INFO - streambewi::usb: msc-opening-data: offset=128 bytes=[02, 04, 02, 25, bf, 46, 76, 8a, a9, 91, c2, 09, 72, 32, 6e, 06, ca, 79, 50, 5b, a5, e9, 63, 2e, 23, f7, 4c, 08, 4a, 22, 02, a9]
+INFO - streambewi::usb: msc-opening-data: offset=160 bytes=[0d, 48, 28, 8f, 48, ed, 8d, c8, 86, 95, 2c, 36, 9b, bf, 5a, 53, 51, c2, 1a, 1e, 91, 65, d3, 14, f7, de, ac, cc, ad, 81, 0a, 15]
+INFO - streambewi::usb: msc-opening-data: offset=192 bytes=[1e, 3a, 4a, c5, 73, 9b, 58, 71, 73, 7d, 17, 11, a0, c4, bc, c8, b1, 55, 89, 2c, dd, d9, 6a, e4, 0d, 52, be, cf, da, d1, b3, fe]
+INFO - streambewi::usb: msc-opening-data: offset=224 bytes=[74, f5, 37, 7d, ab, cb, 53, 4b, 2e, 9f, eb, 2c, ed, a6, 55, 0f, dd, 2f, f5, 08, 3f, f5, dc, ab, f9, 04, 2f, ce, a1, 5e, b4, bf]
+INFO - streambewi::usb: msc-opening-data: offset=256 bytes=[e4, 72, 9c, 0f, 2a, 76, c7, 73, 65, cd, fd, 6b, b5, 2f, 9c, b6, b2, d8, ba, eb, 62, 14, 00, 4d, 3f, 6d, 64, e3, 4d, ce, 17, 96]
+INFO - streambewi::usb: msc-opening-data: offset=288 bytes=[77, 8a, 1a, c1, 21, c5, 08, a6, 8f, 0c, 03, 91, 07, 40, 07, 95, 26, 14, 2c, e6, 90, f6, 8a, 89, 66, 32, c9, 32, 69, 85, e4, 62]
+INFO - streambewi::usb: msc-opening-data: offset=320 bytes=[c0, f9, 05, c9, f2, 27, 8d, 0b, e0, d1, 28, 0f, 2d, 11, ca, e9, 38, 68, 78, ed, e7, 7d, 24, 63, e8, a3, 99, ab, 55, 2d, 88, 06]
+INFO - streambewi::usb: msc-opening-data: offset=352 bytes=[ec, d4, dd, 2b, b0, e4, 10, e5, 89, d6, 82, 66, 07, 9b, 12, e3, d8, af, b8, ce, eb, dc, 67, 34, 1e, d0, 72, 6c, 6c, cc, 70, 36]
+INFO - streambewi::usb: msc-opening-data: offset=384 bytes=[71, f8, e2, 65, 56, a3, 47, 0c, 14, 87, b5, d5, 9b, 6c, f6, a7, f6, 90, a9, 13, 13, 55, f3, bc, ee, a6, 8d, a4, ca, 1e, 2a, 7e]
+INFO - streambewi::usb: msc-opening-data: offset=416 bytes=[df, dc, 42, 62, dd, 09, fd, a5, 74, 99, b2, 95, ee, 8f, 06, 91, fa, b3, 2c, 61, c7, 4a, 78, e7, 5a, 2a, 2c, 55, f3, 33, 27, 08]
+INFO - streambewi::usb: msc-opening-data: offset=448 bytes=[80, 00, 95, a1, e1, e3, 5d, ad, 6e, 72, ac, 33, b0, 48, d2, 03, 16, 28, 4d, 04, 68, 40, 63, 12, 62, 22, 4e, 4b, f4, 1c, 49, 65]
+INFO - streambewi::usb: msc-opening-data: offset=480 bytes=[2b, 62, b6, 32, 48, c3, 31, 4c, b1, 80, 6a, f9, 1b, 1c, e6, 94, f7, 45, dc, 15, b6, c0, 84, 83, 3d, 48, 3e, 74, 68, 25, a7, 1c]
+INFO - streambewi::usb: msc-opening-data: offset=512 bytes=[28, 1c, 47, 0b, 5c, bc, b8, 7d, 02, 64, 23, 35, 96, cb, ba, 7e, 0d, 4e, 5d, 3b, a9, eb, 4f, 55, af, 8d, 1b, f5, 74, bc, 40, 11]
+INFO - streambewi::usb: msc-opening-data: offset=544 bytes=[ca, 3c, db, ae, dd, c5, 2f, dd, ee, 6a, 23, 50, e4, 65, cb, 16, 83, d1, 8a, 5c, 96, 4d, 46, c0, 6b, d8, 48, a4, 44, 6a, 46, e5]
+INFO - streambewi::usb: msc-opening-data: offset=576 bytes=[70, 96, af, 09, ac, a2, b9, 24, 4d, 47, b2, 85, 32, 07, b6, 08, 86, 5e, 20, 45, 91, 92, 01, a4, d1, 51, d3, f1, 79, 14, 26, bf]
+INFO - streambewi::usb: msc-opening-data: offset=608 bytes=[7d, 57, 07, c0, 34, 61, cf, 41, 4c, 3a, ef, ee, 8a, 13, 3c, ae, 7f, d4, 64, 00, 5d, da, 69, 54, fc, b2, 47, 6f, 3b, 9e, 33, 98]
+INFO - streambewi::usb: msc-opening-data: offset=640 bytes=[07, 42, 6b, 1c, 34, ab, d0, 09, 5c, dd, 04, 17, 58, d2, 22, c8, b3, d7, d5, c3, 48, 05, 70, b8, 93, d4, 61, 24, 11, 47, ab, 5c]
+INFO - streambewi::usb: msc-opening-data: offset=672 bytes=[eb, b7, 14, cb, f2, 7d, 1c, 97, 38, d9, c9, e9, 54, ed, fa, 7d, f7, 42, 5c, 7e, 98, 16, 17, 94, 8a, ca, ba, 6f, 89, 67, 6e, 30]
+INFO - streambewi::usb: msc-opening-data: offset=704 bytes=[9c, 5e, 3f, 93, 14, 9a, 05, 59, 2f, 0a, 13, 5a, b9, b1, c9, 38, e3, 0d, c6, 14, 1a, 6d, 82, 94, 74, 94, 8c, f0, dd, 62, 85, d8]
+INFO - streambewi::usb: msc-opening-data: offset=736 bytes=[8c, f6, 3d, 44, a3, 1e, e9, 7e, bb, bc, 3f, 8d, c8, e1, 4b, 40, a3, 2c, 28, f9, 5c, 5e, 14, 6c, c6, 61, 8c, f2, 94, a4, 97, 6f]
+INFO - streambewi::usb: msc-opening-data: offset=768 bytes=[ff, fb, d4, 04, f5, 00, 05, 52, 5f, 50, eb, 58, 62, 28, b2, 8b, ea, 1f, 69, 89, ab, 16, ed, 7f, 47, f5, 97, 80, 22, d1, 2f, 68]
+INFO - streambewi::usb: msc-opening-data: offset=800 bytes=[be, b2, f0, 05, 61, 84, 7f, 36, aa, 6a, e5, 4c, 46, ac, 5d, c4, 63, 61, 87, 89, e1, b1, d1, 59, b9, 67, 6c, de, e8, ea, 05, 2e]
+INFO - streambewi::usb: msc-opening-data: offset=832 bytes=[d5, 15, af, 57, 81, 3f, f8, 49, 33, 4f, ff, fd, ba, 6d, 80, 1b, c3, dc, 3b, 3f, db, e9, 1b, c7, 63, 46, 64, 46, 90, 66, b1, 82]
+INFO - streambewi::usb: msc-opening-data: offset=864 bytes=[6a, 97, 90, 46, f9, 82, 98, 4e, 63, e4, 09, 02, be, 57, 39, 70, d8, 6b, d0, f3, 3d, cc, c5, c9, 11, 06, 54, b5, cb, c9, c2, 63]
+INFO - streambewi::usb: msc-opening-data: offset=896 bytes=[90, 06, d3, 98, fa, 50, 41, 3e, 55, 8e, 4c, 6a, 36, 29, 90, d9, d4, d0, 1a, a2, 2e, 13, 91, 58, e0, dd, 86, 1a, ae, 66, 2c, 21]
+INFO - streambewi::usb: msc-opening-data: offset=928 bytes=[09, 76, 0c, 4b, 6d, 3c, 70, 83, 8b, 36, 1e, 6c, 8e, 47, 8b, 2a, 9f, 3b, 87, a8, fb, 7f, 0f, 3f, cc, be, ac, c6, 20, 9a, ce, a0]
+INFO - streambewi::usb: msc-opening-data: offset=960 bytes=[69, a1, 3c, a8, 75, 4c, b7, ea, 79, e2, 3f, 79, 97, fb, c6, 25, c4, d2, d7, 7b, dd, 31, 9f, 01, c6, ba, c5, a1, b5, e1, a9, aa]
+INFO - streambewi::usb: msc-opening-data: offset=992 bytes=[27, 7d, 4c, 53, 59, 87, 49, 60, c3, 83, 8c, c1, 89, 03, 10, e7, 81, 9b, c5, 65, 75, 12, f0, ab, 2f, cc, df, fc, 35, 49, 1f, 7f]
+INFO - streambewi::usb: msc-opening-data: offset=1024 bytes=[ff, 22, b5, 00, 31, 04, 33, 63, 15, 14, 51, 48, 8b, 03, 02, 85, d7, 63, d4, e5, 35, d4, c0, a1, d0, ce, b0, 90, c5, 60, 38, cb]
+INFO - streambewi::usb: msc-opening-data: offset=1056 bytes=[60, f8, c1, 60, 14, c5, d0, e8, 88, 31, 30, 04, 0f, 30, dc, 7b, 31, 9c, 58, 22, 12, 4c, 31, 07, 0c, 4c, 08, 0c, e1, 06, 40, a1]
+INFO - streambewi::usb: msc-opening-data: offset=1088 bytes=[e9, 81, 01, c1, 87, 44, 29, a0, 01, 00, 43, cf, 41, 38, 2e, 16, 66, f3, 22, 54, 2c, ac, 1a, 0e, 08, 10, 0b, 95, 19, a1, 00, 58]
+INFO - iobewi_usb_msc: msc: unavailable sector lba=828 status=Expired
+WARN - streambewi::usb: usb: ZEROFILL #1 status=Expired command_elapsed=128 ms
+INFO - streambewi::usb: msc-opening-data: offset=1120 bytes=[e8, c3, 05, c5, 55, 4d, e8, 54, 14, 48, 06, 38, 4e, d1, 94, 91, d4, 13, 00, 0d, 00, 1a, 1a, 1a, 59, 44, 09, 89, 89, 98, f9, c9]
+INFO - streambewi::usb: msc-opening-data: offset=1152 bytes=[8d, 00, 0d, 0c, a3, b0, b0, 99, 33, 48, 62, 39, 8b, 00, 19, 78, d9, 86, 9b, 9a, 00, d9, 8c, 84, 02, 88, c5, 08, 19, ca, 61, 91]
+INFO - streambewi::usb: msc-opening-data: offset=1184 bytes=[0d, 97, 71, b4, 22, 01, 30, 71, 32, c0, 40, 14, 59, cf, 05, 1a, 03, 8a, 51, e8, bf, 85, b7, 7a, 9a, 21, 82, 84, bd, 6e, 43, 50]
+INFO - streambewi::usb: msc-opening-data: offset=1216 bytes=[68, 6e, f3, 56, 80, c0, a0, 08, 8a, 24, 32, bd, 0c, 4c, 0c, c4, 41, 42, c0, 45, ff, 8d, a6, a0, 80, 04, bd, a2, 80, 54, 4a, 49]
+INFO - streambewi::usb: msc-opening-data: offset=1248 bytes=[e8, 5e, 94, ee, a4, 0c, ef, d1, be, 4a, 18, 23, 09, 66, e1, 01, 0a, e1, 30, 10, a9, 04, a9, a8, ba, 11, e4, 30, 1c, c2, c3, 52]
+INFO - streambewi::usb: msc-opening-data: offset=1280 bytes=[6e, 07, 87, 21, f7, 5d, de, af, b8, 76, 03, 84, 43, e9, 72, 80, 00, c0, 48, 0e, 1f, 5d, 89, 6e, 0e, 07, 25, 01, 4d, 78, 9c, 8d]
+INFO - iobewi_usb_msc: msc: unavailable sector lba=829 status=Expired
+WARN - streambewi::usb: usb: ZEROFILL #2 status=Expired command_elapsed=239 ms
+INFO - streambewi::usb: msc-opening-data: offset=1312 bytes=[d2, 6b, 92, c4, b8, 7f, 24, 05, 9b, 4e, bb, 50, 0b, ed, 14, 8a, 39, 94, 72, f7, d2, f4, 31, 5f, af, d2, f8, 2f, 84, 1a, e5, a9]
+INFO - streambewi::usb: msc-opening-data: offset=1344 bytes=[32, cc, 39, ee, 3b, 7a, b2, d3, ae, 2c, a6, f1, 55, e6, 98, e8, 18, f2, 3f, eb, b1, 48, 2d, c7, 1d, e8, 6b, 19, e7, ff, ff, fa]
+INFO - streambewi::usb: msc-opening-data: offset=1376 bytes=[e5, 8d, 7c, e6, 7d, ff, ff, ff, ff, ff, ff, ff, ff, ff, d5, ff, fd, 61, ac, 2b, d8, 94, 51, 6f, ff, ff, ff, ff, ff, ff, ff, ff]
+INFO - streambewi::usb: msc-opening-data: offset=1408 bytes=[ff, ff, bf, ff, f7, ee, 58, cc, 6a, 50, 02, 41, 57, 57, 82, 7a, 53, 23, 68, 68, 31, ab, 1b, b1, e9, 0e, 0e, 87, 30, 10, 88, e2]
+INFO - streambewi::usb: msc-opening-data: offset=1440 bytes=[e3, 63, 39, 04, 8d, 64, 3e, 31, 20, 24, cc, 61, 20, c1, a1, 88, c6, 66, 0d, 4f, 9a, 1c, a8, 9e, 06, 3f, 13, 19, 98, 54, 76, 13]
+INFO - iobewi_usb_msc: msc: unavailable sector lba=830 status=Expired
+WARN - streambewi::usb: usb: ZEROFILL #3 status=Expired command_elapsed=334 ms
+INFO - streambewi::usb: msc-opening-data: offset=1472 bytes=[61, 94, 10, 66, 56, 05, 19, e9, 12, 6b, 49, 04, a4, 67, ec, 74, 66, a6, e7, 4e, a6, 6a, 81, c6, 76, 1e, 64, ae, a6, 54, fc, 01]
+INFO - streambewi::usb: msc-opening-data: offset=1504 bytes=[50, 01, 03, 18, 64, d0, 30, 04, 46, 56, 66, 80, e9, a8, 89, 0c, ec, c1, 0e, 44, 05, a0, 01, 92, b1, 13, 11, 21, 31, a0, 14, af]
+INFO - iobewi_usb_msc: msc: unavailable sector lba=831 status=Expired
+INFO - iobewi_usb_msc: msc: unavailable sector lba=832 status=Expired
+INFO - iobewi_usb_msc: msc: unavailable sector lba=833 status=Expired
+INFO - iobewi_usb_msc: msc: unavailable sector lba=834 status=Expired
+INFO - iobewi_usb_msc: msc: unavailable sector lba=835 status=Expired
+INFO - iobewi_usb_msc: msc: unavailable sector lba=836 status=Expired
+INFO - iobewi_usb_msc: msc: unavailable sector lba=837 status=Expired
+INFO - iobewi_usb_msc: msc: unavailable sector lba=838 status=Expired
+INFO - iobewi_usb_msc: msc: unavailable sector lba=839 status=Expired
+INFO - iobewi_usb_msc: msc: unavailable sector lba=840 status=Expired
+INFO - iobewi_usb_msc: msc: unavailable sector lba=841 status=Expired
+INFO - iobewi_usb_msc: msc: unavailable sector lba=842 status=Expired
+INFO - iobewi_usb_msc: msc: unavailable sector lba=843 status=Expired
+INFO - iobewi_usb_msc: msc: unavailable sector lba=844 status=Expired
+INFO - iobewi_usb_msc: msc: unavailable sector lba=845 status=Expired
+INFO - iobewi_usb_msc: msc: unavailable sector lba=846 status=Expired
+INFO - iobewi_usb_msc: msc: unavailable sector lba=847 status=Expired
+INFO - iobewi_usb_msc: msc: unavailable sector lba=848 status=Expired
+INFO - iobewi_usb_msc: msc: unavailable sector lba=849 status=Expired
+INFO - iobewi_usb_msc: msc: unavailable sector lba=850 status=Expired
+INFO - iobewi_usb_msc: msc: unavailable sector lba=851 status=Expired
+INFO - iobewi_usb_msc: msc: unavailable sector lba=852 status=Expired
+INFO - iobewi_usb_msc: msc: unavailable sector lba=853 status=Expired
+INFO - iobewi_usb_msc: msc: unavailable sector lba=854 status=Expired
+INFO - iobewi_usb_msc: msc: unavailable sector lba=886 status=Expired
+WARN - streambewi::usb: usb: ZEROFILL series ended: 28 sectors
+INFO - iobewi_usb_msc: msc: progress reads=256 blocks=841 bytes=430592 lba=0..1167
+INFO - streambewi::qual: qual-mem periodic: region0 size 69632 used 69512 free 120
+INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 34220 free 39524
+INFO - streambewi::qual: qual-mem periodic: heap size 143376 used 103732 free 39644 max_used 125328 min_free 18048; stack reserved 37656 max_used 23776 margin 13880; painted 35640 B
+INFO - iobewi_usb_msc: msc: progress reads=512 blocks=1706 bytes=873472 lba=0..1979
+INFO - iobewi_usb_msc: msc: progress reads=768 blocks=2637 bytes=1350144 lba=0..2879
+INFO - streambewi::qual: qual-mem periodic: region0 size 69632 used 69512 free 120
+INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 34220 free 39524
+INFO - streambewi::qual: qual-mem periodic: heap size 143376 used 103732 free 39644 max_used 125328 min_free 18048; stack reserved 37656 max_used 23776 margin 13880; painted 35640 B
+INFO - streambewi::stream: stream: live=2278848 consumed=2193184 lead=85664
+INFO - iobewi_usb_msc: msc: progress reads=1024 blocks=3661 bytes=1874432 lba=0..3903
+INFO - iobewi_usb_msc: msc: progress reads=1280 blocks=4685 bytes=2398720 lba=0..4927
+INFO - streambewi::qual: qual-mem periodic: region0 size 69632 used 69512 free 120
+INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 34220 free 39524
+INFO - streambewi::qual: qual-mem periodic: heap size 143376 used 103732 free 39644 max_used 125328 min_free 18048; stack reserved 37656 max_used 23776 margin 13880; painted 35640 B
+INFO - iobewi_usb_msc: msc: progress reads=1536 blocks=5709 bytes=2923008 lba=0..5951
+INFO - iobewi_usb_msc: msc: progress reads=1792 blocks=6733 bytes=3447296 lba=0..6975
+INFO - streambewi::qual: qual-mem periodic: region0 size 69632 used 69512 free 120
+INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 34220 free 39524
+INFO - streambewi::qual: qual-mem periodic: heap size 143376 used 103732 free 39644 max_used 125328 min_free 18048; stack reserved 37656 max_used 23776 margin 13880; painted 35640 B
+INFO - streambewi::stream: stream: live=4173600 consumed=4087584 lead=86016
+INFO - iobewi_usb_msc: msc: progress reads=2048 blocks=7757 bytes=3971584 lba=0..7999
+INFO - iobewi_usb_msc: msc: progress reads=2304 blocks=8781 bytes=4495872 lba=0..9023
+INFO - streambewi::qual: qual-mem periodic: region0 size 69632 used 69512 free 120
+INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 34220 free 39524
+INFO - streambewi::qual: qual-mem periodic: heap size 143376 used 103732 free 39644 max_used 125328 min_free 18048; stack reserved 37656 max_used 23776 margin 13880; painted 35640 B
+INFO - iobewi_usb_msc: msc: progress reads=2560 blocks=9805 bytes=5020160 lba=0..10047
+INFO - streambewi::qual: qual-mem periodic: region0 size 69632 used 69512 free 120
+INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 34220 free 39524
+INFO - streambewi::qual: qual-mem periodic: heap size 143376 used 103732 free 39644 max_used 125328 min_free 18048; stack reserved 37656 max_used 23776 margin 13880; painted 35640 B
+INFO - iobewi_usb_msc: msc: progress reads=2816 blocks=10829 bytes=5544448 lba=0..11071
+INFO - streambewi::stream: stream: live=6073440 consumed=5988128 lead=85312
+INFO - iobewi_usb_msc: msc: progress reads=3072 blocks=11853 bytes=6068736 lba=0..12095
+INFO - streambewi::qual: qual-mem periodic: region0 size 69632 used 69512 free 120
+INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 34220 free 39524
+INFO - streambewi::qual: qual-mem periodic: heap size 143376 used 103732 free 39644 max_used 125328 min_free 18048; stack reserved 37656 max_used 23776 margin 13880; painted 35640 B
+INFO - iobewi_usb_msc: msc: progress reads=3328 blocks=12877 bytes=6593024 lba=0..13119
+INFO - iobewi_usb_msc: msc: progress reads=3584 blocks=13901 bytes=7117312 lba=0..14143
+INFO - streambewi::qual: qual-mem periodic: region0 size 69632 used 69512 free 120
+INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 34220 free 39524
+INFO - streambewi::qual: qual-mem periodic: heap size 143376 used 103732 free 39644 max_used 125328 min_free 18048; stack reserved 37656 max_used 23776 margin 13880; painted 35640 B
+INFO - streambewi::stream: stream: live=8001312 consumed=7911200 lead=90112
+INFO - iobewi_usb_msc: msc: progress reads=3840 blocks=14925 bytes=7641600 lba=0..15167
+INFO - iobewi_usb_msc: msc: progress reads=4096 blocks=15949 bytes=8165888 lba=0..16191
+INFO - streambewi::qual: qual-mem periodic: region0 size 69632 used 69512 free 120
+INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 34220 free 39524
+INFO - streambewi::qual: qual-mem periodic: heap size 143376 used 103732 free 37940 max_used 125328 min_free 18048; stack reserved 37656 max_used 23776 margin 13880; painted 35640 B
+INFO - iobewi_usb_msc: msc: progress reads=4352 blocks=16965 bytes=8686080 lba=0..17207
+INFO - iobewi_usb_msc: msc: progress reads=4608 blocks=17989 bytes=9210368 lba=0..18231
+INFO - streambewi::qual: qual-mem periodic: region0 size 69632 used 69512 free 120
+INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 34220 free 39524
+INFO - streambewi::qual: qual-mem periodic: heap size 143376 used 103732 free 39644 max_used 125328 min_free 18048; stack reserved 37656 max_used 23776 margin 13880; painted 35640 B
+INFO - streambewi::stream: stream: live=9955008 consumed=9869088 lead=85920
+INFO - iobewi_usb_msc: msc: progress reads=4864 blocks=19013 bytes=9734656 lba=0..19255
+INFO - iobewi_usb_msc: msc: progress reads=5120 blocks=20037 bytes=10258944 lba=0..20279
+INFO - streambewi::qual: qual-mem periodic: region0 size 69632 used 69512 free 120
+INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 34220 free 39524
+INFO - streambewi::qual: qual-mem periodic: heap size 143376 used 103732 free 39644 max_used 125328 min_free 18048; stack reserved 37656 max_used 23776 margin 13880; painted 35640 B
+INFO - iobewi_usb_msc: msc: progress reads=5376 blocks=21061 bytes=10783232 lba=0..21303
+INFO - streambewi::qual: qual-mem periodic: region0 size 69632 used 69512 free 120
+INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 34220 free 39524
+INFO - streambewi::qual: qual-mem periodic: heap size 143376 used 103732 free 39644 max_used 125328 min_free 18048; stack reserved 37656 max_used 23776 margin 13880; painted 35640 B
+INFO - iobewi_usb_msc: msc: progress reads=5632 blocks=22085 bytes=11307520 lba=0..22327
+INFO - streambewi::stream: stream: live=11887680 consumed=11804448 lead=83232
+INFO - iobewi_usb_msc: msc: progress reads=5888 blocks=23109 bytes=11831808 lba=0..23351
+INFO - streambewi::qual: qual-mem periodic: region0 size 69632 used 69512 free 120
+INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 34220 free 39524
+INFO - streambewi::qual: qual-mem periodic: heap size 143376 used 103732 free 39644 max_used 125328 min_free 18048; stack reserved 37656 max_used 23776 margin 13880; painted 35640 B
+INFO - iobewi_usb_msc: msc: progress reads=6144 blocks=24133 bytes=12356096 lba=0..24375
+INFO - iobewi_usb_msc: msc: progress reads=6400 blocks=25157 bytes=12880384 lba=0..25399
+INFO - streambewi::qual: qual-mem periodic: region0 size 69632 used 69512 free 120
+INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 34220 free 39524
+INFO - streambewi::qual: qual-mem periodic: heap size 143376 used 103732 free 39644 max_used 125328 min_free 18048; stack reserved 37656 max_used 23776 margin 13880; painted 35640 B
+INFO - iobewi_usb_msc: msc: progress reads=6656 blocks=26181 bytes=13404672 lba=0..26423
+INFO - streambewi::stream: stream: live=13864224 consumed=13770528 lead=93696
+INFO - iobewi_usb_msc: msc: progress reads=6912 blocks=27205 bytes=13928960 lba=0..27447
+INFO - streambewi::qual: qual-mem periodic: region0 size 69632 used 69512 free 120
+INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 34220 free 39524
+INFO - streambewi::qual: qual-mem periodic: heap size 143376 used 103732 free 39644 max_used 125328 min_free 18048; stack reserved 37656 max_used 23776 margin 13880; painted 35640 B
+INFO - iobewi_usb_msc: msc: progress reads=7168 blocks=28229 bytes=14453248 lba=0..28471
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x1 (POWERON),boot:0x8 (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x3fce2820,len:0x13b0
+load:0x403c8700,len:0xd74
+load:0x403cb700,len:0x2ef8
+entry 0x403c88f4
+I (29) boot: ESP-IDF v6.1-829-g9a97f6c54ec 2nd stage bootloader
+I (29) boot: chip revision: v0.2
+I (30) boot.esp32s3: Boot SPI Speed : 40MHz
+I (30) boot.esp32s3: SPI Mode       : DIO
+I (34) boot.esp32s3: SPI Flash Size : 4MB
+I (38) boot: Partition Table:
+I (40) boot: ## Label            Usage          Type ST Offset   Length
+I (47) boot:  0 config           Unknown data     01 40 00009000 00040000
+I (53) boot:  1 factory          factory app      00 00 00050000 00180000
+I (60) esp_image: segment 0: paddr=00050020 vaddr=3c000020 size=2cd60h (183648) map
+I (114) esp_image: segment 1: paddr=0007cd88 vaddr=3fc928a0 size=03290h ( 12944) load
+I (118) esp_image: segment 2: paddr=00080020 vaddr=42030020 size=dbe48h (900680) map
+I (344) esp_image: segment 3: paddr=0015be70 vaddr=3fc95b30 size=18adch (101084) load
+I (378) esp_image: segment 4: paddr=00174954 vaddr=40378000 size=0a8a0h ( 43168) load
+I (401) boot: Loaded app from partition at offset 0x50000
+INFO - streambewi::usb: provisioning: CONFIGURED
+INFO - streambewi::usb: stream: waiting for the prebuffer written=0 consumed=0
+INFO - streambewi::status: status: LED blue blinking slowly (state rev 8)
+INFO - streambewi::provisioning: wifi: ready
+INFO - streambewi::stream: net: got IP 192.168.100.109/24
+INFO - streambewi::stream: stream: connecting attempt=1 to https://icecast.walmradio.com:8443
+INFO - streambewi::stream: stream: tls connect to https://icecast.walmradio.com:8443 failed: clock not synchronized yet (SNTP) (failure 1)
+INFO - streambewi::status: status: LED green pulsing (state rev 11)
+INFO - streambewi::stream: stream: connecting attempt=2 to https://icecast.walmradio.com:8443
+INFO - streambewi::stream: stream: HTTP status=200 content_length=None chunked=true
+INFO - streambewi::stream: stream: fresh prebuffer accepted, ready
+INFO - streambewi::stream: stream: live=67200 consumed=0 lead=67200
+INFO - streambewi::status: status: LED green steady (state rev 13)
+INFO - streambewi::usb: stream: prebuffer bytes=73728
+INFO - streambewi::usb: usb: enabling MSC for Metronic
+INFO - streambewi::stream: stream: session start live=73728
+INFO - streambewi::stream: stream: consumer inactive, draining HTTP body
+INFO - streambewi::stream: stream: consumer active, discarded=9984 bytes
+INFO - streambewi::stream: stream: consumer inactive, draining HTTP body
+INFO - streambewi::stream: station: switching, disk off the bus (live=91104)
+INFO - streambewi::stream: station: selection persisted=true in 56 ms
+INFO - streambewi::stream: stream: connecting attempt=3 to http://icecast.radiofrance.fr
+INFO - streambewi::status: status: LED green pulsing (state rev 17)
+INFO - streambewi::stream: stream: HTTP status=200 content_length=None chunked=true
+INFO - streambewi::stream: stream: fresh prebuffer accepted, ready
+INFO - streambewi::status: status: LED green steady (state rev 19)
+INFO - streambewi::stream: station: disk back after 1501 ms (live=184032)
+INFO - streambewi::stream: stream: session end consumed=0 live=184032
+INFO - streambewi::stream: stream: session start live=190176
+INFO - streambewi::stream: stream: live=1116384 consumed=1036128 lead=80256
+INFO - streambewi::stream: stream: live=2079456 consumed=1999200 lead=80256
+INFO - streambewi::stream: stream: live=3040608 consumed=2960224 lead=80384
+INFO - streambewi::stream: stream: live=4004832 consumed=3924320 lead=80512
+INFO - streambewi::stream: stream: live=4967136 consumed=4886880 lead=80256
+INFO - streambewi::stream: stream: live=5929056 consumed=5848416 lead=80640
+INFO - streambewi::stream: stream: live=6891744 consumed=6811488 lead=80256
+INFO - streambewi::stream: stream: live=7854432 consumed=7774048 lead=80384
+INFO - streambewi::stream: stream: live=8815968 consumed=8735584 lead=80384
+INFO - streambewi::stream: stream: live=9779808 consumed=9699168 lead=80640
+INFO - streambewi::stream: stream: live=10742112 consumed=10661728 lead=80384
+INFO - streambewi::stream: stream: live=11703648 consumed=11623264 lead=80384
+INFO - streambewi::stream: stream: live=12666720 consumed=12586336 lead=80384
+INFO - streambewi::stream: stream: live=13630176 consumed=13549920 lead=80256
+INFO - streambewi::stream: stream: live=14592480 consumed=14511968 lead=80512
+INFO - streambewi::stream: stream: live=15554400 consumed=15474016 lead=80384
+INFO - streambewi::stream: stream: live=16516320 consumed=16436064 lead=80256
+INFO - streambewi::stream: stream: live=17479392 consumed=17399136 lead=80256

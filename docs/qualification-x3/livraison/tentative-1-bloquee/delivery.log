@@ -1,0 +1,11 @@
+10:56:15 SDK idlab_client 0.2.0 board board_1
+10:56:15 control acquired, mode console generation a4047a3d9d234ac183c491b31b716ca3
+10:56:16 live identity: chip esp32s3 mac 9c:13:9e:ac:4e:8c flash 16777216 mode loader
+10:56:20 0x0..0x9000 sha e35b50491481660ae3fa5587554362e6ae6e0b1804003a64a1d465cbde858c52 equal to candidate image: True
+10:56:20 partition table [{"type": 1, "subtype": 64, "offset": 36864, "size": 262144, "label": "config"}, {"type": 0, "subtype": 0, "offset": 327680, "size": 1572864, "label": "factory"}]
+10:56:20 erase range 0x50000 .. 0x180000 inside factory 0x50000 + 0x180000 only
+10:56:43 data partition BEFORE config 262144 ec7edc565d2634b744997bdb918fe9e1b34aaaf9f68bedbc49864d4c5abc950e
+10:58:44 installed application 9506dad97b374ce1838db35d69ccc71457bad0aa5286dbae37411d540c7638d9 saved 1365856 bytes
+10:58:44 STOP: installed application is not the expected 5b76bf6e image (2a0c905d...)
+10:58:44 mode now: loader
+10:58:44 back to console (single restart): console generation a4047a3d9d234ac183c491b31b716ca3

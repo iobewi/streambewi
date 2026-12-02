@@ -1,0 +1,7 @@
+X2(a) variante A — changement intermédiaire de contenu (pas un test isolé de réénumération USB).
+Contexte : après FAIL du redémarrage 1 sur Adroit (12:12), aucun PLAY supplémentaire.
+12:15:46 select 1 (API) ; disque hors bus ; 12:15:48 disque revenu (1501 ms) ; 12:15:50 api reading=true.
+  Opérateur : son CBR « Mon petit France Inter » revenu spontanément, sans PLAY.
+12:16:06 select 3 (API) ; 12:16:09 disque revenu (2753 ms) ; 12:16:09.315 session start ; 12:16:11 un REBASE (secteur 512) à l'ouverture.
+  Opérateur : son Adroit revenu spontanément, sans PLAY.
+Aucun appui PLAY pendant l'expérience. Aucun avertissement ni erreur console. Verdict du redémarrage 1 inchangé : FAIL.

@@ -1,0 +1,11 @@
+13:17:26.229 control acquired mode console generation a4047a3d9d234ac183c491b31b716ca3
+13:17:26.245 retained history saved 65536 bytes, dropped 0
+13:17:26.356 api reading = True health {'stream': 'ready', 'system': 'running', 'usb': 'ready', 'wifi': 'connected'} selected 3
+13:17:28.593 api reading = False health {'stream': 'ready', 'system': 'running', 'usb': 'ready', 'wifi': 'connected'} selected 3
+13:18:33.213 api reading = True health {'stream': 'ready', 'system': 'running', 'usb': 'ready', 'wifi': 'connected'} selected 3
+13:19:49.239 api reading = False health {'stream': 'ready', 'system': 'running', 'usb': 'ready', 'wifi': 'connected'} selected 3
+13:20:07.089 api reading = True health {'stream': 'ready', 'system': 'running', 'usb': 'ready', 'wifi': 'connected'} selected 3
+13:20:17 operator: STOP 5 then PLAY pressed early by mistake; attempt voided, cycle 5 to be redone
+13:20:49.652 api reading = False health {'stream': 'ready', 'system': 'running', 'usb': 'ready', 'wifi': 'connected'} selected 3
+13:24:00.466 capture stopped stop file
+13:24:00.470 control released

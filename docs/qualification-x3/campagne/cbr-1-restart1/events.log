@@ -1,0 +1,8 @@
+11:36:02.730 control acquired mode console generation a4047a3d9d234ac183c491b31b716ca3
+11:36:02.743 retained history saved 60310 bytes, dropped 0
+11:36:02.878 console.reset sent (single)
+11:36:05.906 api reading = URLError(TimeoutError('timed out')) health None selected None
+11:36:09.621 api reading = False health {'stream': 'connected', 'system': 'running', 'usb': 'initializing', 'wifi': 'connected'} selected 1
+11:36:14.181 api reading = True health {'stream': 'ready', 'system': 'running', 'usb': 'ready', 'wifi': 'connected'} selected 1
+11:37:33.296 capture stopped stop file
+11:37:33.301 control released

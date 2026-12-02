@@ -1,0 +1,27 @@
+11:17:30.623 INFO - streambewi::stream: station: switching, disk off the bus (live=91104)
+11:17:30.932 INFO - streambewi::stream: station: selection persisted=true in 56 ms
+11:17:30.932 INFO - streambewi::stream: stream: connecting attempt=3 to http://icecast.radiofrance.fr
+11:17:30.932 INFO - streambewi::status: status: LED green pulsing (state rev 17)
+11:17:31.240 INFO - streambewi::stream: stream: HTTP status=200 content_length=None chunked=true
+11:17:31.548 INFO - streambewi::stream: stream: fresh prebuffer accepted, ready
+11:17:31.548 INFO - streambewi::status: status: LED green steady (state rev 19)
+11:17:32.251 INFO - streambewi::stream: station: disk back after 1501 ms (live=184032)
+11:17:32.251 INFO - streambewi::stream: stream: session end consumed=0 live=184032
+11:17:32.566 INFO - streambewi::stream: stream: session start live=190176
+11:18:31.155 INFO - streambewi::stream: stream: live=1116384 consumed=1036128 lead=80256
+11:19:31.269 INFO - streambewi::stream: stream: live=2079456 consumed=1999200 lead=80256
+11:20:31.287 INFO - streambewi::stream: stream: live=3040608 consumed=2960224 lead=80384
+11:21:31.428 INFO - streambewi::stream: stream: live=4004832 consumed=3924320 lead=80512
+11:22:31.487 INFO - streambewi::stream: stream: live=4967136 consumed=4886880 lead=80256
+11:23:31.728 INFO - streambewi::stream: stream: live=5929056 consumed=5848416 lead=80640
+11:24:31.596 INFO - streambewi::stream: stream: live=6891744 consumed=6811488 lead=80256
+11:25:31.836 INFO - streambewi::stream: stream: live=7854432 consumed=7774048 lead=80384
+11:26:31.759 INFO - streambewi::stream: stream: live=8815968 consumed=8735584 lead=80384
+11:27:31.992 INFO - streambewi::stream: stream: live=9779808 consumed=9699168 lead=80640
+11:28:42.705 INFO - streambewi::stream: stream: live=10742112 consumed=10661728 lead=80384
+11:29:33.441 INFO - streambewi::stream: stream: live=11703648 consumed=11623264 lead=80384
+11:30:33.499 INFO - streambewi::stream: stream: live=12666720 consumed=12586336 lead=80384
+11:31:33.551 INFO - streambewi::stream: stream: live=13630176 consumed=13549920 lead=80256
+11:32:33.381 INFO - streambewi::stream: stream: live=14592480 consumed=14511968 lead=80512
+11:33:33.675 INFO - streambewi::stream: stream: live=15554400 consumed=15474016 lead=80384
+11:34:33.924 INFO - streambewi::stream: stream: live=16516320 consumed=16436064 lead=80256

@@ -1,0 +1,19 @@
+11:06:28 SDK idlab_client 0.2.0 board board_1
+11:06:28 control acquired, mode console generation a4047a3d9d234ac183c491b31b716ca3
+11:06:29 live identity: chip esp32s3 mac 9c:13:9e:ac:4e:8c flash 16777216 mode loader
+11:06:32 0x0..0x9000 sha e35b50491481660ae3fa5587554362e6ae6e0b1804003a64a1d465cbde858c52 equal to candidate image: True
+11:06:32 partition table [{"type": 1, "subtype": 64, "offset": 36864, "size": 262144, "label": "config"}, {"type": 0, "subtype": 0, "offset": 327680, "size": 1572864, "label": "factory"}]
+11:06:32 erase range 0x50000 .. 0x180000 inside factory 0x50000 + 0x180000 only
+11:06:55 data partition BEFORE config 262144 ec7edc565d2634b744997bdb918fe9e1b34aaaf9f68bedbc49864d4c5abc950e
+11:06:55 config compared with the 2026-12-02 10:56 read (ec7edc56...): same
+11:08:57 installed application b1b5d20f1386eeb7ff8bbdddb92e08b2ade440b99a1aac6fbfe9ff8f456f55ec saved 1369424 bytes
+11:08:57 plan {"images": [{"address": 327680, "size": 1241632, "sha256": "f0c52667833c013b021ec2021a1f03104d841ee7df35ad2de933a38fa0ca77ec"}]}
+11:11:53 program_flash 177 s, result Terminée
+11:13:43 READBACK application f0c52667833c013b021ec2021a1f03104d841ee7df35ad2de933a38fa0ca77ec PASS
+11:13:46 0x0..0x9000 UNCHANGED
+11:14:09 data partition AFTER  config ec7edc565d2634b744997bdb918fe9e1b34aaaf9f68bedbc49864d4c5abc950e UNCHANGED
+11:14:09 WRITE VERIFICATION PASS
+11:14:09 mode now: loader
+11:14:09 back to console (single restart): console generation a4047a3d9d234ac183c491b31b716ca3
+11:14:55 boot capture bytes 58199 (retained history included)
+11:14:55 control released

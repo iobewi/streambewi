@@ -1,0 +1,46 @@
+11:42:17.995 tory app      00 00 00050000 00180000
+11:42:17.995 I (60) esp_image: segment 0: paddr=00050020 vaddr=3c000020 size=2cd60h (183648) map
+11:42:17.995 I (114) esp_image: segment 1: paddr=0007cd88 vaddr=3fc928a0 size=03290h ( 12944) load
+11:42:17.995 I (118) esp_image: segment 2: paddr=00080020 vaddr=42030020 size=dbe48h (900680) map
+11:42:17.995 I (344) esp_image: segment 3: paddr=0015be70 vaddr=3fc95b30 size=18adch (101084) load
+11:42:17.995 I (378) esp_image: segment 4: paddr=00174954 vaddr=40378000 size=0a8a0h ( 43168) load
+11:42:17.995 I (401) boot: Loaded app from partition at offset 0x50000
+11:42:17.995 INFO - streambewi::usb: provisioning: CONFIGURED
+11:42:17.995 INFO - streambewi::usb: stream: waiting for the prebuffer written=0 consumed=0
+11:42:17.995 INFO - streambewi::status: status: LED blue blinking slowly (state rev 8)
+11:42:17.995 INFO - streambewi::usb: stream: waiting for the prebuffer written=0 consumed=0
+11:42:17.995 INFO - streambewi::provisioning: wifi: ready
+11:42:17.995 INFO - streambewi::stream: net: got IP 192.168.100.109/24
+11:42:17.995 INFO - streambewi::stream: stream: connecting attempt=1 to http://icecast.radiofrance.fr
+11:42:17.995 INFO - streambewi::status: status: LED green pulsing (state rev 10)
+11:42:17.995 INFO - streambewi::stream: stream: HTTP status=200 content_length=None chunked=true
+11:42:17.995 INFO - streambewi::stream: stream: fresh prebuffer accepted, ready
+11:42:17.995 INFO - streambewi::stream: stream: live=66432 consumed=0 lead=66432
+11:42:17.995 INFO - streambewi::status: status: LED green steady (state rev 12)
+11:42:17.995 INFO - streambewi::usb: stream: prebuffer bytes=88704
+11:42:17.995 INFO - streambewi::usb: usb: enabling MSC for Metronic
+11:42:17.995 INFO - streambewi::stream: stream: session start live=100992
+11:42:17.995 INFO - streambewi::stream: stream: live=1022592 consumed=942336 lead=80256
+11:43:26.184 INFO - streambewi::stream: stream: consumer inactive, draining HTTP body
+11:44:13.082 INFO - streambewi::stream: stream: REBASE on read of sector 0 base Some(35456) -> Some(1378304) live=1443840
+11:44:13.082 INFO - streambewi::stream: stream: consumer active, discarded=1633152 bytes
+11:44:13.082 INFO - streambewi::stream: stream: live=1443840 consumed=1379584 lead=64256
+11:44:50.137 INFO - streambewi::stream: stream: consumer inactive, draining HTTP body
+11:45:45.329 INFO - streambewi::stream: stream: REBASE on read of sector 0 base Some(1378304) -> Some(1807232) live=1872768
+11:45:45.329 INFO - streambewi::stream: stream: consumer active, discarded=1049472 bytes
+11:45:45.644 INFO - streambewi::stream: stream: live=1872768 consumed=1815680 lead=57088
+11:46:25.530 INFO - streambewi::stream: stream: consumer inactive, draining HTTP body
+11:47:51.667 INFO - streambewi::stream: stream: REBASE on read of sector 0 base Some(1807232) -> Some(2412416) live=2477952
+11:47:51.667 INFO - streambewi::stream: stream: consumer active, discarded=1043328 bytes
+11:47:51.667 INFO - streambewi::stream: stream: live=2477952 consumed=2413696 lead=64256
+11:48:13.662 INFO - streambewi::stream: stream: consumer inactive, draining HTTP body
+11:49:24.070 INFO - streambewi::stream: stream: REBASE on read of sector 0 base Some(2412416) -> Some(3087104) live=3152640
+11:49:24.070 INFO - streambewi::stream: stream: consumer active, discarded=1172352 bytes
+11:49:24.070 INFO - streambewi::stream: stream: live=3152640 consumed=3088384 lead=64256
+11:50:04.686 INFO - streambewi::stream: stream: consumer inactive, draining HTTP body
+11:51:09.187 INFO - streambewi::stream: stream: REBASE on read of sector 0 base Some(3087104) -> Some(3700352) live=3765888
+11:51:09.496 INFO - streambewi::stream: stream: consumer active, discarded=1070208 bytes
+11:51:09.496 INFO - streambewi::stream: stream: live=3765888 consumed=3709184 lead=56704
+11:51:50.341 INFO - streambewi::stream: stream: consumer inactive, draining HTTP body
+11:53:55.933 INFO - streambewi::stream: stream: consumer active, discarded=2044800 bytes
+11:53:55.933 INFO - streambewi::stream: stream: live=4379520 consumed=4303104 lead=76416

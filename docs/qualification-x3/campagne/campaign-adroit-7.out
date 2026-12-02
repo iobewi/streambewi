@@ -1,0 +1,7 @@
+13:25:32.961 control acquired mode console generation a4047a3d9d234ac183c491b31b716ca3
+13:25:32.972 retained history saved 65536 bytes, dropped 0
+13:25:33.077 api reading = True health {'stream': 'ready', 'system': 'running', 'usb': 'ready', 'wifi': 'connected'} selected 3
+13:26:20.134 api reading = False health {'stream': 'ready', 'system': 'running', 'usb': 'ready', 'wifi': 'connected'} selected 3
+13:28:57.381 api reading = True health {'stream': 'ready', 'system': 'running', 'usb': 'ready', 'wifi': 'connected'} selected 3
+13:28:57.681 capture stopped stop file
+13:28:57.684 control released

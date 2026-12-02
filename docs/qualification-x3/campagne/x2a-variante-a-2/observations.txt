@@ -1,0 +1,4 @@
+X2(a) variante A n°2 — récupération après FAIL du cycle 3 STOP/PLAY sur Adroit (12:24). Changement intermédiaire de contenu ; pas un test isolé de réénumération USB.
+12:26:20 select 1 ; 12:26:22 disque revenu (1500 ms) ; 12:26:25 api reading=true. Opérateur : son CBR revenu spontanément, sans PLAY.
+12:26:44 select 3 ; 12:26:48 disque revenu (3158 ms), session start ; api reading=true en continu. Opérateur : son Adroit revenu spontanément, sans PLAY.
+Aucun appui PLAY, aucun avertissement ni erreur console. Verdict du cycle 3 inchangé : FAIL.

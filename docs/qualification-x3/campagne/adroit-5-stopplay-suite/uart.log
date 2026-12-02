@@ -1,0 +1,305 @@
+12:28:24.019 tory app      00 00 00050000 00180000
+12:28:24.019 I (60) esp_image: segment 0: paddr=00050020 vaddr=3c000020 size=2cd60h (183648) map
+12:28:24.019 I (114) esp_image: segment 1: paddr=0007cd88 vaddr=3fc928a0 size=03290h ( 12944) load
+12:28:24.019 I (118) esp_image: segment 2: paddr=00080020 vaddr=42030020 size=dbe48h (900680) map
+12:28:24.019 I (344) esp_image: segment 3: paddr=0015be70 vaddr=3fc95b30 size=18adch (101084) load
+12:28:24.019 I (378) esp_image: segment 4: paddr=00174954 vaddr=40378000 size=0a8a0h ( 43168) load
+12:28:24.019 I (401) boot: Loaded app from partition at offset 0x50000
+12:28:24.019 INFO - streambewi::usb: provisioning: CONFIGURED
+12:28:24.019 INFO - streambewi::usb: stream: waiting for the prebuffer written=0 consumed=0
+12:28:24.019 INFO - streambewi::status: status: LED blue blinking slowly (state rev 8)
+12:28:24.019 INFO - streambewi::usb: stream: waiting for the prebuffer written=0 consumed=0
+12:28:24.019 INFO - streambewi::provisioning: wifi: ready
+12:28:24.019 INFO - streambewi::stream: net: got IP 192.168.100.109/24
+12:28:24.019 INFO - streambewi::stream: stream: connecting attempt=1 to http://icecast.radiofrance.fr
+12:28:24.019 INFO - streambewi::status: status: LED green pulsing (state rev 10)
+12:28:24.019 INFO - streambewi::stream: stream: HTTP status=200 content_length=None chunked=true
+12:28:24.019 INFO - streambewi::stream: stream: fresh prebuffer accepted, ready
+12:28:24.019 INFO - streambewi::stream: stream: live=66432 consumed=0 lead=66432
+12:28:24.019 INFO - streambewi::status: status: LED green steady (state rev 12)
+12:28:24.019 INFO - streambewi::usb: stream: prebuffer bytes=88704
+12:28:24.019 INFO - streambewi::usb: usb: enabling MSC for Metronic
+12:28:24.019 INFO - streambewi::stream: stream: session start live=100992
+12:28:24.019 INFO - streambewi::stream: stream: live=1022592 consumed=942336 lead=80256
+12:28:24.019 INFO - streambewi::stream: stream: consumer inactive, draining HTTP body
+12:28:24.019 INFO - streambewi::stream: stream: REBASE on read of sector 0 base Some(35456) -> Some(1378304) live=1443840
+12:28:24.019 INFO - streambewi::stream: stream: consumer active, discarded=1633152 bytes
+12:28:24.019 INFO - streambewi::stream: stream: live=1443840 consumed=1379584 lead=64256
+12:28:24.019 INFO - streambewi::stream: stream: consumer inactive, draining HTTP body
+12:28:24.019 INFO - streambewi::stream: stream: REBASE on read of sector 0 base Some(1378304) -> Some(1807232) live=1872768
+12:28:24.019 INFO - streambewi::stream: stream: consumer active, discarded=1049472 bytes
+12:28:24.019 INFO - streambewi::stream: stream: live=1872768 consumed=1815680 lead=57088
+12:28:24.019 INFO - streambewi::stream: stream: consumer inactive, draining HTTP body
+12:28:24.019 INFO - streambewi::stream: stream: REBASE on read of sector 0 base Some(1807232) -> Some(2412416) live=2477952
+12:28:24.019 INFO - streambewi::stream: stream: consumer active, discarded=1043328 bytes
+12:28:24.019 INFO - streambewi::stream: stream: live=2477952 consumed=2413696 lead=64256
+12:28:24.019 INFO - streambewi::stream: stream: consumer inactive, draining HTTP body
+12:28:24.019 INFO - streambewi::stream: stream: REBASE on read of sector 0 base Some(2412416) -> Some(3087104) live=3152640
+12:28:24.019 INFO - streambewi::stream: stream: consumer active, discarded=1172352 bytes
+12:28:24.019 INFO - streambewi::stream: stream: live=3152640 consumed=3088384 lead=64256
+12:28:24.019 INFO - streambewi::stream: stream: consumer inactive, draining HTTP body
+12:28:24.019 INFO - streambewi::stream: stream: REBASE on read of sector 0 base Some(3087104) -> Some(3700352) live=3765888
+12:28:24.019 INFO - streambewi::stream: stream: consumer active, discarded=1070208 bytes
+12:28:24.019 INFO - streambewi::stream: stream: live=3765888 consumed=3709184 lead=56704
+12:28:24.019 INFO - streambewi::stream: stream: consumer inactive, draining HTTP body
+12:28:24.019 INFO - streambewi::stream: stream: consumer active, discarded=2044800 bytes
+12:28:24.019 INFO - streambewi::stream: stream: live=4379520 consumed=4303104 lead=76416
+12:28:24.019 INFO - streambewi::stream: station: switching, disk off the bus (live=4781184)
+12:28:24.019 INFO - streambewi::status: status: LED green pulsing (state rev 15)
+12:28:24.019 INFO - streambewi::stream: station: selection persisted=true in 94 ms
+12:28:24.019 INFO - streambewi::stream: stream: connecting attempt=2 to https://icecast.walmradio.com:8443
+12:28:24.019 INFO - streambewi::stream: stream: HTTP status=200 content_length=None chunked=true
+12:28:24.019 INFO - streambewi::stream: stream: fresh prebuffer accepted, ready
+12:28:24.019 INFO - streambewi::status: status: LED green steady (state rev 18)
+12:28:24.019 INFO - streambewi::stream: station: disk back after 3087 ms (live=4852512)
+12:28:24.019 INFO - streambewi::stream: stream: session end consumed=0 live=4852512
+12:28:24.019 INFO - streambewi::stream: stream: session start live=4852512
+12:28:24.019 INFO - streambewi::stream: stream: consumer inactive, draining HTTP body
+12:28:24.019 INFO - streambewi::stream: stream: consumer active, discarded=10464 bytes
+12:28:24.019 INFO - streambewi::stream: stream: REBASE on read of sector 1969 base Some(4786976) -> Some(4804160) live=4869696
+12:28:24.019 INFO - streambewi::stream: stream: live=6664608 consumed=6590336 lead=74272
+12:28:24.019 INFO - streambewi::stream: stream: live=8660352 consumed=8579456 lead=80896
+12:28:24.019 INFO - streambewi::stream: stream: live=10597536 consumed=10520960 lead=76576
+12:28:24.019 INFO - streambewi::stream: stream: live=12414144 consumed=12333952 lead=80192
+12:28:24.019 INFO - streambewi::stream: stream: live=14363904 consumed=14283136 lead=80768
+12:28:24.019 INFO - streambewi::stream: stream: live=16342368 consumed=16262016 lead=80352
+12:28:24.019 INFO - streambewi::stream: stream: live=18264192 consumed=18189184 lead=75008
+12:28:24.019 INFO - streambewi::stream: stream: live=20212704 consumed=20132736 lead=79968
+12:28:24.019 INFO - streambewi::stream: stream: live=22277568 consumed=22197120 lead=80448
+12:28:24.019 INFO - streambewi::stream: stream: live=24294192 consumed=24222592 lead=71600
+12:28:24.019 INFO - streambewi::stream: stream: live=26308848 consumed=26235264 lead=73584
+12:28:24.019 INFO - streambewi::stream: stream: live=28274544 consumed=28199808 lead=74736
+12:28:24.019 INFO - streambewi::stream: stream: live=30202896 consumed=30122880 lead=80016
+12:28:24.019 INFO - streambewi::stream: stream: live=32139792 consumed=32059264 lead=80528
+12:28:24.019 INFO - streambewi::stream: stream: live=34058160 consumed=33977216 lead=80944
+12:28:24.019 INFO - streambewi::stream: stream: live=36020688 consumed=35940736 lead=79952
+12:28:24.019 INFO - streambewi::stream: stream: live=38039760 consumed=37965696 lead=74064
+12:28:24.019 ESP-ROM:esp32s3-20210327
+12:28:24.019 Build:Mar 27 2021
+12:28:24.019 rst:0x1 (POWERON),boot:0x8 (SPI_FAST_FLASH_BOOT)
+12:28:24.019 SPIWP:0xee
+12:28:24.019 mode:DIO, clock div:2
+12:28:24.019 load:0x3fce2820,len:0x13b0
+12:28:24.019 load:0x403c8700,len:0xd74
+12:28:24.019 load:0x403cb700,len:0x2ef8
+12:28:24.019 entry 0x403c88f4
+12:28:24.019 I (29) boot: ESP-IDF v6.1-829-g9a97f6c54ec 2nd stage bootloader
+12:28:24.019 I (29) boot: chip revision: v0.2
+12:28:24.019 I (30) boot.esp32s3: Boot SPI Speed : 40MHz
+12:28:24.019 I (30) boot.esp32s3: SPI Mode       : DIO
+12:28:24.019 I (34) boot.esp32s3: SPI Flash Size : 4MB
+12:28:24.019 I (38) boot: Partition Table:
+12:28:24.019 I (40) boot: ## Label            Usage          Type ST Offset   Length
+12:28:24.019 I (47) boot:  0 config           Unknown data     01 40 00009000 00040000
+12:28:24.019 I (53) boot:  1 factory          factory app      00 00 00050000 00180000
+12:28:24.019 I (60) esp_image: segment 0: paddr=00050020 vaddr=3c000020 size=2cd60h (183648) map
+12:28:24.019 I (114) esp_image: segment 1: paddr=0007cd88 vaddr=3fc928a0 size=03290h ( 12944) load
+12:28:24.019 I (123) esp_image: segment 2: paddr=00080020 vaddr=42030020 size=dbe48h (900680) map
+12:28:24.019 I (349) esp_image: segment 3: paddr=0015be70 vaddr=3fc95b30 size=18adch (101084) load
+12:28:24.019 I (383) esp_image: segment 4: paddr=00174954 vaddr=40378000 size=0a8a0h ( 43168) load
+12:28:24.019 I (406) boot: Loaded app from partition at offset 0x50000
+12:28:24.019 INFO - streambewi::usb: provisioning: CONFIGURED
+12:28:24.019 INFO - streambewi::usb: stream: waiting for the prebuffer written=0 consumed=0
+12:28:24.019 INFO - streambewi::status: status: LED blue blinking slowly (state rev 8)
+12:28:24.019 INFO - streambewi::provisioning: wifi: ready
+12:28:24.019 INFO - streambewi::stream: net: got IP 192.168.100.109/24
+12:28:24.019 INFO - streambewi::stream: stream: connecting attempt=1 to https://icecast.walmradio.com:8443
+12:28:24.019 INFO - streambewi::stream: stream: tls connect to https://icecast.walmradio.com:8443 failed: clock not synchronized yet (SNTP) (failure 1)
+12:28:24.019 INFO - streambewi::status: status: LED green pulsing (state rev 11)
+12:28:24.019 INFO - streambewi::stream: stream: connecting attempt=2 to https://icecast.walmradio.com:8443
+12:28:24.019 INFO - streambewi::stream: stream: HTTP status=200 content_length=None chunked=true
+12:28:24.019 INFO - streambewi::stream: stream: fresh prebuffer accepted, ready
+12:28:24.019 INFO - streambewi::stream: stream: live=67008 consumed=0 lead=67008
+12:28:24.019 INFO - streambewi::status: status: LED green steady (state rev 13)
+12:28:24.019 INFO - streambewi::usb: stream: prebuffer bytes=72960
+12:28:24.019 INFO - streambewi::usb: usb: enabling MSC for Metronic
+12:28:24.019 INFO - streambewi::stream: stream: session start live=171360
+12:28:24.019 INFO - streambewi::stream: stream: consumer inactive, draining HTTP body
+12:28:24.019 INFO - streambewi::stream: stream: consumer active, discarded=26496 bytes
+12:28:24.019 INFO - streambewi::stream: stream: consumer inactive, draining HTTP body
+12:28:24.019 INFO - streambewi::stream: stream: REBASE on explicit head retry
+12:28:24.019 INFO - streambewi::stream: stream: consumer active, discarded=1712736 bytes
+12:28:24.019 INFO - streambewi::stream: stream: consumer inactive, draining HTTP body
+12:28:24.019 INFO - streambewi::stream: station: switching, disk off the bus (live=205824)
+12:28:24.019 INFO - streambewi::stream: station: selection persisted=true in 58 ms
+12:28:24.019 INFO - streambewi::stream: stream: connecting attempt=3 to http://icecast.radiofrance.fr
+12:28:24.019 INFO - streambewi::status: status: LED green pulsing (state rev 17)
+12:28:24.019 INFO - streambewi::stream: stream: HTTP status=200 content_length=None chunked=true
+12:28:24.019 INFO - streambewi::stream: stream: fresh prebuffer accepted, ready
+12:28:24.019 INFO - streambewi::status: status: LED green steady (state rev 19)
+12:28:24.019 INFO - streambewi::stream: station: disk back after 1501 ms (live=302976)
+12:28:24.019 INFO - streambewi::stream: stream: session end consumed=0 live=302976
+12:28:24.019 INFO - streambewi::stream: stream: session start live=302976
+12:28:24.019 INFO - streambewi::stream: station: switching, disk off the bus (live=580608)
+12:28:24.019 INFO - streambewi::status: status: LED green pulsing (state rev 22)
+12:28:24.019 INFO - streambewi::stream: station: selection persisted=true in 112 ms
+12:28:24.019 INFO - streambewi::stream: stream: connecting attempt=4 to https://icecast.walmradio.com:8443
+12:28:24.019 INFO - streambewi::stream: stream: HTTP status=200 content_length=None chunked=true
+12:28:24.019 INFO - streambewi::stream: stream: fresh prebuffer accepted, ready
+12:28:24.019 INFO - streambewi::status: status: LED green steady (state rev 25)
+12:28:24.019 INFO - streambewi::stream: station: disk back after 2753 ms (live=653472)
+12:28:24.019 INFO - streambewi::stream: stream: session end consumed=0 live=661728
+12:28:24.019 INFO - streambewi::stream: stream: session start live=670080
+12:28:24.019 INFO - streambewi::stream: stream: consumer inactive, draining HTTP body
+12:28:24.019 INFO - streambewi::stream: stream: consumer active, discarded=9504 bytes
+12:28:24.019 INFO - streambewi::stream: stream: REBASE on read of sector 512 base Some(604544) -> Some(621728) live=687264
+12:28:24.019 INFO - streambewi::stream: stream: live=2496384 consumed=2415936 lead=80448
+12:28:24.019 ESP-ROM:esp32s3-20210327
+12:28:24.019 Build:Mar 27 2021
+12:28:24.019 rst:0x1 (POWERON),boot:0x8 (SPI_FAST_FLASH_BOOT)
+12:28:24.019 SPIWP:0xee
+12:28:24.019 mode:DIO, clock div:2
+12:28:24.019 load:0x3fce2820,len:0x13b0
+12:28:24.019 load:0x403c8700,len:0xd74
+12:28:24.019 load:0x403cb700,len:0x2ef8
+12:28:24.019 entry 0x403c88f4
+12:28:24.019 I (29) boot: ESP-IDF v6.1-829-g9a97f6c54ec 2nd stage bootloader
+12:28:24.019 I (29) boot: chip revision: v0.2
+12:28:24.019 I (30) boot.esp32s3: Boot SPI Speed : 40MHz
+12:28:24.019 I (30) boot.esp32s3: SPI Mode       : DIO
+12:28:24.019 I (34) boot.esp32s3: SPI Flash Size : 4MB
+12:28:24.019 I (38) boot: Partition Table:
+12:28:24.019 I (40) boot: ## Label            Usage          Type ST Offset   Length
+12:28:24.019 I (47) boot:  0 config           Unknown data     01 40 00009000 00040000
+12:28:24.019 I (53) boot:  1 factory          factory app      00 00 00050000 00180000
+12:28:24.019 I (60) esp_image: segment 0: paddr=00050020 vaddr=3c000020 size=2cd60h (183648) map
+12:28:24.019 I (114) esp_image: segment 1: paddr=0007cd88 vaddr=3fc928a0 size=03290h ( 12944) load
+12:28:24.019 I (118) esp_image: segment 2: paddr=00080020 vaddr=42030020 size=dbe48h (900680) map
+12:28:24.019 I (344) esp_image: segment 3: paddr=0015be70 vaddr=3fc95b30 size=18adch (101084) load
+12:28:24.019 I (378) esp_image: segment 4: paddr=00174954 vaddr=40378000 size=0a8a0h ( 43168) load
+12:28:24.019 I (401) boot: Loaded app from partition at offset 0x50000
+12:28:24.019 INFO - streambewi::usb: provisioning: CONFIGURED
+12:28:24.019 INFO - streambewi::usb: stream: waiting for the prebuffer written=0 consumed=0
+12:28:24.019 INFO - streambewi::status: status: LED blue blinking slowly (state rev 8)
+12:28:24.019 INFO - streambewi::usb: stream: waiting for the prebuffer written=0 consumed=0
+12:28:24.019 INFO - streambewi::provisioning: wifi: ready
+12:28:24.019 INFO - streambewi::stream: net: got IP 192.168.100.109/24
+12:28:24.019 INFO - streambewi::stream: stream: connecting attempt=1 to https://icecast.walmradio.com:8443
+12:28:24.019 INFO - streambewi::stream: stream: tls connect to https://icecast.walmradio.com:8443 failed: clock not synchronized yet (SNTP) (failure 1)
+12:28:24.019 INFO - streambewi::status: status: LED green pulsing (state rev 11)
+12:28:24.019 INFO - streambewi::stream: stream: connecting attempt=2 to https://icecast.walmradio.com:8443
+12:28:24.019 INFO - streambewi::stream: stream: HTTP status=200 content_length=None chunked=true
+12:28:24.019 INFO - streambewi::stream: stream: fresh prebuffer accepted, ready
+12:28:24.019 INFO - streambewi::stream: stream: live=66816 consumed=0 lead=66816
+12:28:24.019 INFO - streambewi::status: status: LED green steady (state rev 13)
+12:28:24.019 INFO - streambewi::usb: stream: prebuffer bytes=72672
+12:28:24.019 INFO - streambewi::usb: usb: enabling MSC for Metronic
+12:28:24.019 INFO - streambewi::stream: stream: session start live=88800
+12:28:24.019 INFO - streambewi::stream: stream: REBASE on read of sector 4552 base Some(23264) -> Some(40640) live=106176
+12:28:24.019 ESP-ROM:esp32s3-20210327
+12:28:24.019 Build:Mar 27 2021
+12:28:24.019 rst:0x1 (POWERON),boot:0x8 (SPI_FAST_FLASH_BOOT)
+12:28:24.019 SPIWP:0xee
+12:28:24.019 mode:DIO, clock div:2
+12:28:24.019 load:0x3fce2820,len:0x13b0
+12:28:24.019 load:0x403c8700,len:0xd74
+12:28:24.019 load:0x403cb700,len:0x2ef8
+12:28:24.019 entry 0x403c88f4
+12:28:24.019 I (29) boot: ESP-IDF v6.1-829-g9a97f6c54ec 2nd stage bootloader
+12:28:24.019 I (29) boot: chip revision: v0.2
+12:28:24.019 I (30) boot.esp32s3: Boot SPI Speed : 40MHz
+12:28:24.019 I (30) boot.esp32s3: SPI Mode       : DIO
+12:28:24.019 I (34) boot.esp32s3: SPI Flash Size : 4MB
+12:28:24.019 I (38) boot: Partition Table:
+12:28:24.019 I (40) boot: ## Label            Usage          Type ST Offset   Length
+12:28:24.019 I (47) boot:  0 config           Unknown data     01 40 00009000 00040000
+12:28:24.019 I (53) boot:  1 factory          factory app      00 00 00050000 00180000
+12:28:24.019 I (60) esp_image: segment 0: paddr=00050020 vaddr=3c000020 size=2cd60h (183648) map
+12:28:24.019 I (114) esp_image: segment 1: paddr=0007cd88 vaddr=3fc928a0 size=03290h ( 12944) load
+12:28:24.019 I (118) esp_image: segment 2: paddr=00080020 vaddr=42030020 size=dbe48h (900680) map
+12:28:24.019 I (344) esp_image: segment 3: paddr=0015be70 vaddr=3fc95b30 size=18adch (101084) load
+12:28:24.019 I (378) esp_image: segment 4: paddr=00174954 vaddr=40378000 size=0a8a0h ( 43168) load
+12:28:24.019 I (401) boot: Loaded app from partition at offset 0x50000
+12:28:24.019 INFO - streambewi::usb: provisioning: CONFIGURED
+12:28:24.019 INFO - streambewi::usb: stream: waiting for the prebuffer written=0 consumed=0
+12:28:24.019 INFO - streambewi::status: status: LED blue blinking slowly (state rev 8)
+12:28:24.019 INFO - streambewi::provisioning: wifi: ready
+12:28:24.019 INFO - streambewi::stream: net: got IP 192.168.100.109/24
+12:28:24.019 INFO - streambewi::stream: stream: connecting attempt=1 to https://icecast.walmradio.com:8443
+12:28:24.019 INFO - streambewi::stream: stream: tls connect to https://icecast.walmradio.com:8443 failed: clock not synchronized yet (SNTP) (failure 1)
+12:28:24.019 INFO - streambewi::status: status: LED green pulsing (state rev 11)
+12:28:24.019 INFO - streambewi::stream: stream: connecting attempt=2 to https://icecast.walmradio.com:8443
+12:28:24.019 INFO - streambewi::stream: stream: HTTP status=200 content_length=None chunked=true
+12:28:24.019 INFO - streambewi::stream: stream: fresh prebuffer accepted, ready
+12:28:24.019 INFO - streambewi::stream: stream: live=65568 consumed=0 lead=65568
+12:28:24.019 INFO - streambewi::status: status: LED green steady (state rev 13)
+12:28:24.019 INFO - streambewi::usb: stream: prebuffer bytes=71904
+12:28:24.019 INFO - streambewi::usb: usb: enabling MSC for Metronic
+12:28:24.019 INFO - streambewi::stream: stream: session start live=170208
+12:28:24.019 INFO - streambewi::stream: stream: consumer inactive, draining HTTP body
+12:28:24.019 INFO - streambewi::stream: stream: consumer active, discarded=8160 bytes
+12:28:24.019 INFO - streambewi::stream: stream: consumer inactive, draining HTTP body
+12:28:24.019 INFO - streambewi::stream: stream: REBASE on read of sector 0 base Some(104672) -> Some(1599776) live=1665312
+12:28:24.019 INFO - streambewi::stream: stream: consumer active, discarded=2444832 bytes
+12:28:24.019 INFO - streambewi::stream: stream: live=1665312 consumed=1601856 lead=63456
+12:28:24.019 INFO - streambewi::stream: stream: consumer inactive, draining HTTP body
+12:28:24.019 INFO - streambewi::stream: stream: REBASE on read of sector 0 base Some(1599776) -> Some(3405728) live=3471264
+12:28:24.019 INFO - streambewi::stream: stream: consumer active, discarded=2029152 bytes
+12:28:24.019 INFO - streambewi::stream: stream: live=3471264 consumed=3407424 lead=63840
+12:28:24.019 INFO - streambewi::stream: stream: consumer inactive, draining HTTP body
+12:28:24.019 INFO - streambewi::stream: stream: REBASE on read of sector 0 base Some(3405728) -> Some(5026592) live=5092128
+12:28:24.019 INFO - streambewi::stream: stream: consumer active, discarded=2010144 bytes
+12:28:24.019 INFO - streambewi::stream: stream: live=5092128 consumed=5028768 lead=63360
+12:28:24.019 INFO - streambewi::stream: stream: consumer inactive, draining HTTP body
+12:28:24.019 INFO - streambewi::stream: station: switching, disk off the bus (live=5109792)
+12:28:24.019 INFO - streambewi::stream: station: selection persisted=true in 60 ms
+12:28:24.019 INFO - streambewi::stream: stream: connecting attempt=3 to http://icecast.radiofrance.fr
+12:28:24.019 INFO - streambewi::status: status: LED green pulsing (state rev 17)
+12:28:24.019 INFO - streambewi::stream: stream: HTTP status=200 content_length=None chunked=true
+12:28:24.019 INFO - streambewi::stream: stream: fresh prebuffer accepted, ready
+12:28:24.019 INFO - streambewi::status: status: LED green steady (state rev 19)
+12:28:24.019 INFO - streambewi::stream: station: disk back after 1500 ms (live=5206944)
+12:28:24.019 INFO - streambewi::stream: stream: session end consumed=0 live=5206944
+12:28:24.019 INFO - streambewi::stream: stream: session start live=5206944
+12:28:24.019 INFO - streambewi::stream: station: switching, disk off the bus (live=5549856)
+12:28:24.019 INFO - streambewi::status: status: LED green pulsing (state rev 22)
+12:28:24.019 INFO - streambewi::stream: station: selection persisted=true in 109 ms
+12:28:24.019 INFO - streambewi::stream: stream: connecting attempt=4 to https://icecast.walmradio.com:8443
+12:28:24.019 INFO - streambewi::stream: stream: HTTP status=200 content_length=None chunked=true
+12:28:24.019 INFO - streambewi::stream: stream: fresh prebuffer accepted, ready
+12:28:24.019 INFO - streambewi::stream: station: disk back after 3158 ms (live=5617920)
+12:28:24.019 INFO - streambewi::status: status: LED green steady (state rev 26)
+12:28:24.019 INFO - streambewi::stream: stream: session end consumed=0 live=5626176
+12:28:24.019 INFO - streambewi::stream: stream: session start live=5626176
+12:28:24.019 INFO - streambewi::stream: stream: live=7429248 consumed=7355552 lead=73696
+12:28:46.924 INFO - streambewi::stream: stream: live=9460224 consumed=9390752 lead=69472
+12:30:23.488 INFO - streambewi::stream: stream: live=11492256 consumed=11422368 lead=69888
+12:30:47.292 INFO - streambewi::stream: stream: live=13359168 consumed=13278368 lead=80800
+12:31:47.323 INFO - streambewi::stream: stream: live=15342240 consumed=15272608 lead=69632
+12:32:47.314 INFO - streambewi::stream: stream: live=17389632 consumed=17309344 lead=80288
+12:33:47.238 INFO - streambewi::stream: stream: live=19349904 consumed=19269280 lead=80624
+12:34:47.060 INFO - streambewi::stream: stream: live=21301296 consumed=21221024 lead=80272
+12:35:47.142 INFO - streambewi::stream: stream: live=23337936 consumed=23265952 lead=71984
+12:36:47.260 INFO - streambewi::stream: stream: live=25386096 consumed=25311904 lead=74192
+12:37:47.534 INFO - streambewi::stream: stream: live=27433872 consumed=27361952 lead=71920
+12:38:47.687 INFO - streambewi::stream: stream: live=29448816 consumed=29379232 lead=69584
+12:39:48.146 INFO - streambewi::stream: stream: live=31497552 consumed=31427232 lead=70320
+12:41:03.837 INFO - streambewi::stream: stream: live=33561744 consumed=33489056 lead=72688
+12:42:48.565 INFO - streambewi::stream: stream: live=35593104 consumed=35519136 lead=73968
+12:42:48.565 INFO - streambewi::stream: stream: live=37575312 consumed=37505696 lead=69616
+12:43:47.909 INFO - streambewi::stream: stream: live=39523920 consumed=39443104 lead=80816
+12:44:48.075 INFO - streambewi::stream: stream: live=41536272 consumed=41455776 lead=80496
+12:45:48.436 INFO - streambewi::stream: stream: live=43457424 consumed=43385504 lead=71920
+12:46:48.585 INFO - streambewi::stream: stream: live=45437808 consumed=45357216 lead=80592
+12:47:48.722 INFO - streambewi::stream: stream: live=47421552 consumed=47350432 lead=71120
+12:48:48.812 INFO - streambewi::stream: stream: live=49535376 consumed=49466016 lead=69360
+12:49:49.095 INFO - streambewi::stream: stream: live=51583536 consumed=51514016 lead=69520
+12:50:48.953 INFO - streambewi::stream: stream: live=53611152 consumed=53530784 lead=80368
+12:52:03.157 INFO - streambewi::stream: stream: live=55565424 consumed=55491232 lead=74192
+12:52:49.157 INFO - streambewi::stream: stream: live=57462408 consumed=57382048 lead=80360
+12:53:49.419 INFO - streambewi::stream: stream: live=59301000 consumed=59230880 lead=70120
+12:55:23.862 INFO - streambewi::stream: stream: live=61167720 consumed=61087392 lead=80328
+12:55:49.485 INFO - streambewi::stream: stream: live=63085800 consumed=63011488 lead=74312
+12:57:01.141 INFO - streambewi::stream: stream: live=65035272 consumed=64964256 lead=71016
+12:57:50.078 INFO - streambewi::stream: stream: live=66896808 consumed=66816672 lead=80136
+12:58:50.230 INFO - streambewi::stream: stream: live=68787336 consumed=68713120 lead=74216
+12:59:50.216 INFO - streambewi::stream: stream: live=70649160 consumed=70569120 lead=80040
+13:01:28.406 INFO - streambewi::stream: stream: live=72554952 consumed=72474784 lead=80168
+13:01:50.558 INFO - streambewi::stream: stream: live=74406312 consumed=74334880 lead=71432
+13:02:50.719 INFO - streambewi::stream: stream: live=76274760 consumed=76202656 lead=72104
+13:04:00.730 INFO - streambewi::stream: stream: live=78174312 consumed=78093472 lead=80840
+13:04:50.433 INFO - streambewi::stream: stream: live=80171880 consumed=80090784 lead=81096
+13:06:19.223 INFO - streambewi::stream: stream: live=82107048 consumed=82035360 lead=71688
+13:06:50.946 INFO - streambewi::stream: stream: live=84089640 consumed=84016288 lead=73352
+13:07:50.677 INFO - streambewi::stream: stream: live=86052336 consumed=85972128 lead=80208
+13:09:13.302 INFO - streambewi::stream: stream: live=87964368 consumed=87884448 lead=79920
