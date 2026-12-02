@@ -218,12 +218,13 @@ impl SharedStream {
         self.inner.lock(|cell| cell.borrow().prebuffer())
     }
 
-    /// A held-session USB recovery must be able to write a complete fresh prebuffer
-    /// without depending on further reads from the disconnected host.
+    /// A held-session USB recovery must have room for a complete fresh prebuffer within the byte
+    /// lead, without depending on further reads from the disconnected host. Short frames can stop
+    /// the producer earlier, at its frame limit: the recovery then ends with what the window holds.
     pub(crate) fn recovery_start(&self) -> Option<u64> {
         self.inner.lock(|cell| {
             let stream = cell.borrow();
-            (stream.writable() as u64
+            (stream.lead_room()
                 >= stream.prebuffer() + FRAME_LOOKAHEAD as u64 + MAX_FRAME_LEN as u64)
                 .then(|| stream.written())
         })
@@ -991,7 +992,7 @@ where
     let _ = pump_with_limits(stream, body, CONSUMER_IDLE_LIMIT, READ_TIMEOUT).await;
 }
 
-async fn pump_with_limits<R: embedded_io_async::Read>(
+pub(crate) async fn pump_with_limits<R: embedded_io_async::Read>(
     stream: &'static SharedStream,
     body: &mut R,
     idle_limit: Duration,

@@ -203,15 +203,21 @@ impl LinkSupervisor {
             return;
         };
         let generation = self.stream.generation();
-        let prebuffer = self.stream.prebuffer();
         log::info!("usb: stream stalled, leaving the bus");
-        log::debug!("usb: stall recovery waits for {} more bytes", prebuffer);
+        log::debug!(
+            "usb: stall recovery waits for {} more bytes",
+            self.stream.prebuffer()
+        );
         crate::status::usb_off_bus();
         // The player will resume at the offset it had: keep the session through the reconnection.
         self.stream.hold_session();
         self.link.set_connected(false);
         Timer::after(self.hold).await;
-        while self.stream.progress().0 < written_at_stall + prebuffer
+        // The prebuffer follows the retention as frames arrive. The producer stops only at its lead
+        // limit, and nothing read moves that limit while the disk is off the bus: then the window holds
+        // all it can before the host reads, and the disk comes back with it.
+        while self.stream.progress().0 < written_at_stall + self.stream.prebuffer()
+            && self.stream.writable() > 0
             && self.stream.generation() == generation
         {
             Timer::after(self.poll).await;
@@ -781,3 +787,7 @@ mod tests {
         assert_eq!(policy.zeros.total, 4 * 96, "every zero sector is counted");
     }
 }
+
+#[cfg(test)]
+#[path = "retention_tests.rs"]
+mod retention_tests;
