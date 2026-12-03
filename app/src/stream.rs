@@ -673,7 +673,7 @@ where
     for<'a> <K::Connection<'a> as ErrorType>::Error: core::fmt::Display,
 {
     let scheme = if target.tls { "tls" } else { "tcp" };
-    let mut rx = alloc::vec![0u8; 4096];
+    let mut rx = alloc::vec![0u8; 16384];
     let mut tx = alloc::vec![0u8; 2048];
     let mut head_buf = alloc::vec![0u8; HEAD_BYTES];
 
