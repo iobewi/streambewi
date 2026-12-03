@@ -1,0 +1,30 @@
+== startup, 14 commands back to back: 12 line(s)
+qual-read: lba=259 blocks=1 anchor=None origin=None playback=false candidate=false ready=0 zero_fill=0 outcome=Completed committed=false elapsed_ms=0
+qual-read: lba=259 blocks=1 anchor=None origin=None playback=false candidate=false ready=0 zero_fill=0 outcome=Completed committed=false elapsed_ms=0
+qual-read: lba=259 blocks=1 anchor=None origin=None playback=false candidate=false ready=0 zero_fill=0 outcome=Completed committed=false elapsed_ms=0
+qual-read: lba=259 blocks=1 anchor=None origin=None playback=false candidate=false ready=0 zero_fill=0 outcome=Completed committed=false elapsed_ms=0
+qual-read: lba=259 blocks=1 anchor=None origin=None playback=false candidate=false ready=0 zero_fill=0 outcome=Completed committed=false elapsed_ms=0
+qual-read: lba=259 blocks=1 anchor=None origin=None playback=false candidate=false ready=0 zero_fill=0 outcome=Completed committed=false elapsed_ms=0
+qual-read: lba=259 blocks=1 anchor=None origin=None playback=false candidate=false ready=0 zero_fill=0 outcome=Completed committed=false elapsed_ms=0
+qual-read: lba=259 blocks=1 anchor=None origin=None playback=false candidate=false ready=0 zero_fill=0 outcome=Completed committed=false elapsed_ms=0
+qual-read: lba=259 blocks=1 anchor=None origin=None playback=false candidate=false ready=0 zero_fill=0 outcome=Completed committed=false elapsed_ms=0
+qual-read: lba=259 blocks=1 anchor=None origin=None playback=false candidate=false ready=0 zero_fill=0 outcome=Completed committed=false elapsed_ms=0
+qual-read: lba=259 blocks=1 anchor=None origin=None playback=false candidate=false ready=0 zero_fill=0 outcome=Completed committed=false elapsed_ms=0
+qual-read: lba=259 blocks=1 anchor=None origin=None playback=false candidate=false ready=0 zero_fill=0 outcome=Completed committed=false elapsed_ms=0
+== one more without 2 s of silence: 0 line(s)
+== after 2.1 s: open, head, forward jump, abort, unavailable sectors: 9 line(s)
+qual-read: lba=259 blocks=1 anchor=None origin=None playback=false candidate=false ready=0 zero_fill=0 outcome=Completed committed=false elapsed_ms=0
+qual-read: lba=1 blocks=1 anchor=None origin=None playback=false candidate=false ready=0 zero_fill=0 outcome=Completed committed=false elapsed_ms=0
+qual-read: lba=259 blocks=1 anchor=None origin=None playback=false candidate=false ready=0 zero_fill=0 outcome=Completed committed=false elapsed_ms=0
+qual-read: lba=261 blocks=4 anchor=Some(0) origin=Some(3072) playback=true candidate=true ready=4 zero_fill=0 outcome=Completed committed=true elapsed_ms=0
+qual-read: lba=266 blocks=4 anchor=Some(0) origin=Some(3072) playback=false candidate=false ready=4 zero_fill=0 outcome=Completed committed=false elapsed_ms=0
+qual-read: lba=270 blocks=4 anchor=Some(0) origin=Some(3072) playback=false candidate=false ready=4 zero_fill=0 outcome=Completed committed=true elapsed_ms=0
+qual-read: lba=274 blocks=4 anchor=Some(0) origin=Some(3072) playback=true candidate=false ready=4 zero_fill=0 outcome=Completed committed=true elapsed_ms=0
+qual-read: lba=278 blocks=1 anchor=Some(0) origin=Some(3072) playback=true candidate=false ready=1 zero_fill=0 outcome=Aborted committed=false elapsed_ms=0
+qual-read: lba=5261 blocks=2 anchor=Some(0) origin=Some(3072) playback=false candidate=false ready=0 zero_fill=2 outcome=Completed committed=false elapsed_ms=0
+== six more commands (cap check): 3 line(s)
+qual-read: lba=259 blocks=1 anchor=None origin=None playback=false candidate=false ready=0 zero_fill=0 outcome=Completed committed=false elapsed_ms=0
+qual-read: lba=259 blocks=1 anchor=None origin=None playback=false candidate=false ready=0 zero_fill=0 outcome=Completed committed=false elapsed_ms=0
+qual-read: lba=259 blocks=1 anchor=None origin=None playback=false candidate=false ready=0 zero_fill=0 outcome=Completed committed=false elapsed_ms=0
+test usb::tests::zz_trace_harness ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 158 filtered out; finished in 2.10s

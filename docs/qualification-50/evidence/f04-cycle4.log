@@ -1,0 +1,12 @@
+# F04 cycle 4 (candidat 0ff62a2) : FAIL
+# Observation opérateur : après STOP puis 60 s et un seul PLAY : « ca n'a pas fonctionner ! pas de son »
+# Heures = réception par le poste hôte (UTC), pas l'émission ; relevé arrêté : 17:53:22
+# Pertes ou coupure de capture signalées : 0
+17:49:40 INFO - stream: stream: live=21929184 consumed=21863840 lead=65344
+17:49:40 INFO - stream: stream: live=23832192 consumed=23772576 lead=59616
+17:49:53 INFO - stream: stream: consumer inactive, refreshing live window
+17:50:55 INFO - stream: stream: live=25837440 consumed=24124832 lead=1712608
+17:51:00 INFO - stream: stream: REBASE on explicit head retry
+17:51:02 INFO - stream: stream: consumer inactive, refreshing live window
+17:51:39 INFO - stream: stream: live=27938592 consumed=26493696 lead=1444896
+17:52:56 INFO - stream: stream: live=29752896 consumed=26493696 lead=3259200

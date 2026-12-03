@@ -1,0 +1,7 @@
+# F04 cycle 3 (candidat 0ff62a2) : PASS
+# Observation opérateur : après STOP puis 60 s et un seul PLAY : « ok » (consigne : son revenu et stable 30 s)
+# Heures = réception par le poste hôte (UTC), pas l'émission ; relevé arrêté : 17:49:08
+# Pertes ou coupure de capture signalées : 0
+17:47:20 INFO - stream: stream: consumer inactive, refreshing live window
+17:47:39 INFO - stream: stream: live=19954944 consumed=19196288 lead=758656
+17:48:30 INFO - stream: stream: REBASE on explicit head retry

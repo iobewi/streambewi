@@ -1,0 +1,9 @@
+# F04 cycle 2 (candidat 0ff62a2) : PASS
+# Observation opérateur : après STOP puis 60 s et un seul PLAY : « le son est ok ! »
+# Heures = réception par le poste hôte (UTC), pas l'émission ; relevé arrêté : 17:47:01
+# Pertes ou coupure de capture signalées : 0
+17:45:24 INFO - stream: stream: live=14060064 consumed=13990400 lead=69664
+17:45:24 INFO - stream: stream: consumer inactive, refreshing live window
+17:45:39 INFO - stream: stream: live=15986208 consumed=14251008 lead=1735200
+17:46:58 INFO - stream: stream: REBASE on explicit head retry
+17:46:58 INFO - stream: stream: live=17913216 consumed=17834880 lead=78336

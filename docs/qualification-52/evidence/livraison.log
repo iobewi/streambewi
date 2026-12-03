@@ -1,0 +1,16 @@
+15:40:49 control acquired, mode console
+15:40:49 UART capture open before delivery: retained history 5386 bytes
+15:41:09 live capture before delivery 0 bytes
+15:41:10 chip esp32s3 flash 16777216 mode loader MAC matches: True
+15:41:11 partition table {'config': (1, 64, '0x9000', '0x40000'), 'factory': (0, 0, '0x50000', '0x180000')} equal to reference bytes: True
+15:43:05 installed app (1292560 B) 176b93c2a8d4e18bd1f5311fb05371f6811beef2466b9e683be369c1162e8993
+15:43:05 plan {"images": [{"address": 327680, "size": 1360560, "sha256": "2e0d4bfcbc7d49f758e547e00b7bc4fae943894f8db2136b469524688be233cc"}]}
+15:43:05 WRITE start
+15:46:15 WRITE done in 190s state Terminée
+15:48:16 READBACK app 2e0d4bfcbc7d49f758e547e00b7bc4fae943894f8db2136b469524688be233cc
+15:48:16 partition table unchanged: True
+15:48:16 DELIVERY PASS; single restart = return_console
+15:48:16 return_console done, mode console - campaign capture, limit 59 min
+16:03:41 UART capture end
+16:03:41 control released
+exit 0

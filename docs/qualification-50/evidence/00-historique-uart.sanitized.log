@@ -1,0 +1,649 @@
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x1 (POWERON),boot:0x8 (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x3fce2820,len:0x13b0
+load:0x403c8700,len:0xd74
+load:0x403cb700,len:0x2ef8
+entry 0x403c88f4
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x1 (POWERON),boot:0x8 (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x3fce2820,len:0x13b0
+load:0x403c8700,len:0xd74
+load:0x403cb700,len:0x2ef8
+entry 0x403c88f4
+I (29) boot: ESP-IDF v6.1-829-g9a97f6c54ec 2nd stage bootloader
+I (29) boot: chip revision: v0.2
+I (30) boot.esp32s3: Boot SPI Speed : 40MHz
+I (30) boot.esp32s3: SPI Mode       : DIO
+I (34) boot.esp32s3: SPI Flash Size : 4MB
+I (38) boot: Partition Table:
+I (40) boot: ## Label            Usage          Type ST Offset   Length
+I (47) boot:  0 config           Unknown data     01 40 00009000 00040000
+I (53) boot:  1 factory          factory app      00 00 00050000 00180000
+I (60) esp_image: segment 0: paddr=00050020 vaddr=3c000020 size=2cd60h (183648) map
+I (114) esp_image: segment 1: paddr=0007cd88 vaddr=3fc928a0 size=03290h ( 12944) load
+I (118) esp_image: segment 2: paddr=00080020 vaddr=42030020 size=dbe48h (900680) map
+I (344) esp_image: segment 3: paddr=0015be70 vaddr=3fc95b30 size=18adch (101084) load
+I (378) esp_image: segment 4: paddr=00174954 vaddr=40378000 size=0a8a0h ( 43168) load
+I (401) boot: Loaded app from partition at offset 0x50000
+INFO - streambewi::usb: provisioning: CONFIGURED
+INFO - streambewi::usb: stream: waiting for the prebuffer written=0 consumed=0
+INFO - streambewi::status: status: LED blue blinking slowly (state rev 8)
+INFO - streambewi::provisioning: wifi: ready
+INFO - streambewi::stream: net: got IP <ip>/24
+INFO - streambewi::stream: stream: connecting attempt=1 to http://icecast.radiofrance.fr
+INFO - streambewi::status: status: LED green pulsing (state rev 10)
+INFO - streambewi::stream: stream: HTTP status=200 content_length=None chunked=true
+INFO - streambewi::stream: stream: fresh prebuffer accepted, ready
+INFO - streambewi::stream: stream: live=66432 consumed=0 lead=66432
+INFO - streambewi::status: status: LED green steady (state rev 12)
+INFO - streambewi::usb: stream: prebuffer bytes=88704
+INFO - streambewi::usb: usb: enabling MSC for Metronic
+INFO - streambewi::stream: stream: session start live=107136
+INFO - streambewi::stream: stream: live=1024128 consumed=943872 lead=80256
+INFO - streambewi::stream: stream: live=1987968 consumed=1907456 lead=80512
+INFO - streambewi::stream: stream: live=2949504 consumed=2868992 lead=80512
+INFO - streambewi::stream: stream: live=3911808 consumed=3831552 lead=80256
+INFO - streambewi::stream: stream: live=4876032 consumed=4795648 lead=80384
+INFO - streambewi::stream: stream: live=5836800 consumed=5756672 lead=80128
+INFO - streambewi::stream: stream: live=6799488 consumed=6719232 lead=80256
+INFO - streambewi::stream: stream: live=7763712 consumed=7683328 lead=80384
+INFO - streambewi::stream: stream: live=8724864 consumed=8644352 lead=80512
+INFO - streambewi::stream: stream: live=9688320 consumed=9607936 lead=80384
+INFO - streambewi::stream: stream: live=10650624 consumed=10570496 lead=80128
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x1 (POWERON),boot:0x8 (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x3fce2820,len:0x13b0
+load:0x403c8700,len:0xd74
+load:0x403cb700,len:0x2ef8
+entry 0x403c88f4
+I (29) boot: ESP-IDF v6.1-829-g9a97f6c54ec 2nd stage bootloader
+I (29) boot: chip revision: v0.2
+I (30) boot.esp32s3: Boot SPI Speed : 40MHz
+I (30) boot.esp32s3: SPI Mode       : DIO
+I (34) boot.esp32s3: SPI Flash Size : 4MB
+I (38) boot: Partition Table:
+I (40) boot: ## Label            Usage          Type ST Offset   Length
+I (47) boot:  0 config           Unknown data     01 40 00009000 00040000
+I (53) boot:  1 factory          factory app      00 00 00050000 00180000
+I (60) esp_image: segment 0: paddr=00050020 vaddr=3c000020 size=2cd60h (183648) map
+I (114) esp_image: segment 1: paddr=0007cd88 vaddr=3fc928a0 size=03290h ( 12944) load
+I (118) esp_image: segment 2: paddr=00080020 vaddr=42030020 size=dbe48h (900680) map
+I (344) esp_image: segment 3: paddr=0015be70 vaddr=3fc95b30 size=18adch (101084) load
+I (378) esp_image: segment 4: paddr=00174954 vaddr=40378000 size=0a8a0h ( 43168) load
+I (401) boot: Loaded app from partition at offset 0x50000
+INFO - streambewi::usb: provisioning: CONFIGURED
+INFO - streambewi::usb: stream: waiting for the prebuffer written=0 consumed=0
+INFO - streambewi::status: status: LED blue blinking slowly (state rev 8)
+INFO - streambewi::usb: stream: waiting for the prebuffer written=0 consumed=0
+INFO - streambewi::provisioning: wifi: ready
+INFO - streambewi::stream: net: got IP <ip>/24
+INFO - streambewi::stream: stream: connecting attempt=1 to http://icecast.radiofrance.fr
+INFO - streambewi::status: status: LED green pulsing (state rev 10)
+INFO - streambewi::stream: stream: HTTP status=200 content_length=None chunked=true
+INFO - streambewi::stream: stream: fresh prebuffer accepted, ready
+INFO - streambewi::stream: stream: live=66432 consumed=0 lead=66432
+INFO - streambewi::status: status: LED green steady (state rev 12)
+INFO - streambewi::usb: stream: prebuffer bytes=82560
+INFO - streambewi::usb: usb: enabling MSC for Metronic
+INFO - streambewi::stream: stream: session start live=103296
+INFO - streambewi::stream: stream: live=1025664 consumed=945280 lead=80384
+INFO - streambewi::stream: stream: live=1988352 consumed=1907840 lead=80512
+INFO - streambewi::stream: stream: live=2950272 consumed=2869888 lead=80384
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x1 (POWERON),boot:0x8 (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x3fce2820,len:0x13b0
+load:0x403c8700,len:0xd74
+load:0x403cb700,len:0x2ef8
+entry 0x403c88f4
+I (29) boot: ESP-IDF v6.1-829-g9a97f6c54ec 2nd stage bootloader
+I (29) boot: chip revision: v0.2
+I (30) boot.esp32s3: Boot SPI Speed : 40MHz
+I (30) boot.esp32s3: SPI Mode       : DIO
+I (34) boot.esp32s3: SPI Flash Size : 4MB
+I (38) boot: Partition Table:
+I (40) boot: ## Label            Usage          Type ST Offset   Length
+I (47) boot:  0 config           Unknown data     01 40 00009000 00040000
+I (53) boot:  1 factory          factory app      00 00 00050000 00180000
+I (60) esp_image: segment 0: paddr=00050020 vaddr=3c000020 size=2f890h (194704) map
+I (120) esp_image: segment 1: paddr=0007f8b8 vaddr=3fc92ab0 size=00760h (  1888) load
+I (121) esp_image: segment 2: paddr=00080020 vaddr=42030020 size=e2870h (927856) map
+I (357) esp_image: segment 3: paddr=00162898 vaddr=3fc93210 size=1baach (113324) load
+I (394) esp_image: segment 4: paddr=0017e34c vaddr=40378000 size=0aab0h ( 43696) load
+I (418) boot: Loaded app from partition at offset 0x50000
+INFO - streambewi::usb: provisioning: CONFIGURED
+INFO - streambewi::usb: stream: waiting for the prebuffer written=0 consumed=0
+INFO - streambewi::status: status: LED blue blinking slowly (state rev 8)
+INFO - streambewi::provisioning: wifi: ready
+INFO - streambewi::stream: net: got IP <ip>/24
+INFO - streambewi::stream: stream: connecting attempt=1 to http://icecast.radiofrance.fr
+INFO - streambewi::status: status: LED green pulsing (state rev 10)
+INFO - streambewi::stream: stream: HTTP status=200 content_length=None chunked=true
+INFO - streambewi::stream: stream: fresh prebuffer accepted, ready
+INFO - streambewi::stream: stream: live=66432 consumed=0 lead=66432
+INFO - streambewi::status: status: LED green steady (state rev 12)
+INFO - streambewi::usb: stream: prebuffer bytes=84864
+INFO - streambewi::usb: usb: enabling MSC for Metronic
+INFO - streambewi::usb: usb: enabled=true
+INFO - streambewi::usb: usb: suspended=true
+INFO - streambewi::usb: usb: suspended=false
+INFO - streambewi::usb: usb: bus reset
+INFO - streambewi::usb: usb: addressed=2
+INFO - streambewi::usb: usb: configured=true
+INFO - streambewi::stream: stream: session start live=107136
+INFO - streambewi::stream: stream: live=1020672 consumed=940288 lead=80384
+INFO - streambewi::stream: stream: live=1982592 consumed=1902336 lead=80256
+INFO - streambewi::stream: stream: live=2945280 consumed=2864896 lead=80384
+INFO - streambewi::stream: stream: live=3907968 consumed=3827456 lead=80512
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x1 (POWERON),boot:0x8 (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x3fce2820,len:0x13b0
+load:0x403c8700,len:0xd74
+load:0x403cb700,len:0x2ef8
+entry 0x403c88f4
+I (29) boot: ESP-IDF v6.1-829-g9a97f6c54ec 2nd stage bootloader
+I (29) boot: chip revision: v0.2
+I (30) boot.esp32s3: Boot SPI Speed : 40MHz
+I (30) boot.esp32s3: SPI Mode       : DIO
+I (34) boot.esp32s3: SPI Flash Size : 4MB
+I (38) boot: Partition Table:
+I (40) boot: ## Label            Usage          Type ST Offset   Length
+I (47) boot:  0 config           Unknown data     01 40 00009000 00040000
+I (53) boot:  1 factory          factory app      00 00 00050000 00180000
+I (60) esp_image: segment 0: paddr=00050020 vaddr=3c000020 size=2f890h (194704) map
+I (116) esp_image: segment 1: paddr=0007f8b8 vaddr=3fc92ab0 size=00760h (  1888) load
+I (117) esp_image: segment 2: paddr=00080020 vaddr=42030020 size=e2870h (927856) map
+I (354) esp_image: segment 3: paddr=00162898 vaddr=3fc93210 size=1baach (113324) load
+I (391) esp_image: segment 4: paddr=0017e34c vaddr=40378000 size=0aab0h ( 43696) load
+I (414) boot: Loaded app from partition at offset 0x50000
+INFO - streambewi::usb: provisioning: CONFIGURED
+INFO - streambewi::usb: stream: waiting for the prebuffer written=0 consumed=0
+INFO - streambewi::status: status: LED blue blinking slowly (state rev 8)
+INFO - streambewi::usb: stream: waiting for the prebuffer written=0 consumed=0
+INFO - streambewi::provisioning: wifi: ready
+INFO - streambewi::stream: net: got IP <ip>/24
+INFO - streambewi::stream: stream: connecting attempt=1 to http://icecast.radiofrance.fr
+INFO - streambewi::status: status: LED green pulsing (state rev 10)
+INFO - streambewi::stream: stream: HTTP status=200 content_length=None chunked=true
+INFO - streambewi::stream: stream: fresh prebuffer accepted, ready
+INFO - streambewi::stream: stream: live=66432 consumed=0 lead=66432
+INFO - streambewi::status: status: LED green steady (state rev 12)
+INFO - streambewi::usb: stream: prebuffer bytes=76416
+INFO - streambewi::usb: usb: enabling MSC for Metronic
+INFO - streambewi::usb: usb: enabled=true
+INFO - streambewi::usb: usb: suspended=true
+INFO - streambewi::usb: usb: suspended=false
+INFO - streambewi::usb: usb: bus reset
+INFO - streambewi::usb: usb: addressed=2
+INFO - streambewi::usb: usb: configured=true
+INFO - streambewi::stream: stream: session start live=111360
+INFO - streambewi::stream: stream: live=1027968 consumed=947712 lead=80256
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x1 (POWERON),boot:0x8 (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x3fce2820,len:0x13b0
+load:0x403c8700,len:0xd74
+load:0x403cb700,len:0x2ef8
+entry 0x403c88f4
+I (29) boot: ESP-IDF v6.1-829-g9a97f6c54ec 2nd stage bootloader
+I (29) boot: chip revision: v0.2
+I (30) boot.esp32s3: Boot SPI Speed : 40MHz
+I (30) boot.esp32s3: SPI Mode       : DIO
+I (34) boot.esp32s3: SPI Flash Size : 4MB
+I (38) boot: Partition Table:
+I (40) boot: ## Label            Usage          Type ST Offset   Length
+I (47) boot:  0 config           Unknown data     01 40 00009000 00040000
+I (53) boot:  1 factory          factory app      00 00 00050000 00180000
+I (60) esp_image: segment 0: paddr=00050020 vaddr=3c000020 size=2f890h (194704) map
+I (116) esp_image: segment 1: paddr=0007f8b8 vaddr=3fc92ab0 size=00760h (  1888) load
+I (117) esp_image: segment 2: paddr=00080020 vaddr=42030020 size=e2870h (927856) map
+I (354) esp_image: segment 3: paddr=00162898 vaddr=3fc93210 size=1baach (113324) load
+I (391) esp_image: segment 4: paddr=0017e34c vaddr=40378000 size=0aab0h ( 43696) load
+I (414) boot: Loaded app from partition at offset 0x50000
+INFO - streambewi::usb: provisioning: CONFIGURED
+INFO - streambewi::usb: stream: waiting for the prebuffer written=0 consumed=0
+INFO - streambewi::status: status: LED blue blinking slowly (state rev 8)
+INFO - streambewi::provisioning: wifi: ready
+INFO - streambewi::stream: net: got IP <ip>/24
+INFO - streambewi::stream: stream: connecting attempt=1 to http://icecast.radiofrance.fr
+INFO - streambewi::status: status: LED green pulsing (state rev 10)
+INFO - streambewi::stream: stream: HTTP status=200 content_length=None chunked=true
+INFO - streambewi::stream: stream: fresh prebuffer accepted, ready
+INFO - streambewi::stream: stream: live=66432 consumed=0 lead=66432
+INFO - streambewi::status: status: LED green steady (state rev 12)
+INFO - streambewi::usb: stream: prebuffer bytes=86784
+INFO - streambewi::usb: usb: enabling MSC for Metronic
+INFO - streambewi::usb: usb: enabled=true
+INFO - streambewi::usb: usb: suspended=true
+INFO - streambewi::usb: usb: suspended=false
+INFO - streambewi::usb: usb: bus reset
+INFO - streambewi::usb: usb: addressed=2
+INFO - streambewi::usb: usb: configured=true
+INFO - streambewi::stream: stream: session start live=109440
+INFO - streambewi::stream: stream: live=1017984 consumed=937600 lead=80384
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x1 (POWERON),boot:0x8 (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x3fce2820,len:0x13b0
+load:0x403c8700,len:0xd74
+load:0x403cb700,len:0x2ef8
+entry 0x403c88f4
+I (29) boot: ESP-IDF v6.1-829-g9a97f6c54ec 2nd stage bootloader
+I (29) boot: chip revision: v0.2
+I (30) boot.esp32s3: Boot SPI Speed : 40MHz
+I (30) boot.esp32s3: SPI Mode       : DIO
+I (34) boot.esp32s3: SPI Flash Size : 4MB
+I (38) boot: Partition Table:
+I (40) boot: ## Label            Usage          Type ST Offset   Length
+I (47) boot:  0 config           Unknown data     01 40 00009000 00040000
+I (53) boot:  1 factory          factory app      00 00 00050000 00180000
+I (60) esp_image: segment 0: paddr=00050020 vaddr=3c000020 size=2f890h (194704) map
+I (116) esp_image: segment 1: paddr=0007f8b8 vaddr=3fc92ab0 size=00760h (  1888) load
+I (117) esp_image: segment 2: paddr=00080020 vaddr=42030020 size=e2870h (927856) map
+I (354) esp_image: segment 3: paddr=00162898 vaddr=3fc93210 size=1baach (113324) load
+I (391) esp_image: segment 4: paddr=0017e34c vaddr=40378000 size=0aab0h ( 43696) load
+I (414) boot: Loaded app from partition at offset 0x50000
+INFO - streambewi::usb: provisioning: CONFIGURED
+INFO - streambewi::usb: stream: waiting for the prebuffer written=0 consumed=0
+INFO - streambewi::status: status: LED blue blinking slowly (state rev 8)
+INFO - streambewi::usb: stream: waiting for the prebuffer written=0 consumed=0
+INFO - streambewi::provisioning: wifi: ready
+INFO - streambewi::stream: net: got IP <ip>/24
+INFO - streambewi::stream: stream: connecting attempt=1 to http://icecast.radiofrance.fr
+INFO - streambewi::status: status: LED green pulsing (state rev 10)
+INFO - streambewi::stream: stream: HTTP status=200 content_length=None chunked=true
+INFO - streambewi::stream: stream: fresh prebuffer accepted, ready
+INFO - streambewi::stream: stream: live=66432 consumed=0 lead=66432
+INFO - streambewi::status: status: LED green steady (state rev 12)
+INFO - streambewi::usb: stream: prebuffer bytes=91008
+INFO - streambewi::usb: usb: enabling MSC for Metronic
+INFO - streambewi::usb: usb: enabled=true
+INFO - streambewi::usb: usb: suspended=true
+INFO - streambewi::usb: usb: suspended=false
+INFO - streambewi::usb: usb: bus reset
+INFO - streambewi::usb: usb: addressed=2
+INFO - streambewi::usb: usb: configured=true
+INFO - streambewi::stream: stream: session start live=103296
+INFO - streambewi::stream: stream: live=1026432 consumed=945792 lead=80640
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x1 (POWERON),boot:0x8 (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x3fce2820,len:0x13b0
+load:0x403c8700,len:0xd74
+load:0x403cb700,len:0x2ef8
+entry 0x403c88f4
+I (29) boot: ESP-IDF v6.1-829-g9a97f6c54ec 2nd stage bootloader
+I (29) boot: chip revision: v0.2
+I (30) boot.esp32s3: Boot SPI Speed : 40MHz
+I (30) boot.esp32s3: SPI Mode       : DIO
+I (34) boot.esp32s3: SPI Flash Size : 4MB
+I (38) boot: Partition Table:
+I (40) boot: ## Label            Usage          Type ST Offset   Length
+I (47) boot:  0 config           Unknown data     01 40 00009000 00040000
+I (53) boot:  1 factory          factory app      00 00 00050000 00180000
+I (60) esp_image: segment 0: paddr=00050020 vaddr=3c000020 size=2f890h (194704) map
+I (116) esp_image: segment 1: paddr=0007f8b8 vaddr=3fc92ab0 size=00760h (  1888) load
+I (117) esp_image: segment 2: paddr=00080020 vaddr=42030020 size=e2870h (927856) map
+I (354) esp_image: segment 3: paddr=00162898 vaddr=3fc93210 size=1baach (113324) load
+I (391) esp_image: segment 4: paddr=0017e34c vaddr=40378000 size=0aab0h ( 43696) load
+I (414) boot: Loaded app from partition at offset 0x50000
+INFO - streambewi::usb: provisioning: CONFIGURED
+INFO - streambewi::usb: stream: waiting for the prebuffer written=0 consumed=0
+INFO - streambewi::status: status: LED blue blinking slowly (state rev 8)
+INFO - streambewi::provisioning: wifi: ready
+INFO - streambewi::stream: net: got IP <ip>/24
+INFO - streambewi::stream: stream: connecting attempt=1 to http://icecast.radiofrance.fr
+INFO - streambewi::status: status: LED green pulsing (state rev 10)
+INFO - streambewi::stream: stream: HTTP status=200 content_length=None chunked=true
+INFO - streambewi::stream: stream: fresh prebuffer accepted, ready
+INFO - streambewi::stream: stream: live=66432 consumed=0 lead=66432
+INFO - streambewi::status: status: LED green steady (state rev 12)
+INFO - streambewi::usb: stream: prebuffer bytes=91008
+INFO - streambewi::usb: usb: enabling MSC for Metronic
+INFO - streambewi::usb: usb: enabled=true
+INFO - streambewi::usb: usb: suspended=true
+INFO - streambewi::usb: usb: suspended=false
+INFO - streambewi::usb: usb: bus reset
+INFO - streambewi::usb: usb: addressed=2
+INFO - streambewi::usb: usb: configured=true
+INFO - streambewi::stream: stream: session start live=109440
+INFO - streambewi::stream: stream: live=1025280 consumed=944768 lead=80512
+INFO - streambewi::stream: stream: live=1985280 consumed=1904768 lead=80512
+INFO - streambewi::stream: stream: live=2947200 consumed=2866816 lead=80384
+INFO - streambewi::stream: stream: live=3910272 consumed=3829888 lead=80384
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x1 (POWERON),boot:0x8 (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x3fce2820,len:0x13b0
+load:0x403c8700,len:0xd74
+load:0x403cb700,len:0x2ef8
+entry 0x403c88f4
+I (29) boot: ESP-IDF v6.1-829-g9a97f6c54ec 2nd stage bootloader
+I (29) boot: chip revision: v0.2
+I (30) boot.esp32s3: Boot SPI Speed : 40MHz
+I (30) boot.esp32s3: SPI Mode       : DIO
+I (34) boot.esp32s3: SPI Flash Size : 4MB
+I (38) boot: Partition Table:
+I (40) boot: ## Label            Usage          Type ST Offset   Length
+I (47) boot:  0 config           Unknown data     01 40 00009000 00040000
+I (53) boot:  1 factory          factory app      00 00 00050000 00180000
+I (60) esp_image: segment 0: paddr=00050020 vaddr=3c000020 size=2f890h (194704) map
+I (116) esp_image: segment 1: paddr=0007f8b8 vaddr=3fc92ab0 size=00760h (  1888) load
+I (117) esp_image: segment 2: paddr=00080020 vaddr=42030020 size=e2870h (927856) map
+I (354) esp_image: segment 3: paddr=00162898 vaddr=3fc93210 size=1baach (113324) load
+I (391) esp_image: segment 4: paddr=0017e34c vaddr=40378000 size=0aab0h ( 43696) load
+I (414) boot: Loaded app from partition at offset 0x50000
+INFO - streambewi::usb: provisioning: CONFIGURED
+INFO - streambewi::usb: stream: waiting for the prebuffer written=0 consumed=0
+INFO - streambewi::status: status: LED blue blinking slowly (state rev 8)
+INFO - streambewi::provisioning: wifi: ready
+INFO - streambewi::stream: net: got IP <ip>/24
+INFO - streambewi::stream: stream: connecting attempt=1 to http://icecast.radiofrance.fr
+INFO - streambewi::status: status: LED green pulsing (state rev 10)
+INFO - streambewi::stream: stream: HTTP status=200 content_length=None chunked=true
+INFO - streambewi::stream: stream: fresh prebuffer accepted, ready
+INFO - streambewi::stream: stream: live=66432 consumed=0 lead=66432
+INFO - streambewi::status: status: LED green steady (state rev 12)
+INFO - streambewi::usb: stream: prebuffer bytes=84864
+INFO - streambewi::usb: usb: enabling MSC for Metronic
+INFO - streambewi::usb: usb: enabled=true
+INFO - streambewi::usb: usb: suspended=true
+INFO - streambewi::usb: usb: suspended=false
+INFO - streambewi::usb: usb: bus reset
+INFO - streambewi::usb: usb: addressed=2
+INFO - streambewi::usb: usb: configured=true
+INFO - streambewi::stream: stream: session start live=100992
+INFO - streambewi::stream: stream: live=1022208 consumed=941824 lead=80384
+INFO - streambewi::stream: stream: live=1984896 consumed=1904384 lead=80512
+INFO - streambewi::stream: stream: live=2947200 consumed=2866944 lead=80256
+INFO - streambewi::stream: stream: live=3909888 consumed=3829504 lead=80384
+INFO - streambewi::stream: station: switching, disk off the bus (live=4847616)
+INFO - streambewi::status: status: LED green pulsing (state rev 15)
+INFO - streambewi::stream: station: selection persisted=true in 215 ms
+INFO - streambewi::stream: stream: connecting attempt=2 to https://icecast.walmradio.com:8443
+INFO - streambewi::stream: stream: HTTP status=200 content_length=None chunked=true
+INFO - streambewi::stream: stream: fresh prebuffer accepted, ready
+INFO - streambewi::status: status: LED green steady (state rev 18)
+INFO - streambewi::stream: station: disk back after 3501 ms (live=4921440)
+INFO - streambewi::usb: usb: suspended=true
+INFO - streambewi::usb: usb: suspended=false
+INFO - streambewi::stream: stream: session end consumed=0 live=4921440
+INFO - streambewi::usb: usb: bus reset
+INFO - streambewi::usb: usb: addressed=2
+INFO - streambewi::usb: usb: configured=true
+INFO - streambewi::stream: stream: session start live=4927008
+INFO - streambewi::stream: stream: consumer inactive, refreshing live window
+INFO - streambewi::stream: stream: live=7190880 consumed=4863168 lead=2327712
+INFO - streambewi::stream: stream: live=9224160 consumed=4863168 lead=4360992
+INFO - streambewi::stream: stream: live=11196480 consumed=4863168 lead=6333312
+INFO - streambewi::stream: stream: live=13156512 consumed=4863168 lead=8293344
+INFO - streambewi::stream: stream: REBASE on explicit head retry
+INFO - streambewi::stream: stream: live=15067872 consumed=14992192 lead=75680
+INFO - streambewi::stream: stream: live=17049888 consumed=16975680 lead=74208
+INFO - streambewi::stream: stream: live=18896640 consumed=18827072 lead=69568
+INFO - streambewi::stream: stream: live=20813856 consumed=20739904 lead=73952
+INFO - streambewi::stream: stream: live=22824864 consumed=22744896 lead=79968
+INFO - streambewi::stream: stream: consumer inactive, refreshing live window
+INFO - streambewi::stream: stream: live=24804480 consumed=23660352 lead=1144128
+INFO - streambewi::stream: stream: REBASE on explicit head retry
+INFO - streambewi::stream: stream: consumer inactive, refreshing live window
+INFO - streambewi::stream: stream: live=26705280 consumed=26047104 lead=658176
+INFO - streambewi::stream: stream: live=28660704 consumed=26047104 lead=2613600
+INFO - streambewi::stream: stream: REBASE on explicit head retry
+INFO - streambewi::stream: stream: consumer inactive, refreshing live window
+INFO - streambewi::stream: stream: REBASE on explicit head retry
+INFO - streambewi::stream: stream: live=30592512 consumed=30526112 lead=66400
+INFO - streambewi::stream: stream: live=32474784 consumed=32394400 lead=80384
+INFO - streambewi::stream: stream: live=34420128 consumed=34340000 lead=80128
+INFO - streambewi::stream: stream: live=36373728 consumed=36293280 lead=80448
+INFO - streambewi::stream: stream: live=38340096 consumed=38259872 lead=80224
+INFO - streambewi::stream: stream: live=40192656 consumed=40112288 lead=80368
+INFO - streambewi::stream: stream: live=42174096 consumed=42094240 lead=79856
+INFO - streambewi::stream: stream: live=44215536 consumed=44135072 lead=80464
+INFO - streambewi::stream: stream: live=46237680 consumed=46157472 lead=80208
+INFO - streambewi::stream: stream: live=48252432 consumed=48172192 lead=80240
+INFO - streambewi::stream: stream: live=50257392 consumed=50176672 lead=80720
+INFO - streambewi::stream: stream: live=52313232 consumed=52232864 lead=80368
+INFO - streambewi::stream: stream: live=54374064 consumed=54293152 lead=80912
+INFO - streambewi::stream: stream: live=56428944 consumed=56348320 lead=80624
+INFO - streambewi::stream: stream: live=58498608 consumed=58418848 lead=79760
+INFO - streambewi::stream: stream: live=60472992 consumed=60392608 lead=80384
+INFO - streambewi::stream: stream: live=62355840 consumed=62275744 lead=80096
+INFO - streambewi::stream: stream: live=64250016 consumed=64170144 lead=79872
+INFO - streambewi::stream: stream: live=66144288 consumed=66063520 lead=80768
+INFO - streambewi::stream: stream: live=68037792 consumed=67957408 lead=80384
+INFO - streambewi::stream: stream: live=69942144 consumed=69862048 lead=80096
+INFO - streambewi::stream: stream: live=71898240 consumed=71817888 lead=80352
+INFO - streambewi::stream: stream: live=73856736 consumed=73776288 lead=80448
+INFO - streambewi::stream: stream: live=75800256 consumed=75719840 lead=80416
+INFO - streambewi::stream: stream: live=77799552 consumed=77719200 lead=80352
+INFO - streambewi::stream: stream: live=79832832 consumed=79752864 lead=79968
+INFO - streambewi::stream: stream: live=81811200 consumed=81730208 lead=80992
+INFO - streambewi::stream: stream: live=83643960 consumed=83563168 lead=80792
+INFO - streambewi::stream: stream: live=85431960 consumed=85351584 lead=80376
+INFO - streambewi::stream: stream: live=87262968 consumed=87183008 lead=79960
+INFO - streambewi::stream: stream: live=89254488 consumed=89174176 lead=80312
+INFO - streambewi::stream: stream: live=91268760 consumed=91187872 lead=80888
+INFO - streambewi::stream: stream: live=93197400 consumed=93117088 lead=80312
+INFO - streambewi::stream: stream: live=95042064 consumed=94961312 lead=80752
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x1 (POWERON),boot:0x8 (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x3fce2820,len:0x13b0
+load:0x403c8700,len:0xd74
+load:0x403cb700,len:0x2ef8
+entry 0x403c88f4
+I (29) boot: ESP-IDF v6.1-829-g9a97f6c54ec 2nd stage bootloader
+I (29) boot: chip revision: v0.2
+I (30) boot.esp32s3: Boot SPI Speed : 40MHz
+I (30) boot.esp32s3: SPI Mode       : DIO
+I (34) boot.esp32s3: SPI Flash Size : 4MB
+I (38) boot: Partition Table:
+I (40) boot: ## Label            Usage          Type ST Offset   Length
+I (47) boot:  0 config           Unknown data     01 40 00009000 00040000
+I (53) boot:  1 factory          factory app      00 00 00050000 00180000
+I (60) esp_image: segment 0: paddr=00050020 vaddr=3c000020 size=2f890h (194704) map
+I (116) esp_image: segment 1: paddr=0007f8b8 vaddr=3fc92ab0 size=00760h (  1888) load
+I (122) esp_image: segment 2: paddr=00080020 vaddr=42030020 size=e2bach (928684) map
+I (356) esp_image: segment 3: paddr=00162bd4 vaddr=3fc93210 size=1baach (113324) load
+I (393) esp_image: segment 4: paddr=0017e688 vaddr=40378000 size=0aab0h ( 43696) load
+I (417) boot: Loaded app from partition at offset 0x50000
+INFO - streambewi::usb: provisioning: CONFIGURED
+INFO - streambewi::usb: stream: waiting for the prebuffer written=0 consumed=0
+INFO - streambewi::status: status: LED blue blinking slowly (state rev 8)
+INFO - streambewi::provisioning: wifi: ready
+INFO - streambewi::stream: net: got IP <ip>/24
+INFO - streambewi::stream: stream: connecting attempt=1 to https://icecast.walmradio.com:8443
+INFO - streambewi::stream: stream: tls connect to https://icecast.walmradio.com:8443 failed: clock not synchronized yet (SNTP) (failure 1)
+INFO - streambewi::status: status: LED green pulsing (state rev 11)
+INFO - streambewi::stream: stream: connecting attempt=2 to https://icecast.walmradio.com:8443
+INFO - streambewi::stream: stream: HTTP status=200 content_length=None chunked=true
+INFO - streambewi::stream: stream: fresh prebuffer accepted, ready
+INFO - streambewi::stream: stream: live=67200 consumed=0 lead=67200
+INFO - streambewi::status: status: LED green steady (state rev 13)
+INFO - streambewi::usb: stream: prebuffer bytes=116640
+INFO - streambewi::usb: usb: enabling MSC for Metronic
+INFO - streambewi::usb: usb: enabled=true
+INFO - streambewi::usb: usb: suspended=true
+INFO - streambewi::usb: usb: suspended=false
+INFO - streambewi::usb: usb: bus reset
+INFO - streambewi::usb: usb: addressed=2
+INFO - streambewi::usb: usb: configured=true
+INFO - streambewi::stream: stream: session start live=163392
+INFO - streambewi::stream: stream: consumer inactive, refreshing live window
+INFO - streambewi::stream: stream: live=2337696 consumed=100320 lead=2237376
+INFO - streambewi::usb: usb: bus reset
+INFO - streambewi::stream: stream: session end consumed=0 live=3889728
+INFO - streambewi::usb: usb: suspended=true
+INFO - streambewi::usb: usb: suspended=false
+INFO - streambewi::usb: usb: bus reset
+INFO - streambewi::usb: usb: addressed=2
+INFO - streambewi::usb: usb: configured=true
+INFO - streambewi::stream: stream: session start live=4197216
+INFO - streambewi::stream: stream: live=4241088 consumed=4160288 lead=80800
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x1 (POWERON),boot:0x8 (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x3fce2820,len:0x13b0
+load:0x403c8700,len:0xd74
+load:0x403cb700,len:0x2ef8
+entry 0x403c88f4
+I (29) boot: ESP-IDF v6.1-829-g9a97f6c54ec 2nd stage bootloader
+I (29) boot: chip revision: v0.2
+I (30) boot.esp32s3: Boot SPI Speed : 40MHz
+I (30) boot.esp32s3: SPI Mode       : DIO
+I (34) boot.esp32s3: SPI Flash Size : 4MB
+I (38) boot: Partition Table:
+I (40) boot: ## Label            Usage          Type ST Offset   Length
+I (47) boot:  0 config           Unknown data     01 40 00009000 00040000
+I (53) boot:  1 factory          factory app      00 00 00050000 00180000
+I (60) esp_image: segment 0: paddr=00050020 vaddr=3c000020 size=2f890h (194704) map
+I (116) esp_image: segment 1: paddr=0007f8b8 vaddr=3fc92ab0 size=00760h (  1888) load
+I (122) esp_image: segment 2: paddr=00080020 vaddr=42030020 size=e2bach (928684) map
+I (356) esp_image: segment 3: paddr=00162bd4 vaddr=3fc93210 size=1baach (113324) load
+I (393) esp_image: segment 4: paddr=0017e688 vaddr=40378000 size=0aab0h ( 43696) load
+I (417) boot: Loaded app from partition at offset 0x50000
+INFO - streambewi::usb: provisioning: CONFIGURED
+INFO - streambewi::usb: stream: waiting for the prebuffer written=0 consumed=0
+INFO - streambewi::status: status: LED blue blinking slowly (state rev 8)
+INFO - streambewi::usb: stream: waiting for the prebuffer written=0 consumed=0
+INFO - streambewi::provisioning: wifi: ready
+INFO - streambewi::stream: net: got IP <ip>/24
+INFO - streambewi::stream: stream: connecting attempt=1 to https://icecast.walmradio.com:8443
+INFO - streambewi::stream: stream: tls connect to https://icecast.walmradio.com:8443 failed: clock not synchronized yet (SNTP) (failure 1)
+INFO - streambewi::status: status: LED green pulsing (state rev 11)
+INFO - streambewi::stream: stream: connecting attempt=2 to https://icecast.walmradio.com:8443
+INFO - streambewi::stream: stream: HTTP status=200 content_length=None chunked=true
+INFO - streambewi::stream: stream: fresh prebuffer accepted, ready
+INFO - streambewi::stream: stream: live=66720 consumed=0 lead=66720
+INFO - streambewi::status: status: LED green steady (state rev 13)
+INFO - streambewi::usb: stream: prebuffer bytes=72864
+INFO - streambewi::usb: usb: enabling MSC for Metronic
+INFO - streambewi::usb: usb: enabled=true
+INFO - streambewi::usb: usb: suspended=true
+INFO - streambewi::usb: usb: suspended=false
+INFO - streambewi::usb: usb: bus reset
+INFO - streambewi::usb: usb: addressed=2
+INFO - streambewi::usb: usb: configured=true
+INFO - streambewi::stream: stream: session start live=154368
+INFO - streambewi::stream: stream: consumer inactive, refreshing live window
+INFO - streambewi::stream: stream: live=2416320 consumed=91200 lead=2325120
+INFO - streambewi::stream: stream: REBASE on explicit head retry
+INFO - streambewi::stream: stream: REBASE on read of sector 0 base Some(3653408) -> Some(4071200) live=4136736
+INFO - streambewi::stream: stream: consumer inactive, refreshing live window
+INFO - streambewi::stream: stream: live=4377312 consumed=4137376 lead=239936
+INFO - streambewi::stream: stream: REBASE on explicit head retry
+INFO - streambewi::stream: stream: REBASE on explicit head retry
+INFO - streambewi::stream: stream: live=6398688 consumed=6327872 lead=70816
+INFO - streambewi::stream: stream: live=8160144 consumed=8105536 lead=54608
+INFO - streambewi::stream: stream: live=9903024 consumed=9833536 lead=69488
+INFO - streambewi::stream: stream: REBASE on read of sector 0 base Some(4733600) -> Some(10549520) live=10615056
+INFO - streambewi::stream: stream: consumer inactive, refreshing live window
+INFO - streambewi::stream: stream: REBASE on explicit head retry
+INFO - streambewi::stream: stream: consumer inactive, refreshing live window
+INFO - streambewi::stream: stream: REBASE on explicit head retry
+INFO - streambewi::stream: stream: consumer inactive, refreshing live window
+INFO - streambewi::stream: stream: REBASE on explicit head retry
+INFO - streambewi::stream: stream: live=11898768 consumed=10890768 lead=1008000
+INFO - streambewi::stream: stream: live=13946928 consumed=10890768 lead=3056160
+INFO - streambewi::stream: stream: REBASE on explicit head retry
+INFO - streambewi::stream: stream: live=15726384 consumed=14170128 lead=1556256
+INFO - streambewi::stream: stream: live=17530992 consumed=14170128 lead=3360864
+INFO - streambewi::stream: stream: live=19585104 consumed=14170128 lead=5414976
+INFO - streambewi::stream: stream: live=21534576 consumed=14170128 lead=7364448
+INFO - streambewi::stream: stream: live=23427192 consumed=14170128 lead=9257064
+INFO - streambewi::stream: stream: live=25358232 consumed=14170128 lead=11188104
+INFO - streambewi::stream: stream: live=27303864 consumed=14170128 lead=13133736
+INFO - streambewi::stream: stream: live=29267640 consumed=14170128 lead=15097512
+INFO - streambewi::usb: usb: bus reset
+INFO - streambewi::stream: stream: session end consumed=0 live=30261336
+INFO - streambewi::usb: usb: suspended=true
+INFO - streambewi::usb: usb: suspended=false
+INFO - streambewi::usb: usb: bus reset
+INFO - streambewi::usb: usb: addressed=2
+INFO - streambewi::usb: usb: configured=true
+INFO - streambewi::stream: stream: session start live=30420696
+INFO - streambewi::stream: stream: live=31247352 consumed=31166712 lead=80640
+INFO - streambewi::stream: stream: live=33224376 consumed=33143544 lead=80832
+INFO - streambewi::stream: stream: live=35160264 consumed=35079928 lead=80336
+INFO - streambewi::stream: stream: live=37116648 consumed=37036280 lead=80368
+INFO - streambewi::stream: stream: live=39098568 consumed=39018744 lead=79824
+INFO - streambewi::stream: stream: live=41081640 consumed=41001208 lead=80432
+INFO - streambewi::stream: stream: live=42983304 consumed=42902776 lead=80528
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x1 (POWERON),boot:0x8 (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x3fce2820,len:0x13b0
+load:0x403c8700,len:0xd74
+load:0x403cb700,len:0x2ef8
+entry 0x403c88f4
+I (29) boot: ESP-IDF v6.1-829-g9a97f6c54ec 2nd stage bootloader
+I (29) boot: chip revision: v0.2
+I (30) boot.esp32s3: Boot SPI Speed : 40MHz
+I (30) boot.esp32s3: SPI Mode       : DIO
+I (34) boot.esp32s3: SPI Flash Size : 4MB
+I (38) boot: Partition Table:
+I (40) boot: ## Label            Usage          Type ST Offset   Length
+I (47) boot:  0 config           Unknown data     01 40 00009000 00040000
+I (53) boot:  1 factory          factory app      00 00 00050000 00180000
+I (60) esp_image: segment 0: paddr=00050020 vaddr=3c000020 size=2f890h (194704) map
+I (116) esp_image: segment 1: paddr=0007f8b8 vaddr=3fc92ab0 size=00760h (  1888) load
+I (122) esp_image: segment 2: paddr=00080020 vaddr=42030020 size=e2bc4h (928708) map
+I (356) esp_image: segment 3: paddr=00162bec vaddr=3fc93210 size=1baach (113324) load
+I (393) esp_image: segment 4: paddr=0017e6a0 vaddr=40378000 size=0aab0h ( 43696) load
+I (417) boot: Loaded app from partition at offset 0x50000
+INFO - streambewi::usb: provisioning: CONFIGURED
+INFO - streambewi::usb: stream: waiting for the prebuffer written=0 consumed=0
+INFO - streambewi::status: status: LED blue blinking slowly (state rev 8)
+INFO - streambewi::provisioning: wifi: ready
+INFO - streambewi::stream: net: got IP <ip>/24
+INFO - streambewi::stream: stream: connecting attempt=1 to https://icecast.walmradio.com:8443
+INFO - streambewi::stream: stream: tls connect to https://icecast.walmradio.com:8443 failed: clock not synchronized yet (SNTP) (failure 1)
+INFO - streambewi::status: status: LED green pulsing (state rev 11)
+INFO - streambewi::stream: stream: connecting attempt=2 to https://icecast.walmradio.com:8443
+INFO - streambewi::stream: stream: HTTP status=200 content_length=None chunked=true
+INFO - streambewi::stream: stream: fresh prebuffer accepted, ready
+INFO - streambewi::stream: stream: live=66624 consumed=0 lead=66624
+INFO - streambewi::status: status: LED green steady (state rev 13)
+INFO - streambewi::usb: stream: prebuffer bytes=72288
+INFO - streambewi::usb: usb: enabling MSC for Metronic
+INFO - streambewi::usb: usb: enabled=true
+INFO - streambewi::usb: usb: suspended=true
+INFO - streambewi::usb: usb: suspended=false
+INFO - streambewi::usb: usb: bus reset
+INFO - streambewi::usb: usb: addressed=2
+INFO - streambewi::usb: usb: configured=true
+INFO - streambewi::stream: stream: session start live=103488
+INFO - streambewi::stream: stream: consumer inactive, refreshing live window
+INFO - streambewi::stream: stream: REBASE on read of sector 0 base Some(37952) -> Some(53408) live=118944
+INFO - streambewi::stream: stream: live=1994592 consumed=1914080 lead=80512
+INFO - streambewi::stream: stream: live=3955488 consumed=3875040 lead=80448
+INFO - streambewi::stream: stream: live=5925120 consumed=5844704 lead=80416

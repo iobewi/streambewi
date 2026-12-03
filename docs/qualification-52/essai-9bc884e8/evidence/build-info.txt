@@ -1,0 +1,11 @@
+source:            9bc884e8c26c12f88873a4c621cfca3b582be2aa  (features: board-devkitc-1,qual)
+rustc (esp):       rustc 1.97.0-nightly (8ea53bcd7 2026-07-08) (1.97.0.0)
+espflash:          espflash 4.7.0
+xtensa gcc:        xtensa-esp-elf-gcc (crosstool-NG esp-16.1.0_20260609) 16.1.0
+RUSTFLAGS:         -C force-frame-pointers  --remap-path-prefix=<copie-de-travail>=/src  --remap-path-prefix=/opt/cargo=/cargo  --remap-path-prefix=/opt/rustup/toolchains/esp=/sysroot
+SOURCE_DATE_EPOCH: 1796142765
+build:             cargo +esp build -p streambewi-esp32 --release --locked -Z build-std=core,alloc --target xtensa-esp32s3-none-elf --no-default-features --features board-devkitc-1,qual
+image:             python3 tools/package_image.py target/xtensa-esp32s3-none-elf/release/streambewi-esp32 <sortie>/streambewi-esp32s3.bin
+sha256:
+  e726e7d04162bc5e5acdfe035f5dcc14a7c25503ca7b1fc504eae02e960e5d4c  streambewi-esp32s3.bin
+  a61aa7de45000e53cbad103bef33549e0cb548b76affa349015767467b8fe795  streambewi-esp32s3.elf

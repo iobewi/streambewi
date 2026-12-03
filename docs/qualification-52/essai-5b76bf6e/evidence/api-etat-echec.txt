@@ -1,0 +1,1 @@
+17:39:58 API {'stream': 'ready', 'system': 'running', 'usb': 'ready', 'wifi': 'connected'} reading False selected 3 led 36

@@ -1,0 +1,233 @@
+# Console depuis le redémarrage. Préfixe = heure UTC de réception par le poste hôte (pas d'émission).
+15:48:16.910 ESP-ROM:esp32s3-20210327
+15:48:16.916 Build:Mar 27 2021
+15:48:16.916 rst:0x1 (POWERON),boot:0x8 (SPI_FAST_FLASH_BOOT)
+15:48:16.916 SPIWP:0xee
+15:48:16.916 mode:DIO, clock div:2
+15:48:16.916 load:0x3fce2820,len:0x13b0
+15:48:17.125 load:0x403c8700,len:0xd74
+15:48:17.125 load:0x403cb700,len:0x2ef8
+15:48:17.125 entry 0x403c88f4
+15:48:17.125 I (29) boot: ESP-IDF v6.1-829-g9a97f6c54ec 2nd stage bootloader
+15:48:17.125 I (29) boot: chip revision: v0.2
+15:48:17.125 I (30) boot.esp32s3: Boot SPI Speed : 40MHz
+15:48:17.125 I (30) boot.esp32s3: SPI Mode       : DIO
+15:48:17.125 I (34) boot.esp32s3: SPI Flash Size : 4MB
+15:48:17.125 I (38) boot: Partition Table:
+15:48:17.125 I (40) boot: ## Label            Usage          Type ST Offset   Length
+15:48:17.125 I (47) boot:  0 config           Unknown data     01 40 00009000 00040000
+15:48:17.125 I (53) boot:  1 factory          factory app      00 00 00050000 00180000
+15:48:17.125 I (60) esp_image: segment 0: paddr=00050020 vaddr=3c000020 size=3b2b8h (242360) map
+15:48:17.125 I (133) esp_image: segment 1: paddr=0008b2e0 vaddr=3fc92ba0 size=04d38h ( 19768) load
+15:48:17.125 I (144) esp_image: segment 2: paddr=00090020 vaddr=42040020 size=e5320h (938784) map
+15:48:17.338 I (380) esp_image: segment 3: paddr=00175348 vaddr=3fc978d8 size=1c394h (115604) load
+15:48:17.338 I (418) esp_image: segment 4: paddr=001916e4 vaddr=40378000 size=0aba0h ( 43936) load
+15:48:17.547 I (442) boot: Loaded app from partition at offset 0x50000
+15:48:17.547 DEBUG - streambewi::provisioning: wifi: maintaining the saved network
+15:48:17.547 INFO - streambewi::usb: provisioning: CONFIGURED
+15:48:17.547 INFO - streambewi::usb: stream: waiting for the prebuffer written=0 consumed=0
+15:48:17.547 DEBUG - streambewi::status: status: LED task started
+15:48:17.547 INFO - streambewi::status: status: LED blue blinking slowly (state rev 8)
+15:48:19.852 INFO - streambewi::provisioning: wifi: ready
+15:48:19.852 INFO - streambewi::stream: net: got IP <ip>/24
+15:48:19.852 INFO - streambewi::stream: stream: connecting attempt=1 to https://icecast.walmradio.com:8443
+15:48:19.852 DEBUG - streambewi::stream: stream: request to https://icecast.walmradio.com:8443
+15:48:19.852 INFO - streambewi::stream: stream: tls connect to https://icecast.walmradio.com:8443 failed: clock not synchronized yet (SNTP) (failure 1)
+15:48:19.852 INFO - streambewi::status: status: LED green pulsing (state rev 11)
+15:48:21.937 INFO - streambewi::stream: stream: connecting attempt=2 to https://icecast.walmradio.com:8443
+15:48:21.937 DEBUG - streambewi::stream: stream: request to https://icecast.walmradio.com:8443
+15:48:23.186 DEBUG - streambewi::stream: stream: tls up in 1346 ms
+15:48:23.395 INFO - streambewi::stream: stream: HTTP status=200 content_length=None chunked=true
+15:48:24.437 INFO - streambewi::stream: stream: fresh prebuffer accepted, ready
+15:48:24.437 INFO - streambewi::status: status: LED green steady (state rev 13)
+15:48:24.853 INFO - streambewi::usb: stream: prebuffer bytes=111552
+15:48:24.853 INFO - streambewi::usb: usb: enabling MSC for Metronic
+15:48:24.853 TRACE - embassy_usb::builder: USB: config_descriptor used: 32
+15:48:24.853 TRACE - embassy_usb::builder: USB: bos_descriptor used: 12
+15:48:24.853 TRACE - embassy_usb::builder: USB: msos_descriptor used: 0
+15:48:24.853 TRACE - embassy_usb::builder: USB: control_buf size: 64
+15:48:24.853 TRACE - embassy_usb: usb: power detected
+15:48:24.853 INFO - streambewi::usb: usb: enabled=true
+15:48:24.853 TRACE - embassy_usb: usb: suspend
+15:48:24.853 INFO - streambewi::usb: usb: suspended=true
+15:48:25.060 TRACE - embassy_usb: usb: resume
+15:48:25.060 INFO - streambewi::usb: usb: suspended=false
+15:48:25.060 TRACE - embassy_usb: usb: reset
+15:48:25.060 INFO - streambewi::usb: usb: bus reset
+15:48:25.060 TRACE - embassy_usb: control request: Request { direction: In, request_type: Standard, recipient: Device, request: 6, value: 256, index: 0, length: 18 }
+15:48:25.060 TRACE - embassy_usb: control request: Request { direction: Out, request_type: Standard, recipient: Device, request: 5, value: 2, index: 0, length: 0 }
+15:48:25.060 TRACE - embassy_usb:   control out data: []
+15:48:25.060 INFO - streambewi::usb: usb: addressed=2
+15:48:25.060 TRACE - embassy_usb: control request: Request { direction: In, request_type: Standard, recipient: Device, request: 6, value: 512, index: 0, length: 9 }
+15:48:25.060 TRACE - embassy_usb: control request: Request { direction: In, request_type: Standard, recipient: Device, request: 6, value: 512, index: 0, length: 32 }
+15:48:25.060 TRACE - embassy_usb: control request: Request { direction: Out, request_type: Standard, recipient: Device, request: 9, value: 1, index: 0, length: 0 }
+15:48:25.272 TRACE - embassy_usb:   control out data: []
+15:48:25.272 DEBUG - embassy_usb: SET_CONFIGURATION: configured
+15:48:25.272 INFO - streambewi::usb: usb: configured=true
+15:48:25.272 INFO - iobewi_usb_msc: msc: connected
+15:48:25.272 TRACE - embassy_usb: control request: Request { direction: In, request_type: Class, recipient: Interface, request: 254, value: 0, index: 0, length: 1 }
+15:48:25.272 INFO - iobewi_usb_msc: msc: get max lun
+15:48:25.272 INFO - iobewi_usb_msc: msc: cmd op=0x12 xfer=36 tag=2461538046
+15:48:25.272 INFO - iobewi_usb_msc: msc: cmd op=0x00 xfer=0 tag=2478315262
+15:48:25.272 INFO - iobewi_usb_msc: msc: cmd op=0x25 xfer=8 tag=2495092478
+15:48:47.519 INFO - streambewi::qual: qual-mem periodic: region0 size 69632 used 69512 free 120
+15:48:47.519 INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 34220 free 39524
+15:48:47.519 INFO - streambewi::qual: qual-mem periodic: heap size 143376 used 103732 free 39644 max_used 124848 min_free 18528; stack reserved 40048 max_used 23008 margin 17040; painted 38032 B
+15:49:36.763 INFO - streambewi::qual: qual-mem periodic: region0 size 69632 used 69512 free 120
+15:49:36.763 INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 34220 free 39524
+15:49:36.763 INFO - streambewi::qual: qual-mem periodic: heap size 143376 used 103732 free 39644 max_used 124848 min_free 18528; stack reserved 40048 max_used 23008 margin 17040; painted 38032 B
+15:49:36.763 INFO - streambewi::stream: stream: live=2296992 consumed=261024 lead=2035968
+15:49:47.498 INFO - streambewi::qual: qual-mem periodic: region0 size 69632 used 69512 free 120
+15:49:47.498 INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 34220 free 39524
+15:49:47.498 INFO - streambewi::qual: qual-mem periodic: heap size 143376 used 103732 free 39644 max_used 124848 min_free 18528; stack reserved 40048 max_used 23008 margin 17040; painted 38032 B
+15:50:18.100 INFO - streambewi::qual: qual-mem periodic: region0 size 69632 used 69512 free 120
+15:50:18.100 INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 34220 free 39524
+15:50:18.100 INFO - streambewi::qual: qual-mem periodic: heap size 143376 used 103732 free 39644 max_used 124848 min_free 18528; stack reserved 40048 max_used 23008 margin 17040; painted 38032 B
+15:50:23.372 INFO - streambewi::stream: stream: live=4252896 consumed=261024 lead=3991872
+15:50:31.316 TRACE - embassy_usb: usb: reset
+15:50:31.316 INFO - streambewi::usb: usb: bus reset
+15:50:31.316 INFO - iobewi_usb_msc: msc: session end reads=22 blocks=22 bytes=11264 lba=0..263
+15:50:31.316 INFO - iobewi_usb_msc: msc: disconnected
+15:50:31.316 TRACE - embassy_usb: usb: suspend
+15:50:31.316 INFO - streambewi::usb: usb: suspended=true
+15:50:37.830 TRACE - embassy_usb: usb: resume
+15:50:37.830 INFO - streambewi::usb: usb: suspended=false
+15:50:37.830 TRACE - embassy_usb: usb: reset
+15:50:37.830 INFO - streambewi::usb: usb: bus reset
+15:50:37.830 TRACE - embassy_usb: control request: Request { direction: In, request_type: Standard, recipient: Device, request: 6, value: 256, index: 0, length: 18 }
+15:50:37.830 TRACE - embassy_usb: control request: Request { direction: Out, request_type: Standard, recipient: Device, request: 5, value: 2, index: 0, length: 0 }
+15:50:37.830 TRACE - embassy_usb:   control out data: []
+15:50:37.830 INFO - streambewi::usb: usb: addressed=2
+15:50:37.830 TRACE - embassy_usb: control request: Request { direction: In, request_type: Standard, recipient: Device, request: 6, value: 512, index: 0, length: 9 }
+15:50:37.830 TRACE - embassy_usb: control request: Request { direction: In, request_type: Standard, recipient: Device, request: 6, value: 512, index: 0, length: 32 }
+15:50:37.830 TRACE - embassy_usb: control request: Request { direction: Out, request_type: Standard, recipient: Device, request: 9, value: 1, index: 0, length: 0 }
+15:50:38.040 TRACE - embassy_usb:   control out data: []
+15:50:38.040 DEBUG - embassy_usb: SET_CONFIGURATION: configured
+15:50:38.040 INFO - streambewi::usb: usb: configured=true
+15:50:38.040 INFO - iobewi_usb_msc: msc: connected
+15:50:38.040 TRACE - embassy_usb: control request: Request { direction: In, request_type: Class, recipient: Interface, request: 254, value: 0, index: 0, length: 1 }
+15:50:38.040 INFO - iobewi_usb_msc: msc: get max lun
+15:50:38.040 INFO - iobewi_usb_msc: msc: cmd op=0x12 xfer=36 tag=2880968446
+15:50:38.040 INFO - iobewi_usb_msc: msc: cmd op=0x00 xfer=0 tag=2897745662
+15:50:38.040 INFO - iobewi_usb_msc: msc: cmd op=0x25 xfer=8 tag=2914522878
+15:51:14.290 INFO - streambewi::qual: qual-mem periodic: region0 size 69632 used 69512 free 120
+15:51:14.290 INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 34220 free 39524
+15:51:14.290 INFO - streambewi::qual: qual-mem periodic: heap size 143376 used 103732 free 39644 max_used 124848 min_free 18528; stack reserved 40048 max_used 23008 margin 17040; painted 38032 B
+15:51:14.290 INFO - iobewi_usb_msc: msc: progress reads=256 blocks=808 bytes=413696 lba=0..996
+15:51:14.290 INFO - iobewi_usb_msc: msc: progress reads=512 blocks=1646 bytes=842752 lba=0..1772
+15:51:18.050 INFO - streambewi::qual: qual-mem periodic: region0 size 69632 used 69512 free 120
+15:51:18.050 INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 34220 free 39524
+15:51:18.050 INFO - streambewi::qual: qual-mem periodic: heap size 143376 used 103732 free 39644 max_used 124848 min_free 18528; stack reserved 40048 max_used 23008 margin 17040; painted 38032 B
+15:51:20.134 INFO - iobewi_usb_msc: msc: progress reads=768 blocks=2637 bytes=1350144 lba=0..2752
+15:51:23.127 INFO - streambewi::stream: stream: live=6190272 consumed=4725792 lead=1464480
+15:51:35.658 INFO - iobewi_usb_msc: msc: progress reads=1024 blocks=3661 bytes=1874432 lba=0..3776
+15:51:48.146 INFO - streambewi::qual: qual-mem periodic: region0 size 69632 used 69512 free 120
+15:51:48.146 INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 34220 free 39524
+15:51:48.146 INFO - streambewi::qual: qual-mem periodic: heap size 143376 used 103732 free 37940 max_used 124848 min_free 18528; stack reserved 40048 max_used 23008 margin 17040; painted 38032 B
+15:51:51.682 INFO - iobewi_usb_msc: msc: progress reads=1280 blocks=4685 bytes=2398720 lba=0..4800
+15:52:07.768 INFO - iobewi_usb_msc: msc: progress reads=1536 blocks=5709 bytes=2923008 lba=0..5824
+15:52:17.996 INFO - streambewi::qual: qual-mem periodic: region0 size 69632 used 69512 free 120
+15:52:18.204 INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 35924 free 37820
+15:52:18.204 INFO - streambewi::qual: qual-mem periodic: heap size 143376 used 105436 free 37940 max_used 124848 min_free 18528; stack reserved 40048 max_used 23008 margin 17040; painted 38032 B
+15:52:53.620 INFO - streambewi::stream: stream: live=8153856 consumed=4725792 lead=3428064
+15:52:53.620 INFO - iobewi_usb_msc: msc: progress reads=1792 blocks=6733 bytes=3447296 lba=0..6848
+15:52:53.620 INFO - iobewi_usb_msc: msc: progress reads=2048 blocks=7757 bytes=3971584 lba=0..7872
+15:52:53.620 INFO - streambewi::qual: qual-mem periodic: region0 size 69632 used 69512 free 120
+15:52:53.620 INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 34220 free 39524
+15:52:53.620 INFO - streambewi::qual: qual-mem periodic: heap size 143376 used 103732 free 39644 max_used 124848 min_free 18528; stack reserved 40048 max_used 23008 margin 17040; painted 38032 B
+15:52:57.228 INFO - iobewi_usb_msc: msc: progress reads=2304 blocks=8781 bytes=4495872 lba=0..8896
+15:53:15.190 INFO - iobewi_usb_msc: msc: progress reads=2560 blocks=9805 bytes=5020160 lba=0..9920
+15:53:18.108 INFO - streambewi::qual: qual-mem periodic: region0 size 69632 used 69512 free 120
+15:53:18.108 INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 34220 free 39524
+15:53:18.108 INFO - streambewi::qual: qual-mem periodic: heap size 143376 used 103732 free 39644 max_used 124848 min_free 18528; stack reserved 40048 max_used 23008 margin 17040; painted 38032 B
+15:53:23.946 INFO - streambewi::stream: stream: live=10001856 consumed=4725792 lead=5276064
+15:54:31.401 INFO - iobewi_usb_msc: msc: progress reads=2816 blocks=10829 bytes=5544448 lba=0..10944
+15:54:31.401 INFO - streambewi::qual: qual-mem periodic: region0 size 69632 used 69512 free 120
+15:54:31.401 INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 34220 free 39524
+15:54:31.401 INFO - streambewi::qual: qual-mem periodic: heap size 143376 used 103732 free 39644 max_used 124848 min_free 18528; stack reserved 40048 max_used 28096 margin 11952; painted 38032 B
+15:54:31.401 INFO - iobewi_usb_msc: msc: progress reads=3072 blocks=11853 bytes=6068736 lba=0..11968
+15:54:31.401 INFO - iobewi_usb_msc: msc: progress reads=3328 blocks=12877 bytes=6593024 lba=0..12992
+15:54:31.401 INFO - streambewi::qual: qual-mem periodic: region0 size 69632 used 69512 free 120
+15:54:31.401 INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 34220 free 39524
+15:54:31.401 INFO - streambewi::qual: qual-mem periodic: heap size 143376 used 103732 free 39644 max_used 124848 min_free 18528; stack reserved 40048 max_used 28096 margin 11952; painted 38032 B
+15:54:31.401 INFO - iobewi_usb_msc: msc: progress reads=3584 blocks=13901 bytes=7117312 lba=0..14016
+15:54:31.401 INFO - streambewi::stream: stream: live=11849280 consumed=4725792 lead=7123488
+15:54:39.745 INFO - iobewi_usb_msc: msc: progress reads=3840 blocks=14925 bytes=7641600 lba=0..15040
+15:54:48.098 INFO - streambewi::qual: qual-mem periodic: region0 size 69632 used 69512 free 120
+15:54:48.098 INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 34220 free 39524
+15:54:48.098 INFO - streambewi::qual: qual-mem periodic: heap size 143376 used 103732 free 39644 max_used 124848 min_free 18528; stack reserved 40048 max_used 28096 margin 11952; painted 38032 B
+15:54:56.843 INFO - iobewi_usb_msc: msc: progress reads=4096 blocks=15949 bytes=8165888 lba=0..16064
+15:55:11.707 INFO - iobewi_usb_msc: msc: progress reads=4352 blocks=16973 bytes=8690176 lba=0..17088
+15:55:17.947 INFO - streambewi::qual: qual-mem periodic: region0 size 69632 used 69512 free 120
+15:55:17.947 INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 34220 free 39524
+15:55:17.947 INFO - streambewi::qual: qual-mem periodic: heap size 143376 used 103732 free 39644 max_used 124848 min_free 18528; stack reserved 40048 max_used 28096 margin 11952; painted 38032 B
+15:55:23.785 INFO - streambewi::stream: stream: live=13815360 consumed=4725792 lead=9089568
+15:55:27.533 INFO - iobewi_usb_msc: msc: progress reads=4608 blocks=17997 bytes=9214464 lba=0..18112
+15:56:39.329 INFO - iobewi_usb_msc: msc: progress reads=4864 blocks=19021 bytes=9738752 lba=0..19136
+15:56:39.329 INFO - streambewi::qual: qual-mem periodic: region0 size 69632 used 69512 free 120
+15:56:39.329 INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 35924 free 37820
+15:56:39.329 INFO - streambewi::qual: qual-mem periodic: heap size 143376 used 105436 free 36236 max_used 124848 min_free 18528; stack reserved 40048 max_used 28096 margin 11952; painted 38032 B
+15:56:39.329 INFO - iobewi_usb_msc: msc: progress reads=5120 blocks=20045 bytes=10263040 lba=0..20160
+15:56:39.329 INFO - iobewi_usb_msc: msc: progress reads=5376 blocks=21069 bytes=10787328 lba=0..21184
+15:56:39.329 INFO - streambewi::qual: qual-mem periodic: region0 size 69632 used 69512 free 120
+15:56:39.329 INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 34220 free 39524
+15:56:39.329 INFO - streambewi::qual: qual-mem periodic: heap size 143376 used 103732 free 36236 max_used 124848 min_free 18528; stack reserved 40048 max_used 28096 margin 11952; painted 38032 B
+15:56:39.329 INFO - streambewi::stream: stream: live=15858912 consumed=4725792 lead=11133120
+15:56:39.329 INFO - iobewi_usb_msc: msc: progress reads=5632 blocks=22093 bytes=11311616 lba=0..22208
+15:56:44.300 INFO - iobewi_usb_msc: msc: progress reads=5888 blocks=23117 bytes=11835904 lba=0..23232
+15:56:47.847 INFO - streambewi::qual: qual-mem periodic: region0 size 69632 used 69512 free 120
+15:56:47.847 INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 34220 free 39524
+15:56:47.847 INFO - streambewi::qual: qual-mem periodic: heap size 143376 used 103732 free 39644 max_used 124848 min_free 18528; stack reserved 40048 max_used 28096 margin 11952; painted 38032 B
+15:57:17.862 INFO - streambewi::qual: qual-mem periodic: region0 size 69632 used 69512 free 120
+15:57:17.862 INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 34220 free 39524
+15:57:17.862 INFO - streambewi::qual: qual-mem periodic: heap size 143376 used 103732 free 39644 max_used 124848 min_free 18528; stack reserved 40048 max_used 28096 margin 11952; painted 38032 B
+15:57:23.888 INFO - streambewi::stream: stream: live=17712648 consumed=4725792 lead=12986856
+15:57:47.863 INFO - streambewi::qual: qual-mem periodic: region0 size 69632 used 69512 free 120
+15:57:47.863 INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 34220 free 39524
+15:57:47.863 INFO - streambewi::qual: qual-mem periodic: heap size 143376 used 103732 free 39644 max_used 124848 min_free 18528; stack reserved 40048 max_used 28096 margin 11952; painted 38032 B
+15:58:15.516 INFO - iobewi_usb_msc: msc: progress reads=6144 blocks=23973 bytes=12274176 lba=0..23516
+15:58:17.826 INFO - streambewi::qual: qual-mem periodic: region0 size 69632 used 69512 free 120
+15:58:17.826 INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 34220 free 39524
+15:58:18.035 INFO - streambewi::qual: qual-mem periodic: heap size 143376 used 103732 free 39644 max_used 124848 min_free 18528; stack reserved 40048 max_used 28096 margin 11952; painted 38032 B
+15:58:23.881 INFO - streambewi::stream: stream: live=19608984 consumed=19024248 lead=584736
+15:58:28.274 INFO - iobewi_usb_msc: msc: progress reads=6400 blocks=24805 bytes=12700160 lba=0..23516
+15:58:42.896 INFO - iobewi_usb_msc: msc: progress reads=6656 blocks=25760 bytes=13189120 lba=0..23516
+15:58:47.912 INFO - streambewi::qual: qual-mem periodic: region0 size 69632 used 69512 free 120
+15:58:47.912 INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 34220 free 39524
+15:58:47.912 INFO - streambewi::qual: qual-mem periodic: heap size 143376 used 103732 free 39644 max_used 124848 min_free 18528; stack reserved 40048 max_used 28096 margin 11952; painted 38032 B
+15:58:59.797 INFO - iobewi_usb_msc: msc: progress reads=6912 blocks=26784 bytes=13713408 lba=0..23516
+15:59:15.896 INFO - iobewi_usb_msc: msc: progress reads=7168 blocks=27808 bytes=14237696 lba=0..23516
+15:59:17.975 INFO - streambewi::qual: qual-mem periodic: region0 size 69632 used 69512 free 120
+15:59:17.975 INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 34220 free 39524
+15:59:17.975 INFO - streambewi::qual: qual-mem periodic: heap size 143376 used 103732 free 39644 max_used 124848 min_free 18528; stack reserved 40048 max_used 28096 margin 11952; painted 38032 B
+15:59:23.811 INFO - streambewi::stream: stream: live=21515256 consumed=19024248 lead=2491008
+15:59:32.764 INFO - iobewi_usb_msc: msc: progress reads=7424 blocks=28832 bytes=14761984 lba=0..23516
+15:59:47.845 INFO - streambewi::qual: qual-mem periodic: region0 size 69632 used 69512 free 120
+15:59:47.845 INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 34220 free 39524
+15:59:47.845 INFO - streambewi::qual: qual-mem periodic: heap size 143376 used 103732 free 37940 max_used 124848 min_free 18528; stack reserved 40048 max_used 28096 margin 11952; painted 38032 B
+15:59:49.090 INFO - iobewi_usb_msc: msc: progress reads=7680 blocks=29856 bytes=15286272 lba=0..23516
+16:01:23.150 INFO - streambewi::qual: qual-mem periodic: region0 size 69632 used 69512 free 120
+16:01:23.150 INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 34220 free 39524
+16:01:23.150 INFO - streambewi::qual: qual-mem periodic: heap size 143376 used 103732 free 39644 max_used 124848 min_free 18528; stack reserved 40048 max_used 28096 margin 11952; painted 38032 B
+16:01:23.150 INFO - streambewi::stream: stream: live=23408088 consumed=19024248 lead=4383840
+16:01:23.150 INFO - streambewi::qual: qual-mem periodic: region0 size 69632 used 69512 free 120
+16:01:23.150 INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 34220 free 39524
+16:01:23.150 INFO - streambewi::qual: qual-mem periodic: heap size 143376 used 103732 free 39644 max_used 124848 min_free 18528; stack reserved 40048 max_used 28096 margin 11952; painted 38032 B
+16:01:23.150 INFO - streambewi::qual: qual-mem periodic: region0 size 69632 used 69512 free 120
+16:01:23.150 INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 34220 free 39524
+16:01:23.150 INFO - streambewi::qual: qual-mem periodic: heap size 143376 used 103732 free 37940 max_used 124848 min_free 18528; stack reserved 40048 max_used 28096 margin 11952; painted 38032 B
+16:01:23.782 INFO - streambewi::stream: stream: live=25331064 consumed=24995064 lead=336000
+16:01:48.614 INFO - streambewi::qual: qual-mem periodic: region0 size 69632 used 69512 free 120
+16:01:48.614 INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 34220 free 39524
+16:01:48.614 INFO - streambewi::qual: qual-mem periodic: heap size 143376 used 103732 free 39644 max_used 124848 min_free 18528; stack reserved 40048 max_used 28096 margin 11952; painted 38032 B
+16:02:18.635 INFO - streambewi::qual: qual-mem periodic: region0 size 69632 used 69512 free 120
+16:02:18.635 INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 34220 free 39524
+16:02:18.635 INFO - streambewi::qual: qual-mem periodic: heap size 143376 used 103732 free 39644 max_used 124848 min_free 18528; stack reserved 40048 max_used 28096 margin 11952; painted 38032 B
+16:02:23.688 INFO - streambewi::stream: stream: live=27262296 consumed=24995064 lead=2267232
+16:03:00.313 INFO - streambewi::qual: qual-mem periodic: region0 size 69632 used 69512 free 120
+16:03:00.313 INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 34220 free 39524
+16:03:00.313 INFO - streambewi::qual: qual-mem periodic: heap size 143376 used 103732 free 39644 max_used 124848 min_free 18528; stack reserved 40048 max_used 28096 margin 11952; painted 38032 B
+16:03:18.500 INFO - streambewi::qual: qual-mem periodic: region0 size 69632 used 69512 free 120
+16:03:18.500 INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 34220 free 39524
+16:03:18.500 INFO - streambewi::qual: qual-mem periodic: heap size 143376 used 103732 free 39644 max_used 124848 min_free 18528; stack reserved 40048 max_used 28096 margin 11952; painted 38032 B
+16:03:24.336 INFO - streambewi::stream: stream: live=29189112 consumed=24995064 lead=4194048

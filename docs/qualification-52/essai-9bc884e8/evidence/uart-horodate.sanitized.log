@@ -1,0 +1,528 @@
+# Console depuis le redémarrage. Préfixe = heure UTC de réception par le poste hôte (pas d'émission).
+16:48:13.515 ESP-ROM:esp32s3-20210327
+16:48:13.522 Build:Mar 27 2021
+16:48:13.522 rst:0x1 (POWERON),boot:0x8 (SPI_FAST_FLASH_BOOT)
+16:48:13.522 SPIWP:0xee
+16:48:13.522 mode:DIO, clock div:2
+16:48:13.522 load:0x3fce2820,len:0x13b0
+16:48:13.730 load:0x403c8700,len:0xd74
+16:48:13.730 load:0x403cb700,len:0x2ef8
+16:48:13.730 entry 0x403c88f4
+16:48:13.730 I (29) boot: ESP-IDF v6.1-829-g9a97f6c54ec 2nd stage bootloader
+16:48:13.730 I (29) boot: chip revision: v0.2
+16:48:13.730 I (30) boot.esp32s3: Boot SPI Speed : 40MHz
+16:48:13.730 I (30) boot.esp32s3: SPI Mode       : DIO
+16:48:13.730 I (34) boot.esp32s3: SPI Flash Size : 4MB
+16:48:13.730 I (38) boot: Partition Table:
+16:48:13.730 I (40) boot: ## Label            Usage          Type ST Offset   Length
+16:48:13.730 I (47) boot:  0 config           Unknown data     01 40 00009000 00040000
+16:48:13.730 I (53) boot:  1 factory          factory app      00 00 00050000 00180000
+16:48:13.730 I (60) esp_image: segment 0: paddr=00050020 vaddr=3c000020 size=3b368h (242536) map
+16:48:13.730 I (128) esp_image: segment 1: paddr=0008b390 vaddr=3fc92ba0 size=04c88h ( 19592) load
+16:48:13.730 I (139) esp_image: segment 2: paddr=00090020 vaddr=42040020 size=e56d4h (939732) map
+16:48:13.938 I (376) esp_image: segment 3: paddr=001756fc vaddr=3fc97828 size=1c464h (115812) load
+16:48:13.938 I (414) esp_image: segment 4: paddr=00191b68 vaddr=40378000 size=0aba0h ( 43936) load
+16:48:14.146 I (438) boot: Loaded app from partition at offset 0x50000
+16:48:14.146 DEBUG - streambewi::provisioning: wifi: maintaining the saved network
+16:48:14.146 INFO - streambewi::usb: provisioning: CONFIGURED
+16:48:14.146 INFO - streambewi::usb: stream: waiting for the prebuffer written=0 consumed=0
+16:48:14.146 DEBUG - streambewi::status: status: LED task started
+16:48:14.146 INFO - streambewi::status: status: LED blue blinking slowly (state rev 8)
+16:48:16.436 INFO - streambewi::provisioning: wifi: ready
+16:48:16.436 INFO - streambewi::stream: net: got IP <ip>/24
+16:48:16.436 INFO - streambewi::stream: stream: connecting attempt=1 to https://icecast.walmradio.com:8443
+16:48:16.436 DEBUG - streambewi::stream: stream: request to https://icecast.walmradio.com:8443
+16:48:16.436 INFO - streambewi::stream: stream: tls connect to https://icecast.walmradio.com:8443 failed: clock not synchronized yet (SNTP) (failure 1)
+16:48:16.436 INFO - streambewi::status: status: LED green pulsing (state rev 11)
+16:48:18.522 INFO - streambewi::stream: stream: connecting attempt=2 to https://icecast.walmradio.com:8443
+16:48:18.522 DEBUG - streambewi::stream: stream: request to https://icecast.walmradio.com:8443
+16:48:19.978 DEBUG - streambewi::stream: stream: tls up in 1375 ms
+16:48:19.978 INFO - streambewi::stream: stream: HTTP status=200 content_length=None chunked=true
+16:48:21.435 INFO - streambewi::stream: stream: fresh prebuffer accepted, ready
+16:48:21.435 INFO - streambewi::status: status: LED green steady (state rev 13)
+16:48:21.435 INFO - streambewi::usb: stream: prebuffer bytes=66528
+16:48:21.435 INFO - streambewi::usb: usb: enabling MSC for Metronic
+16:48:21.435 TRACE - embassy_usb::builder: USB: config_descriptor used: 32
+16:48:21.435 TRACE - embassy_usb::builder: USB: bos_descriptor used: 12
+16:48:21.435 TRACE - embassy_usb::builder: USB: msos_descriptor used: 0
+16:48:21.435 TRACE - embassy_usb::builder: USB: control_buf size: 64
+16:48:21.435 TRACE - embassy_usb: usb: power detected
+16:48:21.435 INFO - streambewi::usb: usb: enabled=true
+16:48:21.435 TRACE - embassy_usb: usb: suspend
+16:48:21.435 INFO - streambewi::usb: usb: suspended=true
+16:48:21.849 TRACE - embassy_usb: usb: resume
+16:48:21.849 INFO - streambewi::usb: usb: suspended=false
+16:48:21.849 TRACE - embassy_usb: usb: reset
+16:48:21.849 INFO - streambewi::usb: usb: bus reset
+16:48:21.849 TRACE - embassy_usb: control request: Request { direction: In, request_type: Standard, recipient: Device, request: 6, value: 256, index: 0, length: 18 }
+16:48:21.849 TRACE - embassy_usb: control request: Request { direction: Out, request_type: Standard, recipient: Device, request: 5, value: 2, index: 0, length: 0 }
+16:48:21.849 TRACE - embassy_usb:   control out data: []
+16:48:21.849 INFO - streambewi::usb: usb: addressed=2
+16:48:21.849 TRACE - embassy_usb: control request: Request { direction: In, request_type: Standard, recipient: Device, request: 6, value: 512, index: 0, length: 9 }
+16:48:22.058 TRACE - embassy_usb: control request: Request { direction: In, request_type: Standard, recipient: Device, request: 6, value: 512, index: 0, length: 32 }
+16:48:22.058 TRACE - embassy_usb: control request: Request { direction: Out, request_type: Standard, recipient: Device, request: 9, value: 1, index: 0, length: 0 }
+16:48:22.058 TRACE - embassy_usb:   control out data: []
+16:48:22.058 DEBUG - embassy_usb: SET_CONFIGURATION: configured
+16:48:22.058 INFO - streambewi::usb: usb: configured=true
+16:48:22.058 INFO - iobewi_usb_msc: msc: connected
+16:48:22.058 TRACE - embassy_usb: control request: Request { direction: In, request_type: Class, recipient: Interface, request: 254, value: 0, index: 0, length: 1 }
+16:48:22.058 INFO - iobewi_usb_msc: msc: get max lun
+16:48:22.058 INFO - iobewi_usb_msc: msc: cmd op=0x12 xfer=36 tag=3243448318
+16:48:22.058 INFO - iobewi_usb_msc: msc: cmd op=0x00 xfer=0 tag=3260225534
+16:48:22.058 INFO - iobewi_usb_msc: msc: cmd op=0x25 xfer=8 tag=3277002750
+16:48:22.058 INFO - streambewi::usb: qual-read: lba=0 blocks=1 anchor=None origin=None playback=false candidate=false ready=0 zero_fill=0 outcome=Completed committed=false elapsed_ms=11
+16:48:22.058 INFO - streambewi::usb: qual-read: lba=0 blocks=1 anchor=None origin=None playback=false candidate=false ready=0 zero_fill=0 outcome=Completed committed=false elapsed_ms=5
+16:48:22.058 INFO - streambewi::usb: qual-read: lba=0 blocks=1 anchor=None origin=None playback=false candidate=false ready=0 zero_fill=0 outcome=Completed committed=false elapsed_ms=10
+16:48:22.058 INFO - streambewi::usb: qual-read: lba=259 blocks=1 anchor=None origin=None playback=false candidate=false ready=0 zero_fill=0 outcome=Completed committed=false elapsed_ms=5
+16:48:24.139 INFO - streambewi::usb: qual-read: lba=1 blocks=1 anchor=None origin=None playback=false candidate=false ready=0 zero_fill=0 outcome=Completed committed=false elapsed_ms=8
+16:48:24.346 INFO - streambewi::usb: qual-read: lba=259 blocks=1 anchor=None origin=None playback=false candidate=false ready=0 zero_fill=0 outcome=Completed committed=false elapsed_ms=5
+16:48:24.346 INFO - streambewi::usb: qual-read: lba=261 blocks=1 anchor=Some(0) origin=Some(132672) playback=true candidate=true ready=1 zero_fill=0 outcome=Completed committed=true elapsed_ms=5
+16:48:24.346 INFO - streambewi::usb: qual-read: lba=261 blocks=1 anchor=Some(0) origin=Some(132672) playback=true candidate=false ready=1 zero_fill=0 outcome=Completed committed=true elapsed_ms=9
+16:48:24.346 INFO - streambewi::usb: qual-read: lba=262 blocks=1 anchor=Some(0) origin=Some(132672) playback=true candidate=false ready=1 zero_fill=0 outcome=Completed committed=true elapsed_ms=9
+16:48:24.346 INFO - streambewi::usb: qual-read: lba=263 blocks=1 anchor=Some(0) origin=Some(132672) playback=true candidate=false ready=1 zero_fill=0 outcome=Completed committed=true elapsed_ms=10
+16:48:24.346 INFO - streambewi::usb: qual-read: lba=261 blocks=1 anchor=Some(0) origin=Some(132672) playback=false candidate=false ready=1 zero_fill=0 outcome=Completed committed=false elapsed_ms=5
+16:48:24.346 INFO - streambewi::usb: qual-read: lba=1 blocks=1 anchor=None origin=None playback=false candidate=false ready=0 zero_fill=0 outcome=Completed committed=false elapsed_ms=31
+16:48:24.559 INFO - streambewi::usb: qual-read: lba=2 blocks=1 anchor=None origin=None playback=false candidate=false ready=0 zero_fill=0 outcome=Completed committed=false elapsed_ms=12
+16:48:24.559 INFO - streambewi::usb: qual-read: lba=261 blocks=4 anchor=Some(0) origin=Some(132672) playback=false candidate=false ready=4 zero_fill=0 outcome=Completed committed=false elapsed_ms=28
+16:48:24.559 INFO - streambewi::usb: qual-read: lba=265 blocks=4 anchor=Some(0) origin=Some(132672) playback=false candidate=false ready=4 zero_fill=0 outcome=Completed committed=false elapsed_ms=26
+16:48:24.559 INFO - streambewi::usb: qual-read: lba=3 blocks=1 anchor=None origin=None playback=false candidate=false ready=0 zero_fill=0 outcome=Completed committed=false elapsed_ms=9
+16:48:25.189 INFO - iobewi_usb_msc: msc: unavailable sector lba=291 status=Expired
+16:48:25.189 WARN - streambewi::usb: usb: ZEROFILL #1 status=Expired command_elapsed=74 ms
+16:48:25.189 INFO - iobewi_usb_msc: msc: unavailable sector lba=292 status=Expired
+16:48:25.189 WARN - streambewi::usb: usb: ZEROFILL #2 status=Expired command_elapsed=84 ms
+16:48:25.397 INFO - iobewi_usb_msc: msc: unavailable sector lba=318 status=Expired
+16:48:25.397 WARN - streambewi::usb: usb: ZEROFILL #1 status=Expired command_elapsed=24 ms
+16:48:25.397 INFO - iobewi_usb_msc: msc: unavailable sector lba=319 status=Expired
+16:48:25.397 WARN - streambewi::usb: usb: ZEROFILL #2 status=Expired command_elapsed=31 ms
+16:48:25.397 INFO - iobewi_usb_msc: msc: unavailable sector lba=320 status=Expired
+16:48:25.397 WARN - streambewi::usb: usb: ZEROFILL #3 status=Expired command_elapsed=45 ms
+16:48:25.397 INFO - iobewi_usb_msc: msc: unavailable sector lba=321 status=Expired
+16:48:25.397 INFO - iobewi_usb_msc: msc: unavailable sector lba=322 status=Expired
+16:48:25.605 INFO - iobewi_usb_msc: msc: unavailable sector lba=323 status=Expired
+16:48:25.605 WARN - streambewi::usb: usb: ZEROFILL series ended: 6 sectors
+16:48:27.272 INFO - iobewi_usb_msc: msc: unavailable sector lba=514 status=Expired
+16:48:27.481 WARN - streambewi::usb: usb: ZEROFILL #1 status=Expired command_elapsed=31 ms
+16:48:27.481 INFO - iobewi_usb_msc: msc: unavailable sector lba=515 status=Expired
+16:48:27.481 WARN - streambewi::usb: usb: ZEROFILL #2 status=Expired command_elapsed=45 ms
+16:48:27.481 INFO - iobewi_usb_msc: msc: unavailable sector lba=516 status=Expired
+16:48:27.481 WARN - streambewi::usb: usb: ZEROFILL #3 status=Expired command_elapsed=54 ms
+16:48:27.481 INFO - iobewi_usb_msc: msc: unavailable sector lba=517 status=Expired
+16:48:27.481 WARN - streambewi::usb: usb: ZEROFILL series ended: 4 sectors
+16:48:27.688 INFO - iobewi_usb_msc: msc: unavailable sector lba=544 status=Expired
+16:48:27.688 WARN - streambewi::usb: usb: ZEROFILL #1 status=Expired command_elapsed=72 ms
+16:48:27.688 INFO - iobewi_usb_msc: msc: unavailable sector lba=545 status=Expired
+16:48:27.688 WARN - streambewi::usb: usb: ZEROFILL #2 status=Expired command_elapsed=0 ms
+16:48:27.688 INFO - iobewi_usb_msc: msc: unavailable sector lba=546 status=Expired
+16:48:27.688 WARN - streambewi::usb: usb: ZEROFILL #3 status=Expired command_elapsed=8 ms
+16:48:27.688 INFO - iobewi_usb_msc: msc: unavailable sector lba=547 status=Expired
+16:48:27.895 WARN - streambewi::usb: usb: ZEROFILL series ended: 4 sectors
+16:48:28.102 INFO - iobewi_usb_msc: msc: unavailable sector lba=570 status=Expired
+16:48:28.102 WARN - streambewi::usb: usb: ZEROFILL #1 status=Expired command_elapsed=28 ms
+16:48:28.102 INFO - iobewi_usb_msc: msc: unavailable sector lba=571 status=Expired
+16:48:28.102 WARN - streambewi::usb: usb: ZEROFILL #2 status=Expired command_elapsed=38 ms
+16:48:28.102 INFO - iobewi_usb_msc: msc: unavailable sector lba=572 status=Expired
+16:48:28.102 WARN - streambewi::usb: usb: ZEROFILL #3 status=Expired command_elapsed=52 ms
+16:48:28.102 INFO - iobewi_usb_msc: msc: unavailable sector lba=573 status=Expired
+16:48:28.102 INFO - iobewi_usb_msc: msc: unavailable sector lba=574 status=Expired
+16:48:28.102 INFO - iobewi_usb_msc: msc: unavailable sector lba=575 status=Expired
+16:48:28.102 INFO - iobewi_usb_msc: msc: unavailable sector lba=576 status=Expired
+16:48:28.102 INFO - iobewi_usb_msc: msc: unavailable sector lba=577 status=Expired
+16:48:28.102 INFO - iobewi_usb_msc: msc: unavailable sector lba=578 status=Expired
+16:48:28.102 INFO - iobewi_usb_msc: msc: unavailable sector lba=579 status=Expired
+16:48:28.310 WARN - streambewi::usb: usb: ZEROFILL series ended: 10 sectors
+16:48:28.310 INFO - iobewi_usb_msc: msc: unavailable sector lba=594 status=Expired
+16:48:28.310 WARN - streambewi::usb: usb: ZEROFILL #1 status=Expired command_elapsed=25 ms
+16:48:28.310 INFO - iobewi_usb_msc: msc: unavailable sector lba=595 status=Expired
+16:48:28.310 WARN - streambewi::usb: usb: ZEROFILL #2 status=Expired command_elapsed=42 ms
+16:48:28.310 INFO - iobewi_usb_msc: msc: unavailable sector lba=596 status=Expired
+16:48:28.310 WARN - streambewi::usb: usb: ZEROFILL #3 status=Expired command_elapsed=50 ms
+16:48:28.310 INFO - iobewi_usb_msc: msc: unavailable sector lba=597 status=Expired
+16:48:28.310 INFO - iobewi_usb_msc: msc: unavailable sector lba=598 status=Expired
+16:48:28.519 INFO - iobewi_usb_msc: msc: unavailable sector lba=599 status=Expired
+16:48:28.519 INFO - iobewi_usb_msc: msc: unavailable sector lba=600 status=Expired
+16:48:28.519 WARN - streambewi::usb: usb: ZEROFILL series ended: 7 sectors
+16:48:28.519 INFO - iobewi_usb_msc: msc: unavailable sector lba=601 status=Expired
+16:48:28.519 WARN - streambewi::usb: usb: ZEROFILL #1 status=Expired command_elapsed=0 ms
+16:48:28.519 INFO - iobewi_usb_msc: msc: unavailable sector lba=602 status=Expired
+16:48:28.519 WARN - streambewi::usb: usb: ZEROFILL #2 status=Expired command_elapsed=13 ms
+16:48:28.519 INFO - iobewi_usb_msc: msc: unavailable sector lba=603 status=Expired
+16:48:28.519 WARN - streambewi::usb: usb: ZEROFILL #3 status=Expired command_elapsed=30 ms
+16:48:28.519 INFO - iobewi_usb_msc: msc: unavailable sector lba=604 status=Expired
+16:48:28.519 INFO - iobewi_usb_msc: msc: unavailable sector lba=605 status=Expired
+16:48:28.519 INFO - iobewi_usb_msc: msc: unavailable sector lba=606 status=Expired
+16:48:28.519 INFO - iobewi_usb_msc: msc: unavailable sector lba=607 status=Expired
+16:48:28.519 INFO - iobewi_usb_msc: msc: unavailable sector lba=608 status=Expired
+16:48:28.519 INFO - iobewi_usb_msc: msc: unavailable sector lba=609 status=Expired
+16:48:28.519 INFO - iobewi_usb_msc: msc: unavailable sector lba=610 status=Expired
+16:48:28.519 INFO - iobewi_usb_msc: msc: unavailable sector lba=611 status=Expired
+16:48:28.519 INFO - iobewi_usb_msc: msc: unavailable sector lba=612 status=Expired
+16:48:28.728 WARN - streambewi::usb: usb: ZEROFILL series ended: 12 sectors
+16:48:28.728 INFO - iobewi_usb_msc: msc: unavailable sector lba=626 status=Expired
+16:48:28.728 WARN - streambewi::usb: usb: ZEROFILL #1 status=Expired command_elapsed=30 ms
+16:48:28.728 INFO - iobewi_usb_msc: msc: unavailable sector lba=627 status=Expired
+16:48:28.728 WARN - streambewi::usb: usb: ZEROFILL #2 status=Expired command_elapsed=49 ms
+16:48:28.728 INFO - iobewi_usb_msc: msc: unavailable sector lba=628 status=Expired
+16:48:28.728 WARN - streambewi::usb: usb: ZEROFILL #3 status=Expired command_elapsed=59 ms
+16:48:28.728 INFO - iobewi_usb_msc: msc: unavailable sector lba=629 status=Expired
+16:48:28.728 INFO - iobewi_usb_msc: msc: unavailable sector lba=630 status=Expired
+16:48:28.728 INFO - iobewi_usb_msc: msc: unavailable sector lba=631 status=Expired
+16:48:28.728 INFO - iobewi_usb_msc: msc: unavailable sector lba=632 status=Expired
+16:48:28.937 INFO - iobewi_usb_msc: msc: unavailable sector lba=633 status=Expired
+16:48:28.937 INFO - iobewi_usb_msc: msc: unavailable sector lba=634 status=Expired
+16:48:28.937 INFO - iobewi_usb_msc: msc: unavailable sector lba=635 status=Expired
+16:48:28.937 INFO - iobewi_usb_msc: msc: unavailable sector lba=636 status=Expired
+16:48:28.937 INFO - iobewi_usb_msc: msc: unavailable sector lba=637 status=Expired
+16:48:28.937 INFO - iobewi_usb_msc: msc: unavailable sector lba=638 status=Expired
+16:48:28.937 INFO - iobewi_usb_msc: msc: unavailable sector lba=639 status=Expired
+16:48:28.937 INFO - iobewi_usb_msc: msc: unavailable sector lba=640 status=Expired
+16:48:28.937 INFO - iobewi_usb_msc: msc: unavailable sector lba=641 status=Expired
+16:48:28.937 INFO - iobewi_usb_msc: msc: unavailable sector lba=642 status=Expired
+16:48:28.937 INFO - iobewi_usb_msc: msc: unavailable sector lba=643 status=Expired
+16:48:28.937 INFO - iobewi_usb_msc: msc: unavailable sector lba=644 status=Expired
+16:48:28.937 INFO - iobewi_usb_msc: msc: unavailable sector lba=645 status=Expired
+16:48:28.937 INFO - iobewi_usb_msc: msc: unavailable sector lba=646 status=Expired
+16:48:28.937 INFO - iobewi_usb_msc: msc: unavailable sector lba=647 status=Expired
+16:48:28.937 INFO - iobewi_usb_msc: msc: unavailable sector lba=648 status=Expired
+16:48:29.146 INFO - iobewi_usb_msc: msc: unavailable sector lba=651 status=Expired
+16:48:29.146 INFO - iobewi_usb_msc: msc: unavailable sector lba=652 status=Expired
+16:48:29.146 INFO - iobewi_usb_msc: msc: unavailable sector lba=653 status=Expired
+16:48:29.146 INFO - iobewi_usb_msc: msc: unavailable sector lba=654 status=Expired
+16:48:29.146 INFO - iobewi_usb_msc: msc: unavailable sector lba=655 status=Expired
+16:48:29.146 INFO - iobewi_usb_msc: msc: unavailable sector lba=656 status=Expired
+16:48:29.146 INFO - iobewi_usb_msc: msc: unavailable sector lba=657 status=Expired
+16:48:29.146 INFO - iobewi_usb_msc: msc: unavailable sector lba=658 status=Expired
+16:48:29.352 INFO - iobewi_usb_msc: msc: unavailable sector lba=659 status=Expired
+16:48:29.352 INFO - iobewi_usb_msc: msc: unavailable sector lba=660 status=Expired
+16:48:29.352 INFO - iobewi_usb_msc: msc: unavailable sector lba=661 status=Expired
+16:48:29.352 INFO - iobewi_usb_msc: msc: unavailable sector lba=662 status=Expired
+16:48:29.352 INFO - iobewi_usb_msc: msc: unavailable sector lba=663 status=Expired
+16:48:29.352 INFO - iobewi_usb_msc: msc: unavailable sector lba=664 status=Expired
+16:48:29.352 INFO - iobewi_usb_msc: msc: unavailable sector lba=665 status=Expired
+16:48:29.352 INFO - iobewi_usb_msc: msc: unavailable sector lba=666 status=Expired
+16:48:29.561 INFO - iobewi_usb_msc: msc: unavailable sector lba=667 status=Expired
+16:48:29.561 INFO - iobewi_usb_msc: msc: unavailable sector lba=668 status=Expired
+16:48:29.561 INFO - iobewi_usb_msc: msc: unavailable sector lba=669 status=Expired
+16:48:29.561 INFO - iobewi_usb_msc: msc: unavailable sector lba=670 status=Expired
+16:48:29.561 INFO - iobewi_usb_msc: msc: unavailable sector lba=671 status=Expired
+16:48:29.561 INFO - iobewi_usb_msc: msc: unavailable sector lba=672 status=Expired
+16:48:29.561 INFO - iobewi_usb_msc: msc: unavailable sector lba=673 status=Expired
+16:48:29.561 INFO - iobewi_usb_msc: msc: unavailable sector lba=674 status=Expired
+16:48:29.561 INFO - iobewi_usb_msc: msc: unavailable sector lba=675 status=Expired
+16:48:29.561 INFO - iobewi_usb_msc: msc: unavailable sector lba=676 status=Expired
+16:48:29.561 INFO - iobewi_usb_msc: msc: unavailable sector lba=677 status=Expired
+16:48:29.561 INFO - iobewi_usb_msc: msc: unavailable sector lba=678 status=Expired
+16:48:29.561 INFO - iobewi_usb_msc: msc: unavailable sector lba=679 status=Expired
+16:48:29.561 INFO - iobewi_usb_msc: msc: unavailable sector lba=680 status=Expired
+16:48:29.561 INFO - iobewi_usb_msc: msc: unavailable sector lba=681 status=Expired
+16:48:29.769 INFO - iobewi_usb_msc: msc: unavailable sector lba=682 status=Expired
+16:48:29.769 INFO - iobewi_usb_msc: msc: unavailable sector lba=729 status=Expired
+16:48:29.769 INFO - iobewi_usb_msc: msc: unavailable sector lba=730 status=Expired
+16:48:29.769 INFO - iobewi_usb_msc: msc: unavailable sector lba=731 status=Expired
+16:48:29.769 INFO - iobewi_usb_msc: msc: unavailable sector lba=732 status=Expired
+16:48:29.769 INFO - iobewi_usb_msc: msc: unavailable sector lba=733 status=Expired
+16:48:29.769 INFO - iobewi_usb_msc: msc: unavailable sector lba=734 status=Expired
+16:48:29.769 INFO - iobewi_usb_msc: msc: unavailable sector lba=735 status=Expired
+16:48:29.769 INFO - iobewi_usb_msc: msc: unavailable sector lba=736 status=Expired
+16:48:29.977 INFO - iobewi_usb_msc: msc: unavailable sector lba=737 status=Expired
+16:48:29.977 INFO - iobewi_usb_msc: msc: unavailable sector lba=738 status=Expired
+16:48:29.977 INFO - iobewi_usb_msc: msc: unavailable sector lba=739 status=Expired
+16:48:29.977 INFO - iobewi_usb_msc: msc: unavailable sector lba=740 status=Expired
+16:48:29.977 INFO - iobewi_usb_msc: msc: unavailable sector lba=741 status=Expired
+16:48:29.977 INFO - iobewi_usb_msc: msc: unavailable sector lba=742 status=Expired
+16:48:29.977 INFO - iobewi_usb_msc: msc: unavailable sector lba=743 status=Expired
+16:48:29.977 INFO - iobewi_usb_msc: msc: unavailable sector lba=744 status=Expired
+16:48:29.977 INFO - iobewi_usb_msc: msc: unavailable sector lba=745 status=Expired
+16:48:30.184 INFO - iobewi_usb_msc: msc: unavailable sector lba=746 status=Expired
+16:48:30.184 INFO - iobewi_usb_msc: msc: unavailable sector lba=747 status=Expired
+16:48:30.184 INFO - iobewi_usb_msc: msc: unavailable sector lba=748 status=Expired
+16:48:30.184 INFO - iobewi_usb_msc: msc: unavailable sector lba=749 status=Expired
+16:48:30.184 INFO - iobewi_usb_msc: msc: unavailable sector lba=750 status=Expired
+16:48:30.184 INFO - iobewi_usb_msc: msc: unavailable sector lba=751 status=Expired
+16:48:30.184 INFO - iobewi_usb_msc: msc: unavailable sector lba=752 status=Expired
+16:48:30.184 INFO - iobewi_usb_msc: msc: unavailable sector lba=753 status=Expired
+16:48:30.184 INFO - iobewi_usb_msc: msc: unavailable sector lba=754 status=Expired
+16:48:30.184 INFO - iobewi_usb_msc: msc: unavailable sector lba=755 status=Expired
+16:48:30.184 INFO - iobewi_usb_msc: msc: unavailable sector lba=756 status=Expired
+16:48:30.184 INFO - iobewi_usb_msc: msc: unavailable sector lba=757 status=Expired
+16:48:30.184 INFO - iobewi_usb_msc: msc: unavailable sector lba=758 status=Expired
+16:48:30.184 INFO - iobewi_usb_msc: msc: unavailable sector lba=759 status=Expired
+16:48:30.184 INFO - iobewi_usb_msc: msc: unavailable sector lba=760 status=Expired
+16:48:30.184 INFO - iobewi_usb_msc: msc: unavailable sector lba=761 status=Expired
+16:48:30.184 INFO - iobewi_usb_msc: msc: unavailable sector lba=762 status=Expired
+16:48:30.184 INFO - iobewi_usb_msc: msc: unavailable sector lba=763 status=Expired
+16:48:30.184 INFO - iobewi_usb_msc: msc: unavailable sector lba=764 status=Expired
+16:48:30.184 INFO - iobewi_usb_msc: msc: unavailable sector lba=765 status=Expired
+16:48:30.184 INFO - iobewi_usb_msc: msc: unavailable sector lba=766 status=Expired
+16:48:30.184 INFO - iobewi_usb_msc: msc: unavailable sector lba=767 status=Expired
+16:48:30.184 INFO - iobewi_usb_msc: msc: unavailable sector lba=768 status=Expired
+16:48:30.392 WARN - streambewi::usb: usb: ZEROFILL series ended: 95 sectors
+16:48:30.808 INFO - iobewi_usb_msc: msc: unavailable sector lba=830 status=Expired
+16:48:30.808 WARN - streambewi::usb: usb: ZEROFILL #1 status=Expired command_elapsed=86 ms
+16:48:30.808 INFO - iobewi_usb_msc: msc: unavailable sector lba=831 status=Expired
+16:48:30.808 WARN - streambewi::usb: usb: ZEROFILL #2 status=Expired command_elapsed=0 ms
+16:48:30.808 INFO - iobewi_usb_msc: msc: unavailable sector lba=832 status=Expired
+16:48:30.808 WARN - streambewi::usb: usb: ZEROFILL #3 status=Expired command_elapsed=11 ms
+16:48:30.808 INFO - iobewi_usb_msc: msc: unavailable sector lba=833 status=Expired
+16:48:30.808 INFO - iobewi_usb_msc: msc: unavailable sector lba=834 status=Expired
+16:48:30.808 INFO - iobewi_usb_msc: msc: unavailable sector lba=835 status=Expired
+16:48:30.808 INFO - iobewi_usb_msc: msc: unavailable sector lba=836 status=Expired
+16:48:30.808 WARN - streambewi::usb: usb: ZEROFILL series ended: 7 sectors
+16:48:34.006 INFO - iobewi_usb_msc: msc: unavailable sector lba=1117 status=Expired
+16:48:34.006 WARN - streambewi::usb: usb: ZEROFILL #1 status=Expired command_elapsed=83 ms
+16:48:34.006 INFO - iobewi_usb_msc: msc: unavailable sector lba=1118 status=Expired
+16:48:34.006 WARN - streambewi::usb: usb: ZEROFILL #2 status=Expired command_elapsed=0 ms
+16:48:34.006 INFO - iobewi_usb_msc: msc: unavailable sector lba=1119 status=Expired
+16:48:34.006 WARN - streambewi::usb: usb: ZEROFILL #3 status=Expired command_elapsed=8 ms
+16:48:34.213 INFO - iobewi_usb_msc: msc: unavailable sector lba=1143 status=Expired
+16:48:34.213 WARN - streambewi::usb: usb: ZEROFILL #1 status=Expired command_elapsed=27 ms
+16:48:34.423 INFO - iobewi_usb_msc: msc: unavailable sector lba=1144 status=Expired
+16:48:34.423 WARN - streambewi::usb: usb: ZEROFILL #2 status=Expired command_elapsed=43 ms
+16:48:34.423 INFO - iobewi_usb_msc: msc: unavailable sector lba=1145 status=Expired
+16:48:34.423 WARN - streambewi::usb: usb: ZEROFILL #3 status=Expired command_elapsed=51 ms
+16:48:34.423 INFO - iobewi_usb_msc: msc: unavailable sector lba=1146 status=Expired
+16:48:34.423 INFO - iobewi_usb_msc: msc: unavailable sector lba=1147 status=Expired
+16:48:34.423 INFO - iobewi_usb_msc: msc: unavailable sector lba=1148 status=Expired
+16:48:34.423 INFO - iobewi_usb_msc: msc: unavailable sector lba=1149 status=Expired
+16:48:34.423 INFO - iobewi_usb_msc: msc: unavailable sector lba=1150 status=Expired
+16:48:34.423 INFO - iobewi_usb_msc: msc: unavailable sector lba=1151 status=Expired
+16:48:34.423 WARN - streambewi::usb: usb: ZEROFILL series ended: 9 sectors
+16:48:34.631 INFO - iobewi_usb_msc: msc: unavailable sector lba=1163 status=Expired
+16:48:34.631 WARN - streambewi::usb: usb: ZEROFILL #1 status=Expired command_elapsed=31 ms
+16:48:34.631 INFO - iobewi_usb_msc: msc: unavailable sector lba=1164 status=Expired
+16:48:34.631 WARN - streambewi::usb: usb: ZEROFILL #2 status=Expired command_elapsed=39 ms
+16:48:34.631 INFO - iobewi_usb_msc: msc: unavailable sector lba=1165 status=Expired
+16:48:34.631 WARN - streambewi::usb: usb: ZEROFILL #3 status=Expired command_elapsed=53 ms
+16:48:34.631 INFO - iobewi_usb_msc: msc: unavailable sector lba=1166 status=Expired
+16:48:34.631 INFO - iobewi_usb_msc: msc: unavailable sector lba=1167 status=Expired
+16:48:34.631 INFO - iobewi_usb_msc: msc: unavailable sector lba=1168 status=Expired
+16:48:34.631 INFO - iobewi_usb_msc: msc: unavailable sector lba=1169 status=Expired
+16:48:34.631 INFO - iobewi_usb_msc: msc: unavailable sector lba=1170 status=Expired
+16:48:34.631 INFO - iobewi_usb_msc: msc: unavailable sector lba=1171 status=Expired
+16:48:34.631 INFO - iobewi_usb_msc: msc: unavailable sector lba=1172 status=Expired
+16:48:34.631 INFO - iobewi_usb_msc: msc: unavailable sector lba=1173 status=Expired
+16:48:34.631 INFO - iobewi_usb_msc: msc: unavailable sector lba=1174 status=Expired
+16:48:34.631 INFO - iobewi_usb_msc: msc: unavailable sector lba=1175 status=Expired
+16:48:34.631 INFO - iobewi_usb_msc: msc: unavailable sector lba=1176 status=Expired
+16:48:34.631 INFO - iobewi_usb_msc: msc: unavailable sector lba=1177 status=Expired
+16:48:34.838 INFO - iobewi_usb_msc: msc: unavailable sector lba=1178 status=Expired
+16:48:34.838 INFO - iobewi_usb_msc: msc: unavailable sector lba=1179 status=Expired
+16:48:34.838 INFO - iobewi_usb_msc: msc: unavailable sector lba=1180 status=Expired
+16:48:34.838 INFO - iobewi_usb_msc: msc: unavailable sector lba=1181 status=Expired
+16:48:34.838 INFO - iobewi_usb_msc: msc: unavailable sector lba=1182 status=Expired
+16:48:34.838 INFO - iobewi_usb_msc: msc: unavailable sector lba=1183 status=Expired
+16:48:34.838 INFO - iobewi_usb_msc: msc: unavailable sector lba=1184 status=Expired
+16:48:34.838 INFO - iobewi_usb_msc: msc: unavailable sector lba=1185 status=Expired
+16:48:34.838 INFO - iobewi_usb_msc: msc: unavailable sector lba=1186 status=Expired
+16:48:34.838 INFO - iobewi_usb_msc: msc: unavailable sector lba=1187 status=Expired
+16:48:34.838 INFO - iobewi_usb_msc: msc: unavailable sector lba=1188 status=Expired
+16:48:34.838 INFO - iobewi_usb_msc: msc: unavailable sector lba=1189 status=Expired
+16:48:34.838 INFO - iobewi_usb_msc: msc: unavailable sector lba=1198 status=Expired
+16:48:34.838 INFO - iobewi_usb_msc: msc: unavailable sector lba=1199 status=Expired
+16:48:34.838 INFO - iobewi_usb_msc: msc: unavailable sector lba=1200 status=Expired
+16:48:34.838 INFO - iobewi_usb_msc: msc: unavailable sector lba=1201 status=Expired
+16:48:34.838 INFO - iobewi_usb_msc: msc: unavailable sector lba=1202 status=Expired
+16:48:34.838 INFO - iobewi_usb_msc: msc: unavailable sector lba=1203 status=Expired
+16:48:34.838 INFO - iobewi_usb_msc: msc: unavailable sector lba=1204 status=Expired
+16:48:35.047 INFO - iobewi_usb_msc: msc: unavailable sector lba=1205 status=Expired
+16:48:35.256 INFO - iobewi_usb_msc: msc: unavailable sector lba=1206 status=Expired
+16:48:35.256 INFO - iobewi_usb_msc: msc: unavailable sector lba=1207 status=Expired
+16:48:35.256 INFO - iobewi_usb_msc: msc: unavailable sector lba=1208 status=Expired
+16:48:35.256 INFO - iobewi_usb_msc: msc: unavailable sector lba=1209 status=Expired
+16:48:35.256 INFO - iobewi_usb_msc: msc: unavailable sector lba=1210 status=Expired
+16:48:35.256 INFO - iobewi_usb_msc: msc: unavailable sector lba=1211 status=Expired
+16:48:35.256 INFO - iobewi_usb_msc: msc: unavailable sector lba=1212 status=Expired
+16:48:35.256 INFO - iobewi_usb_msc: msc: unavailable sector lba=1213 status=Expired
+16:48:35.256 INFO - iobewi_usb_msc: msc: unavailable sector lba=1214 status=Expired
+16:48:35.256 INFO - iobewi_usb_msc: msc: unavailable sector lba=1215 status=Expired
+16:48:35.256 INFO - iobewi_usb_msc: msc: unavailable sector lba=1216 status=Expired
+16:48:35.256 INFO - iobewi_usb_msc: msc: unavailable sector lba=1217 status=Expired
+16:48:35.256 INFO - iobewi_usb_msc: msc: unavailable sector lba=1218 status=Expired
+16:48:35.256 INFO - iobewi_usb_msc: msc: unavailable sector lba=1219 status=Expired
+16:48:35.256 INFO - iobewi_usb_msc: msc: unavailable sector lba=1220 status=Expired
+16:48:35.256 INFO - iobewi_usb_msc: msc: unavailable sector lba=1221 status=Expired
+16:48:35.256 INFO - iobewi_usb_msc: msc: unavailable sector lba=1222 status=Expired
+16:48:35.256 INFO - iobewi_usb_msc: msc: unavailable sector lba=1223 status=Expired
+16:48:35.464 INFO - iobewi_usb_msc: msc: unavailable sector lba=1224 status=Expired
+16:48:35.464 INFO - iobewi_usb_msc: msc: unavailable sector lba=1225 status=Expired
+16:48:35.464 INFO - iobewi_usb_msc: msc: unavailable sector lba=1226 status=Expired
+16:48:35.464 INFO - iobewi_usb_msc: msc: unavailable sector lba=1227 status=Expired
+16:48:35.464 INFO - iobewi_usb_msc: msc: unavailable sector lba=1228 status=Expired
+16:48:35.464 INFO - iobewi_usb_msc: msc: unavailable sector lba=1229 status=Expired
+16:48:35.464 INFO - iobewi_usb_msc: msc: unavailable sector lba=1230 status=Expired
+16:48:35.464 INFO - iobewi_usb_msc: msc: unavailable sector lba=1231 status=Expired
+16:48:35.464 INFO - iobewi_usb_msc: msc: unavailable sector lba=1232 status=Expired
+16:48:35.464 INFO - iobewi_usb_msc: msc: unavailable sector lba=1233 status=Expired
+16:48:35.464 INFO - iobewi_usb_msc: msc: unavailable sector lba=1234 status=Expired
+16:48:35.464 INFO - iobewi_usb_msc: msc: unavailable sector lba=1235 status=Expired
+16:48:35.464 INFO - iobewi_usb_msc: msc: unavailable sector lba=1236 status=Expired
+16:48:35.464 INFO - iobewi_usb_msc: msc: unavailable sector lba=1237 status=Expired
+16:48:35.464 WARN - streambewi::usb: usb: ZEROFILL series ended: 67 sectors
+16:48:36.713 INFO - iobewi_usb_msc: msc: progress reads=256 blocks=895 bytes=458240 lba=0..1359
+16:48:39.016 INFO - iobewi_usb_msc: msc: unavailable sector lba=1502 status=Expired
+16:48:39.016 WARN - streambewi::usb: usb: ZEROFILL #1 status=Expired command_elapsed=21 ms
+16:48:39.016 INFO - iobewi_usb_msc: msc: unavailable sector lba=1503 status=Expired
+16:48:39.016 WARN - streambewi::usb: usb: ZEROFILL #2 status=Expired command_elapsed=29 ms
+16:48:39.016 INFO - iobewi_usb_msc: msc: unavailable sector lba=1504 status=Expired
+16:48:39.016 WARN - streambewi::usb: usb: ZEROFILL #3 status=Expired command_elapsed=0 ms
+16:48:39.016 INFO - iobewi_usb_msc: msc: unavailable sector lba=1505 status=Expired
+16:48:39.016 INFO - iobewi_usb_msc: msc: unavailable sector lba=1506 status=Expired
+16:48:39.016 INFO - iobewi_usb_msc: msc: unavailable sector lba=1507 status=Expired
+16:48:39.016 WARN - streambewi::usb: usb: ZEROFILL series ended: 6 sectors
+16:48:39.016 INFO - iobewi_usb_msc: msc: unavailable sector lba=1508 status=Expired
+16:48:39.016 WARN - streambewi::usb: usb: ZEROFILL #1 status=Expired command_elapsed=0 ms
+16:48:39.016 INFO - iobewi_usb_msc: msc: unavailable sector lba=1509 status=Expired
+16:48:39.016 WARN - streambewi::usb: usb: ZEROFILL #2 status=Expired command_elapsed=20 ms
+16:48:39.016 INFO - iobewi_usb_msc: msc: unavailable sector lba=1510 status=Expired
+16:48:39.016 WARN - streambewi::usb: usb: ZEROFILL #3 status=Expired command_elapsed=31 ms
+16:48:39.223 INFO - iobewi_usb_msc: msc: unavailable sector lba=1511 status=Expired
+16:48:39.223 INFO - iobewi_usb_msc: msc: unavailable sector lba=1512 status=Expired
+16:48:39.223 INFO - iobewi_usb_msc: msc: unavailable sector lba=1513 status=Expired
+16:48:39.223 INFO - iobewi_usb_msc: msc: unavailable sector lba=1514 status=Expired
+16:48:39.223 INFO - iobewi_usb_msc: msc: unavailable sector lba=1515 status=Expired
+16:48:39.223 INFO - iobewi_usb_msc: msc: unavailable sector lba=1516 status=Expired
+16:48:39.223 INFO - iobewi_usb_msc: msc: unavailable sector lba=1517 status=Expired
+16:48:39.223 INFO - iobewi_usb_msc: msc: unavailable sector lba=1518 status=Expired
+16:48:39.223 INFO - iobewi_usb_msc: msc: unavailable sector lba=1519 status=Expired
+16:48:39.223 INFO - iobewi_usb_msc: msc: unavailable sector lba=1520 status=Expired
+16:48:39.223 INFO - iobewi_usb_msc: msc: unavailable sector lba=1521 status=Expired
+16:48:39.223 INFO - iobewi_usb_msc: msc: unavailable sector lba=1522 status=Expired
+16:48:39.223 INFO - iobewi_usb_msc: msc: unavailable sector lba=1523 status=Expired
+16:48:39.223 INFO - iobewi_usb_msc: msc: unavailable sector lba=1524 status=Expired
+16:48:39.223 INFO - iobewi_usb_msc: msc: unavailable sector lba=1525 status=Expired
+16:48:39.223 INFO - iobewi_usb_msc: msc: unavailable sector lba=1526 status=Expired
+16:48:39.223 INFO - iobewi_usb_msc: msc: unavailable sector lba=1527 status=Expired
+16:48:39.223 INFO - iobewi_usb_msc: msc: unavailable sector lba=1528 status=Expired
+16:48:39.223 INFO - iobewi_usb_msc: msc: unavailable sector lba=1529 status=Expired
+16:48:39.223 INFO - iobewi_usb_msc: msc: unavailable sector lba=1530 status=Expired
+16:48:39.432 INFO - iobewi_usb_msc: msc: unavailable sector lba=1531 status=Expired
+16:48:39.432 WARN - streambewi::usb: usb: ZEROFILL series ended: 24 sectors
+16:48:41.314 INFO - iobewi_usb_msc: msc: unavailable sector lba=1710 status=Expired
+16:48:41.314 WARN - streambewi::usb: usb: ZEROFILL #1 status=Expired command_elapsed=16 ms
+16:48:41.314 INFO - iobewi_usb_msc: msc: unavailable sector lba=1711 status=Expired
+16:48:41.314 WARN - streambewi::usb: usb: ZEROFILL #2 status=Expired command_elapsed=24 ms
+16:48:41.314 INFO - iobewi_usb_msc: msc: unavailable sector lba=1712 status=Expired
+16:48:41.314 WARN - streambewi::usb: usb: ZEROFILL #3 status=Expired command_elapsed=47 ms
+16:48:41.314 INFO - iobewi_usb_msc: msc: unavailable sector lba=1713 status=Expired
+16:48:41.314 INFO - iobewi_usb_msc: msc: unavailable sector lba=1714 status=Expired
+16:48:41.314 INFO - iobewi_usb_msc: msc: unavailable sector lba=1715 status=Expired
+16:48:41.521 INFO - iobewi_usb_msc: msc: unavailable sector lba=1717 status=Expired
+16:48:41.521 INFO - iobewi_usb_msc: msc: unavailable sector lba=1718 status=Expired
+16:48:41.521 INFO - iobewi_usb_msc: msc: unavailable sector lba=1719 status=Expired
+16:48:41.521 INFO - iobewi_usb_msc: msc: unavailable sector lba=1720 status=Expired
+16:48:41.521 INFO - iobewi_usb_msc: msc: unavailable sector lba=1721 status=Expired
+16:48:41.521 INFO - iobewi_usb_msc: msc: unavailable sector lba=1722 status=Expired
+16:48:41.521 INFO - iobewi_usb_msc: msc: unavailable sector lba=1723 status=Expired
+16:48:41.521 INFO - iobewi_usb_msc: msc: unavailable sector lba=1724 status=Expired
+16:48:41.521 INFO - iobewi_usb_msc: msc: unavailable sector lba=1725 status=Expired
+16:48:41.521 INFO - iobewi_usb_msc: msc: unavailable sector lba=1726 status=Expired
+16:48:41.521 INFO - iobewi_usb_msc: msc: unavailable sector lba=1727 status=Expired
+16:48:41.521 INFO - iobewi_usb_msc: msc: unavailable sector lba=1728 status=Expired
+16:48:41.521 INFO - iobewi_usb_msc: msc: unavailable sector lba=1729 status=Expired
+16:48:41.521 INFO - iobewi_usb_msc: msc: unavailable sector lba=1730 status=Expired
+16:48:41.521 INFO - iobewi_usb_msc: msc: unavailable sector lba=1731 status=Expired
+16:48:41.521 INFO - iobewi_usb_msc: msc: unavailable sector lba=1732 status=Expired
+16:48:41.521 INFO - iobewi_usb_msc: msc: unavailable sector lba=1733 status=Expired
+16:48:41.730 INFO - iobewi_usb_msc: msc: unavailable sector lba=1734 status=Expired
+16:48:41.730 INFO - iobewi_usb_msc: msc: unavailable sector lba=1735 status=Expired
+16:48:41.730 INFO - iobewi_usb_msc: msc: unavailable sector lba=1736 status=Expired
+16:48:41.730 INFO - iobewi_usb_msc: msc: unavailable sector lba=1737 status=Expired
+16:48:41.730 INFO - iobewi_usb_msc: msc: unavailable sector lba=1738 status=Expired
+16:48:41.730 INFO - iobewi_usb_msc: msc: unavailable sector lba=1739 status=Expired
+16:48:41.730 INFO - iobewi_usb_msc: msc: unavailable sector lba=1740 status=Expired
+16:48:41.730 WARN - streambewi::usb: usb: ZEROFILL series ended: 30 sectors
+16:48:41.730 INFO - iobewi_usb_msc: msc: unavailable sector lba=1750 status=Expired
+16:48:41.730 WARN - streambewi::usb: usb: ZEROFILL #1 status=Expired command_elapsed=19 ms
+16:48:41.730 INFO - iobewi_usb_msc: msc: unavailable sector lba=1751 status=Expired
+16:48:41.730 WARN - streambewi::usb: usb: ZEROFILL #2 status=Expired command_elapsed=27 ms
+16:48:41.730 INFO - iobewi_usb_msc: msc: unavailable sector lba=1752 status=Expired
+16:48:41.730 WARN - streambewi::usb: usb: ZEROFILL #3 status=Expired command_elapsed=52 ms
+16:48:41.730 INFO - iobewi_usb_msc: msc: unavailable sector lba=1753 status=Expired
+16:48:41.936 INFO - iobewi_usb_msc: msc: unavailable sector lba=1754 status=Expired
+16:48:41.936 INFO - iobewi_usb_msc: msc: unavailable sector lba=1755 status=Expired
+16:48:41.936 INFO - iobewi_usb_msc: msc: unavailable sector lba=1756 status=Expired
+16:48:41.936 INFO - iobewi_usb_msc: msc: unavailable sector lba=1757 status=Expired
+16:48:41.936 INFO - iobewi_usb_msc: msc: unavailable sector lba=1758 status=Expired
+16:48:41.936 INFO - iobewi_usb_msc: msc: unavailable sector lba=1759 status=Expired
+16:48:41.936 WARN - streambewi::usb: usb: ZEROFILL series ended: 10 sectors
+16:48:41.936 INFO - iobewi_usb_msc: msc: unavailable sector lba=1761 status=Expired
+16:48:41.936 WARN - streambewi::usb: usb: ZEROFILL #1 status=Expired command_elapsed=0 ms
+16:48:41.936 INFO - iobewi_usb_msc: msc: unavailable sector lba=1762 status=Expired
+16:48:41.936 WARN - streambewi::usb: usb: ZEROFILL #2 status=Expired command_elapsed=13 ms
+16:48:41.936 INFO - iobewi_usb_msc: msc: unavailable sector lba=1763 status=Expired
+16:48:41.936 WARN - streambewi::usb: usb: ZEROFILL #3 status=Expired command_elapsed=30 ms
+16:48:41.936 INFO - iobewi_usb_msc: msc: unavailable sector lba=1764 status=Expired
+16:48:41.936 INFO - iobewi_usb_msc: msc: unavailable sector lba=1765 status=Expired
+16:48:42.145 INFO - iobewi_usb_msc: msc: unavailable sector lba=1766 status=Expired
+16:48:42.145 INFO - iobewi_usb_msc: msc: unavailable sector lba=1767 status=Expired
+16:48:42.145 INFO - iobewi_usb_msc: msc: unavailable sector lba=1768 status=Expired
+16:48:42.145 INFO - iobewi_usb_msc: msc: unavailable sector lba=1769 status=Expired
+16:48:42.145 INFO - iobewi_usb_msc: msc: unavailable sector lba=1770 status=Expired
+16:48:42.145 INFO - iobewi_usb_msc: msc: unavailable sector lba=1771 status=Expired
+16:48:42.145 INFO - iobewi_usb_msc: msc: unavailable sector lba=1772 status=Expired
+16:48:42.145 INFO - iobewi_usb_msc: msc: unavailable sector lba=1773 status=Expired
+16:48:42.145 INFO - iobewi_usb_msc: msc: unavailable sector lba=1774 status=Expired
+16:48:42.145 INFO - iobewi_usb_msc: msc: unavailable sector lba=1775 status=Expired
+16:48:42.145 INFO - iobewi_usb_msc: msc: unavailable sector lba=1776 status=Expired
+16:48:42.145 WARN - streambewi::usb: usb: ZEROFILL series ended: 16 sectors
+16:48:44.237 INFO - streambewi::qual: qual-mem periodic: region0 size 69632 used 69500 free 132
+16:48:44.237 INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 34232 free 39512
+16:48:44.237 INFO - streambewi::qual: qual-mem periodic: heap size 143376 used 103732 free 37940 max_used 124848 min_free 18528; stack reserved 39992 max_used 23104 margin 16888; painted 37976 B
+16:49:57.783 INFO - iobewi_usb_msc: msc: progress reads=512 blocks=1775 bytes=908800 lba=0..2298
+16:49:57.783 INFO - iobewi_usb_msc: msc: progress reads=768 blocks=2637 bytes=1350144 lba=0..3106
+16:49:57.783 INFO - streambewi::qual: qual-mem periodic: region0 size 69632 used 69500 free 132
+16:49:57.783 INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 34232 free 39512
+16:49:57.783 INFO - streambewi::qual: qual-mem periodic: heap size 143376 used 103732 free 39644 max_used 124848 min_free 18528; stack reserved 39992 max_used 23104 margin 16888; painted 37976 B
+16:49:57.783 INFO - iobewi_usb_msc: msc: progress reads=1024 blocks=3661 bytes=1874432 lba=0..4130
+16:49:57.783 INFO - streambewi::stream: stream: live=2325888 consumed=2243488 lead=82400
+16:49:57.783 INFO - iobewi_usb_msc: msc: progress reads=1280 blocks=4685 bytes=2398720 lba=0..5154
+16:49:57.783 INFO - streambewi::qual: qual-mem periodic: region0 size 69632 used 69500 free 132
+16:49:57.783 INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 34232 free 39512
+16:49:57.783 INFO - streambewi::qual: qual-mem periodic: heap size 143376 used 103732 free 39644 max_used 124848 min_free 18528; stack reserved 39992 max_used 28096 margin 11896; painted 37976 B
+16:49:57.783 INFO - iobewi_usb_msc: msc: progress reads=1536 blocks=5709 bytes=2923008 lba=0..6178
+16:50:06.102 INFO - iobewi_usb_msc: msc: progress reads=1792 blocks=6733 bytes=3447296 lba=0..7202
+16:50:14.627 INFO - streambewi::qual: qual-mem periodic: region0 size 69632 used 69500 free 132
+16:50:14.627 INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 34232 free 39512
+16:50:14.836 INFO - streambewi::qual: qual-mem periodic: heap size 143376 used 103732 free 39644 max_used 124848 min_free 18528; stack reserved 39992 max_used 28096 margin 11896; painted 37976 B
+16:50:20.663 INFO - streambewi::stream: stream: live=4306272 consumed=4221856 lead=84416
+16:50:22.329 INFO - iobewi_usb_msc: msc: progress reads=2048 blocks=7757 bytes=3971584 lba=0..8226
+16:50:37.499 INFO - iobewi_usb_msc: msc: progress reads=2304 blocks=8781 bytes=4495872 lba=0..9250
+16:50:44.353 INFO - streambewi::qual: qual-mem periodic: region0 size 69632 used 69500 free 132
+16:50:44.353 INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 34232 free 39512
+16:50:44.353 INFO - streambewi::qual: qual-mem periodic: heap size 143376 used 103732 free 39644 max_used 124848 min_free 18528; stack reserved 39992 max_used 28096 margin 11896; painted 37976 B
+16:51:52.472 INFO - iobewi_usb_msc: msc: progress reads=2560 blocks=9805 bytes=5020160 lba=0..10274
+16:51:52.472 INFO - streambewi::qual: qual-mem periodic: region0 size 69632 used 69500 free 132
+16:51:52.472 INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 34232 free 39512
+16:51:52.472 INFO - streambewi::qual: qual-mem periodic: heap size 143376 used 103732 free 37940 max_used 124848 min_free 18528; stack reserved 39992 max_used 28096 margin 11896; painted 37976 B
+16:51:52.472 INFO - streambewi::stream: stream: live=6245760 consumed=5671840 lead=573920
+16:51:52.472 INFO - streambewi::qual: qual-mem periodic: region0 size 69632 used 69500 free 132
+16:51:52.472 INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 34232 free 39512
+16:51:52.472 INFO - streambewi::qual: qual-mem periodic: heap size 143376 used 103732 free 39644 max_used 124848 min_free 18528; stack reserved 39992 max_used 28096 margin 11896; painted 37976 B
+16:52:14.399 INFO - streambewi::qual: qual-mem periodic: region0 size 69632 used 69500 free 132
+16:52:14.399 INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 34232 free 39512
+16:52:14.399 INFO - streambewi::qual: qual-mem periodic: heap size 143376 used 103732 free 39644 max_used 124848 min_free 18528; stack reserved 39992 max_used 28096 margin 11896; painted 37976 B
+16:52:20.272 INFO - streambewi::stream: stream: live=8217600 consumed=5671840 lead=2545760
+16:52:21.736 INFO - streambewi::usb: qual-read: lba=259 blocks=1 anchor=None origin=None playback=false candidate=false ready=0 zero_fill=0 outcome=Completed committed=false elapsed_ms=4
+16:52:21.736 INFO - streambewi::usb: qual-read: lba=1 blocks=1 anchor=None origin=None playback=false candidate=false ready=0 zero_fill=0 outcome=Completed committed=false elapsed_ms=19
+16:52:21.736 INFO - streambewi::usb: qual-read: lba=259 blocks=1 anchor=None origin=None playback=false candidate=false ready=0 zero_fill=0 outcome=Completed committed=false elapsed_ms=4
+16:52:21.948 INFO - streambewi::usb: qual-read: lba=261 blocks=1 anchor=Some(0) origin=Some(8199168) playback=true candidate=true ready=1 zero_fill=0 outcome=Completed committed=true elapsed_ms=24
+16:52:21.948 INFO - streambewi::usb: qual-read: lba=261 blocks=1 anchor=Some(0) origin=Some(8199168) playback=true candidate=false ready=1 zero_fill=0 outcome=Completed committed=true elapsed_ms=5
+16:52:21.948 INFO - streambewi::usb: qual-read: lba=262 blocks=1 anchor=Some(0) origin=Some(8199168) playback=true candidate=false ready=1 zero_fill=0 outcome=Completed committed=true elapsed_ms=4
+16:52:21.948 INFO - streambewi::usb: qual-read: lba=263 blocks=1 anchor=Some(0) origin=Some(8199168) playback=true candidate=false ready=1 zero_fill=0 outcome=Completed committed=true elapsed_ms=17
+16:52:21.948 INFO - streambewi::usb: qual-read: lba=261 blocks=1 anchor=Some(0) origin=Some(8199168) playback=false candidate=false ready=1 zero_fill=0 outcome=Completed committed=false elapsed_ms=5
+16:52:44.297 INFO - streambewi::qual: qual-mem periodic: region0 size 69632 used 69500 free 132
+16:52:44.297 INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 34232 free 39512
+16:52:44.297 INFO - streambewi::qual: qual-mem periodic: heap size 143376 used 103732 free 39644 max_used 124848 min_free 18528; stack reserved 39992 max_used 28096 margin 11896; painted 37976 B
+16:53:14.342 INFO - streambewi::qual: qual-mem periodic: region0 size 69632 used 69500 free 132
+16:53:14.342 INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 34232 free 39512
+16:53:14.342 INFO - streambewi::qual: qual-mem periodic: heap size 143376 used 103732 free 39644 max_used 124848 min_free 18528; stack reserved 39992 max_used 28096 margin 11896; painted 37976 B
+16:53:20.172 INFO - streambewi::stream: stream: live=10200192 consumed=8200704 lead=1999488
+16:53:44.375 INFO - streambewi::qual: qual-mem periodic: region0 size 69632 used 69500 free 132
+16:53:44.375 INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 34232 free 39512
+16:53:44.375 INFO - streambewi::qual: qual-mem periodic: heap size 143376 used 103732 free 39644 max_used 124848 min_free 18528; stack reserved 39992 max_used 28096 margin 11896; painted 37976 B
+16:54:59.410 INFO - streambewi::qual: qual-mem periodic: region0 size 69632 used 69500 free 132
+16:54:59.410 INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 34232 free 39512
+16:54:59.410 INFO - streambewi::qual: qual-mem periodic: heap size 143376 used 103732 free 39644 max_used 124848 min_free 18528; stack reserved 39992 max_used 28096 margin 11896; painted 37976 B
+16:54:59.410 INFO - streambewi::stream: stream: live=12215136 consumed=8200704 lead=4014432
+16:54:59.410 INFO - streambewi::qual: qual-mem periodic: region0 size 69632 used 69500 free 132
+16:54:59.410 INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 34232 free 39512
+16:54:59.410 INFO - streambewi::qual: qual-mem periodic: heap size 143376 used 103732 free 39644 max_used 124848 min_free 18528; stack reserved 39992 max_used 28096 margin 11896; painted 37976 B

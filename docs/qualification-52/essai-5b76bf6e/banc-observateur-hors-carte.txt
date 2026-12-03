@@ -1,0 +1,25 @@
+== A: five completed, sixth suspended: MSC future still pending at 11 s: true; CSWs sent 5
+first msc-trace line after 10.0 s
+msc-trace: frozen omitted=0
+msc-trace: tag=1 lba=261 blocks=1 start_ms=0 end=Some((0, Completed))
+msc-trace: tag=2 lba=262 blocks=1 start_ms=0 end=Some((0, Completed))
+msc-trace: tag=3 lba=263 blocks=1 start_ms=0 end=Some((0, Completed))
+msc-trace: tag=4 lba=261 blocks=1 start_ms=0 end=Some((0, Completed))
+msc-trace: tag=5 lba=262 blocks=1 start_ms=0 end=Some((0, Completed))
+msc-trace: tag=6 lba=263 blocks=1 start_ms=0 end=None
+== B: fourteen completed, fifteenth suspended: MSC future still pending at 11 s: true; CSWs sent 14
+first msc-trace line after 10.0 s
+msc-trace: frozen omitted=3
+msc-trace: tag=1 lba=261 blocks=1 start_ms=11000 end=Some((11000, Completed))
+msc-trace: tag=2 lba=262 blocks=1 start_ms=11000 end=Some((11000, Completed))
+msc-trace: tag=3 lba=263 blocks=1 start_ms=11000 end=Some((11000, Completed))
+msc-trace: tag=4 lba=261 blocks=1 start_ms=11000 end=Some((11000, Completed))
+msc-trace: tag=5 lba=262 blocks=1 start_ms=11000 end=Some((11000, Completed))
+msc-trace: tag=6 lba=263 blocks=1 start_ms=11000 end=Some((11000, Completed))
+msc-trace: tag=7 lba=261 blocks=1 start_ms=11000 end=Some((11000, Completed))
+msc-trace: tag=8 lba=262 blocks=1 start_ms=11000 end=Some((11000, Completed))
+msc-trace: tag=9 lba=263 blocks=1 start_ms=11000 end=Some((11000, Completed))
+msc-trace: tag=10 lba=261 blocks=1 start_ms=11000 end=Some((11000, Completed))
+msc-trace: tag=11 lba=262 blocks=1 start_ms=11000 end=Some((11000, Completed))
+msc-trace: tag=12 lba=263 blocks=1 start_ms=11000 end=Some((11000, Completed))
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 158 filtered out; finished in 22.00s

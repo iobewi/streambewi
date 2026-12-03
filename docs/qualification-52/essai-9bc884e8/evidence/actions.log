@@ -1,0 +1,4 @@
+16:51:07 STOP cycle 1 : message opérateur reçu
+16:52:09 demande PLAY cycle 1
+16:53:00 FAIL cycle 1 : message opérateur reçu (« le play fait rien »)
+16:55:10 contrôle libéré
