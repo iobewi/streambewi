@@ -141,7 +141,7 @@ fn a_low_rate_session_starts_and_progresses_inside_the_retained_frames() {
     let stream = fresh();
     produce(
         stream,
-        &mut Fragmented::new(audio(120 * 1024, |_| mpeg2_8k(0x31)), false),
+        &mut Fragmented::new(audio(240 * 1024, |_| mpeg2_8k(0x31)), false),
         Duration::from_secs(5),
     );
     let mut source = SharedStreamSource::new(stream);
@@ -157,7 +157,7 @@ fn a_low_rate_session_starts_and_progresses_inside_the_retained_frames() {
     // The host pauses while the station keeps sending: what it has not read yet must not expire.
     produce(
         stream,
-        &mut Fragmented::new(audio(60 * 1024, |_| mpeg2_8k(0x32)), true),
+        &mut Fragmented::new(audio(120 * 1024, |_| mpeg2_8k(0x32)), true),
         Duration::from_millis(300),
     );
     assert_eq!(source.read_file_sector(0, &mut sector), ReadStatus::Ready);
@@ -204,12 +204,12 @@ fn a_low_rate_prebuffer_completes_at_start_and_after_a_station_change() {
     // The prebuffer is a share of what the window retains, which only grows with the data written:
     // it completes once the frame index fills, without waiting for 64 KiB.
     let stream = fresh();
-    let mut body = Fragmented::new(audio(200 * 1024, |_| mpeg2_8k(0x71)), true);
+    let mut body = Fragmented::new(audio(400 * 1024, |_| mpeg2_8k(0x71)), true);
     let ready_at = produce_until(stream, &mut body, || stream.is_ready());
     assert!(ready_at < PREBUFFER_BYTES, "ready at {ready_at}");
     assert!(ready_at >= stream.prebuffer());
     let live = stream.begin_station_change();
-    let mut body = Fragmented::new(audio(200 * 1024, |_| mpeg2_8k(0x72)), true);
+    let mut body = Fragmented::new(audio(400 * 1024, |_| mpeg2_8k(0x72)), true);
     let back_at = produce_until(stream, &mut body, || {
         stream.progress().0 >= live + stream.prebuffer()
     });
@@ -224,7 +224,7 @@ fn a_low_rate_prebuffer_completes_at_start_and_after_a_station_change() {
 
 fn reaches_the_last_reachable_sectors(make: fn(usize) -> Vec<u8>) {
     let stream = fresh();
-    let mut body = Fragmented::new(audio(400 * 1024, make), true);
+    let mut body = Fragmented::new(audio(800 * 1024, make), true);
     let mut source = SharedStreamSource::new(stream);
     let mut sector = [0; SECTOR_SIZE];
     let statuses = embassy_futures::block_on(embassy_futures::select::select(
@@ -275,7 +275,7 @@ fn reconnection_keeps_published_frames(next: fn(usize) -> Vec<u8>) {
     let stream = fresh();
     produce(
         stream,
-        &mut Fragmented::new(audio(80 * 1024, |_| mpeg1_48k(9, 0x51)), false),
+        &mut Fragmented::new(audio(160 * 1024, |_| mpeg1_48k(9, 0x51)), false),
         Duration::from_secs(5),
     );
     let mut source = SharedStreamSource::new(stream);
@@ -286,7 +286,7 @@ fn reconnection_keeps_published_frames(next: fn(usize) -> Vec<u8>) {
     // A new HTTP body of the same station.
     produce(
         stream,
-        &mut Fragmented::new(audio(8 * 1024, next), false),
+        &mut Fragmented::new(audio(16 * 1024, next), false),
         Duration::from_secs(5),
     );
     let mut sector = [0; SECTOR_SIZE];
@@ -326,13 +326,13 @@ fn the_join_after_a_drain_keeps_the_window_and_appends_whole_frames() {
     let mut source = SharedStreamSource::new(stream);
     produce(
         stream,
-        &mut Fragmented::new(audio(70 * 1024, |_| mpeg1_48k(9, 0x61)), false),
+        &mut Fragmented::new(audio(140 * 1024, |_| mpeg1_48k(9, 0x61)), false),
         Duration::from_secs(5),
     );
     source.begin_session();
     let mut first = [0; SECTOR_SIZE];
     assert_eq!(source.read_file_sector(0, &mut first), ReadStatus::Ready);
-    let mut body = Fragmented::new(audio(400 * 1024, |_| mpeg1_48k(9, 0x62)), true);
+    let mut body = Fragmented::new(audio(800 * 1024, |_| mpeg1_48k(9, 0x62)), true);
     let mut sector = [0; SECTOR_SIZE];
     let (written_full, read_after, probe) = embassy_futures::block_on(async {
         let (_, out) = embassy_futures::join::join(

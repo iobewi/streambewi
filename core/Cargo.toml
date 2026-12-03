@@ -4,6 +4,10 @@ version = "0.1.0"
 edition = "2024"
 publish = false
 
+[features]
+# The audio ring is placed by the target (external RAM) and installed at boot.
+external-ring = []
+
 [dependencies]
 iobewi-fat16 = { git = "https://github.com/iobewi/rust-mcu-libs", rev = "876d1404d2bdb70dfdc68684867fea70a3e87620" }
 iobewi-mp3-stream = { git = "https://github.com/iobewi/rust-mcu-libs", rev = "e294a5d89960fce71e1dcf91d6cadf755928e9fe" }

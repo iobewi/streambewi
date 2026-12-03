@@ -11,6 +11,7 @@ usb-debug = ["embassy-usb/log", "iobewi-usb-msc/usb-debug"]
 # Bench qualification only: ends the stream connection on a schedule (`QUAL_DROP_LIVES`, build-time
 # environment, seconds), alternately closed cleanly and dropped without a close. Not a network outage.
 qual = []
+external-ring = ["streambewi-core/external-ring"]
 
 [dependencies]
 streambewi-core = { path = "../core" }

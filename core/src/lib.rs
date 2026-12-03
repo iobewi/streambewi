@@ -9,19 +9,19 @@ pub use iobewi_fat16::{Fat16Config, Geometry};
 use iobewi_fat16::{FileSource, ReadStatus, SECTOR_SIZE};
 use iobewi_mp3_stream::{FrameInfo, Mp3Stream, ReadStatus as WindowStatus};
 
-/// Rolling window capacity in RAM.
-pub const RING_CAPACITY: usize = 96 * 1024;
+/// Rolling window capacity in RAM (EXPERIMENT: doubled, in external PSRAM on the target).
+pub const RING_CAPACITY: usize = 192 * 1024;
 /// Frame index of the window. No MPEG-1 Layer III frame at 32, 44.1 or 48 kHz is shorter than
 /// 96 bytes: with `RING_CAPACITY / 96` entries the index never expires a frame that the byte
 /// capacity would keep (`iobewi-mp3-stream`, "Sizing the index").
 pub const RING_INDEX: usize = RING_CAPACITY / 96;
 /// History kept behind a new USB session's origin, and the amount buffered before the USB
 /// disk is presented.
-pub const PREBUFFER_BYTES: u64 = 64 * 1024;
+pub const PREBUFFER_BYTES: u64 = 128 * 1024;
 /// Producer lead over the consumer (backpressure).
-pub const MAX_LEAD_BYTES: u64 = 80 * 1024;
+pub const MAX_LEAD_BYTES: u64 = 160 * 1024;
 /// TEMPORARY, with the producer lead gate: frames the producer may publish past what the session
-/// has read, the share of the index that `MAX_LEAD_BYTES` is of `RING_CAPACITY` (853 of 1024). The
+/// has read, the share of the index that `MAX_LEAD_BYTES` is of `RING_CAPACITY` (1706 of 2048). The
 /// unread frames never fill the index, so short frames cannot expire them.
 pub const LEAD_FRAMES: usize = RING_INDEX * MAX_LEAD_BYTES as usize / RING_CAPACITY;
 /// Shortest Layer III frame of any MPEG version (8 kbit/s, 24 kHz: `iobewi_mp3_framer::MIN_FRAME_LEN`).
@@ -46,6 +46,36 @@ pub const FAT16_CONFIG: Fat16Config = Fat16Config {
 
 pub type Stream = Window;
 
+/// The framed byte window and its index: the part of the window that holds the audio.
+pub type Frames = Mp3Stream<RING_CAPACITY, RING_INDEX>;
+
+#[cfg(not(feature = "external-ring"))]
+type Storage = Frames;
+#[cfg(feature = "external-ring")]
+type Storage = external::Ring;
+
+/// `Frames` placed by the target (external RAM): the window only keeps the reference.
+#[cfg(feature = "external-ring")]
+mod external {
+    use super::Frames;
+    use core::ops::{Deref, DerefMut};
+
+    pub struct Ring(pub(super) Option<&'static mut Frames>);
+
+    impl Deref for Ring {
+        type Target = Frames;
+        fn deref(&self) -> &Frames {
+            self.0.as_deref().expect("audio ring not installed")
+        }
+    }
+
+    impl DerefMut for Ring {
+        fn deref_mut(&mut self) -> &mut Frames {
+            self.0.as_deref_mut().expect("audio ring not installed")
+        }
+    }
+}
+
 pub const fn new_stream() -> Stream {
     Window::new()
 }
@@ -66,7 +96,7 @@ pub struct Session {
 /// producer lead is bounded in bytes and in frames (`LEAD_FRAMES`), so that unread frames never
 /// expire while the host waits, whatever the frame sizes do.
 pub struct Window {
-    frames: Mp3Stream<RING_CAPACITY, RING_INDEX>,
+    frames: Storage,
     session: Option<Session>,
     /// Shortest Layer III frame at the MPEG version and sample rate of the latest frame.
     shortest: u64,
@@ -76,10 +106,20 @@ impl Window {
     pub const fn new() -> Self {
         assert!(PREBUFFER_BYTES <= MAX_LEAD_BYTES && MAX_LEAD_BYTES <= RING_CAPACITY as u64);
         Self {
+            #[cfg(not(feature = "external-ring"))]
             frames: Mp3Stream::new(),
+            #[cfg(feature = "external-ring")]
+            frames: external::Ring(None),
             session: None,
             shortest: SHORTEST_FRAME,
         }
+    }
+
+    /// Give the window its storage, once, before any other use.
+    #[cfg(feature = "external-ring")]
+    pub fn install(&mut self, frames: &'static mut Frames) {
+        assert!(self.frames.0.is_none(), "audio ring installed twice");
+        self.frames.0 = Some(frames);
     }
 
     /// Exclusive end of the published frames.
@@ -568,7 +608,7 @@ mod tests {
 
     #[test]
     fn origin_prefers_independent_boundary_and_never_changes_on_reread() {
-        let end = filled_end(80 * 1024);
+        let end = filled_end(160 * 1024);
         let base = end - PREBUFFER_BYTES;
         // The first frame after the default base depends on the reservoir; the next one does not.
         let first_after = base.div_ceil(FRAME);
@@ -590,7 +630,7 @@ mod tests {
     fn retry_requires_effective_progress_before_mutating_session() {
         // A new origin must lie at least one sector after the current one: two frames (768 bytes).
         for advance in [0u64, 1, 2, 3] {
-            let end = filled_end(80 * 1024);
+            let end = filled_end(160 * 1024);
             let base = end - PREBUFFER_BYTES;
             // Initial effective origin: the only independent frame within 4 KiB of the default base.
             let old = (base + 3072).div_ceil(FRAME);
@@ -608,8 +648,8 @@ mod tests {
             let first = read(&mut file, 0).1;
             let session = file.stream.session().unwrap();
             // Advance the conventional base so that the first frame after it is the target frame:
-            // `written - PREBUFFER_BYTES` falls 128 bytes past a frame boundary.
-            let live = (target - 1) * FRAME + 128 + PREBUFFER_BYTES;
+            // `written - PREBUFFER_BYTES` falls 256 bytes past a frame boundary.
+            let live = (target - 1) * FRAME + 256 + PREBUFFER_BYTES;
             fill_with(file.stream, live, |k| !independent(k));
             assert_eq!(file.stream.written(), live);
             let before = file.stream.session();
@@ -661,7 +701,7 @@ mod tests {
 
     #[test]
     fn the_published_lead_reaches_the_limit() {
-        let mut s = filled(70 * 1024);
+        let mut s = filled(140 * 1024);
         let session = s.begin_session();
         assert_eq!(
             s.writable() as u64,
@@ -722,7 +762,7 @@ mod tests {
 
     #[test]
     fn the_lead_is_bounded_in_frames_and_reaches_its_limit() {
-        assert_eq!(LEAD_FRAMES, 853);
+        assert_eq!(LEAD_FRAMES, 1706);
         assert_eq!(SHORTEST_FRAME, iobewi_mp3_framer::MIN_FRAME_LEN as u64);
         // 24-byte frames from the start: the producer stops at LEAD_FRAMES unread frames, before
         // the index is full, and that is what the stream promises to reach.
@@ -749,8 +789,8 @@ mod tests {
         assert_eq!(s.lead_limit(), lead);
         let mut out = [0u8; SECTOR_SIZE];
         assert_eq!(s.read(0, &mut out), WindowStatus::Ready);
-        // MPEG-1: 853 of the shortest frames at 48 kHz, 96 bytes; the byte limit at 44.1 kHz.
-        let mut s = filled(70 * 1024);
+        // MPEG-1: 1706 of the shortest frames at 48 kHz, 96 bytes; the byte limit at 44.1 kHz.
+        let mut s = filled(140 * 1024);
         s.begin_session();
         assert_eq!(s.lead_limit(), LEAD_FRAMES as u64 * 96);
         // 128 kbit/s at 44.1 kHz, 417 bytes.
@@ -770,7 +810,7 @@ mod tests {
 
     #[test]
     fn session_rebases_behind_live_edge() {
-        let mut s = filled(80 * 1024);
+        let mut s = filled(160 * 1024);
         let live = s.written();
         let mut file = StreamFile::new(&mut s);
         file.begin_session();
@@ -781,12 +821,12 @@ mod tests {
 
     #[test]
     fn read_classification_matches_the_reference() {
-        let mut s = filled(80 * 1024);
+        let mut s = filled(160 * 1024);
         let mut file = StreamFile::new(&mut s);
         file.begin_session();
         let mut sector = [0u8; SECTOR_SIZE];
         // Just past the live edge (the Metronic pacing case): wait.
-        assert_eq!(file.read_file_sector(128, &mut sector), ReadStatus::Pending);
+        assert_eq!(file.read_file_sector(256, &mut sector), ReadStatus::Pending);
         // Windows tail probe of the 1 GiB file: answered at once with zeroes.
         let tail = FAT16_CONFIG.geometry().unwrap().file_size / SECTOR_SIZE as u32 - 1;
         sector.fill(0xAA);
@@ -796,14 +836,14 @@ mod tests {
 
     #[test]
     fn reopening_the_file_rebases_instead_of_serving_zeroes() {
-        let mut s = filled(80 * 1024);
+        let mut s = filled(160 * 1024);
         let mut file = StreamFile::new(&mut s);
         file.begin_session();
         let base = file.stream.session().unwrap().base;
-        // A player consuming sequentially lets the live edge run far past the 96 KiB window.
+        // A player consuming sequentially lets the live edge run far past the 192 KiB window.
         let mut sector = [0u8; SECTOR_SIZE];
         let mut pos = 0u32;
-        while file.stream.written() < base + 300 * 1024 {
+        while file.stream.written() < base + 600 * 1024 {
             while file.read_file_sector(pos, &mut sector) == ReadStatus::Ready {
                 pos += 1;
             }
@@ -826,7 +866,7 @@ mod tests {
 
     #[test]
     fn no_session_is_pending() {
-        let mut s = filled(80 * 1024);
+        let mut s = filled(160 * 1024);
         let mut file = StreamFile::new(&mut s);
         let mut sector = [0u8; SECTOR_SIZE];
         assert_eq!(file.read_file_sector(0, &mut sector), ReadStatus::Pending);
@@ -866,7 +906,7 @@ mod tests {
     #[test]
     fn resume_off_changes_nothing() {
         for enabled in [None, Some(false)] {
-            let mut s = tagged(200 * 1024);
+            let mut s = tagged(400 * 1024);
             let mut r = Resume::new(false);
             let mut file = match enabled {
                 None => StreamFile::new(&mut s),
@@ -885,7 +925,7 @@ mod tests {
 
     #[test]
     fn the_first_far_audio_read_fixes_the_origin_once_and_serves_real_audio() {
-        let mut s = tagged(200 * 1024);
+        let mut s = tagged(400 * 1024);
         let mut r = Resume::new(true);
         let mut file = StreamFile::with_resume(&mut s, &mut r);
         file.begin_session();
@@ -926,7 +966,7 @@ mod tests {
 
     #[test]
     fn a_multi_sector_command_that_straddles_the_origin_is_answered_sector_by_sector() {
-        let mut s = tagged(200 * 1024);
+        let mut s = tagged(400 * 1024);
         let mut r = Resume::new(true);
         let mut file = StreamFile::with_resume(&mut s, &mut r);
         file.begin_session();
@@ -941,7 +981,7 @@ mod tests {
 
     #[test]
     fn sectors_before_the_origin_are_expired_never_audio_and_sector_zero_reopens_the_file() {
-        let mut s = tagged(200 * 1024);
+        let mut s = tagged(400 * 1024);
         let mut r = Resume::new(true);
         let mut file = StreamFile::with_resume(&mut s, &mut r);
         file.begin_session();
@@ -964,7 +1004,7 @@ mod tests {
 
     #[test]
     fn later_far_reads_are_seeks_answered_by_the_unchanged_policy() {
-        let mut s = tagged(200 * 1024);
+        let mut s = tagged(400 * 1024);
         let mut r = Resume::new(true);
         let mut file = StreamFile::with_resume(&mut s, &mut r);
         file.begin_session();
@@ -981,7 +1021,7 @@ mod tests {
 
     #[test]
     fn an_ordinary_audio_read_fixes_the_origin_and_a_later_far_read_does_not_rebase() {
-        let mut s = tagged(200 * 1024);
+        let mut s = tagged(400 * 1024);
         let mut r = Resume::new(true);
         let mut file = StreamFile::with_resume(&mut s, &mut r);
         file.begin_session();
@@ -998,12 +1038,12 @@ mod tests {
 
     #[test]
     fn pacing_at_the_live_edge_and_the_file_tail_are_not_resumes() {
-        let mut s = tagged(200 * 1024);
+        let mut s = tagged(400 * 1024);
         let mut r = Resume::new(true);
         let mut file = StreamFile::with_resume(&mut s, &mut r);
         file.begin_session();
-        // Just past the edge (64 KiB of history behind the origin): the player waits for the stream.
-        assert_eq!(read(&mut file, 128).0, ReadStatus::Pending);
+        // Just past the edge (128 KiB of history behind the origin): the player waits for the stream.
+        assert_eq!(read(&mut file, 256).0, ReadStatus::Pending);
         assert_eq!(r.rebases, 0);
         // A new session whose first audio read is the file tail (Windows): zeroes at once, refused, no rebase.
         let mut file = StreamFile::with_resume(&mut s, &mut r);
@@ -1018,7 +1058,7 @@ mod tests {
 
     #[test]
     fn each_session_has_its_own_origin() {
-        let mut s = tagged(200 * 1024);
+        let mut s = tagged(400 * 1024);
         let mut r = Resume::new(true);
         let mut file = StreamFile::with_resume(&mut s, &mut r);
         file.begin_session();
@@ -1048,29 +1088,29 @@ mod tests {
 
     #[test]
     fn a_resume_just_past_the_window_is_rebased_not_left_pending() {
-        // The case that kept the Metronic in a reset loop: sector 169 (86 KiB), 22 KiB past the live edge, which the
+        // The case that kept the Metronic in a reset loop: sector 338 (172 KiB), 44 KiB past the live edge, which the
         // producer can never reach while the host does not read.
-        let mut s = tagged(200 * 1024);
+        let mut s = tagged(400 * 1024);
         let mut r = Resume::new(true);
         let mut file = StreamFile::with_resume(&mut s, &mut r);
         file.begin_session();
         for i in 0..4 {
             assert_eq!(read(&mut file, i).0, ReadStatus::Ready);
         }
-        assert!(169 > last_reachable_index(&file));
-        let (status, sector) = read(&mut file, 169);
+        assert!(338 > last_reachable_index(&file));
+        let (status, sector) = read(&mut file, 338);
         assert_eq!(status, ReadStatus::Ready);
         let origin = origin_of(&file);
         assert_eq!(sector, tag(origin, 0));
-        assert_eq!(read(&mut file, 170).1, tag(origin, 1));
-        assert_eq!(read(&mut file, 169).1, tag(origin, 0));
-        assert_eq!(counts(&file), (1, 0, 169 * 512));
-        assert_eq!(file.resume.as_deref().unwrap().last_index, 169);
+        assert_eq!(read(&mut file, 339).1, tag(origin, 1));
+        assert_eq!(read(&mut file, 338).1, tag(origin, 0));
+        assert_eq!(counts(&file), (1, 0, 338 * 512));
+        assert_eq!(file.resume.as_deref().unwrap().last_index, 338);
     }
 
     #[test]
     fn a_resume_the_stream_can_reach_waits_a_moment_and_is_served_without_a_rebase() {
-        let mut s = tagged(200 * 1024);
+        let mut s = tagged(400 * 1024);
         let mut r = Resume::new(true);
         let mut file = StreamFile::with_resume(&mut s, &mut r);
         file.begin_session();
@@ -1078,12 +1118,12 @@ mod tests {
             assert_eq!(read(&mut file, i).0, ReadStatus::Ready);
         }
         let base = origin_of(&file);
-        // 70 KiB: 6 KiB past the live edge, reachable (the lead is 80 KiB): the producer gets there.
-        let index = 140;
+        // 140 KiB: 12 KiB past the live edge, reachable (the lead is 160 KiB): the producer gets there.
+        let index = 280;
         assert!(index <= last_reachable_index(&file));
         assert_eq!(read(&mut file, index).0, ReadStatus::Pending);
         assert_eq!(counts(&file).0, 0);
-        let more = file.stream.written() + 8192;
+        let more = file.stream.written() + 16384;
         fill(file.stream, more);
         let (status, sector) = read(&mut file, index);
         assert_eq!(status, ReadStatus::Ready);
@@ -1094,7 +1134,7 @@ mod tests {
     #[test]
     fn the_limit_of_what_the_stream_can_reach_is_the_limit_of_a_rebase() {
         for (delta, rebased) in [(0u32, 0u32), (1, 1)] {
-            let mut s = tagged(200 * 1024);
+            let mut s = tagged(400 * 1024);
             let mut r = Resume::new(true);
             let mut file = StreamFile::with_resume(&mut s, &mut r);
             file.begin_session();
@@ -1108,21 +1148,21 @@ mod tests {
 
     #[test]
     fn after_a_close_rebase_a_later_unreachable_seek_does_not_rebase_again() {
-        let mut s = tagged(200 * 1024);
+        let mut s = tagged(400 * 1024);
         let mut r = Resume::new(true);
         let mut file = StreamFile::with_resume(&mut s, &mut r);
         file.begin_session();
-        assert_eq!(read(&mut file, 169).0, ReadStatus::Ready);
+        assert_eq!(read(&mut file, 338).0, ReadStatus::Ready);
         let origin = origin_of(&file);
         // 1 MiB further on: unreachable, but the origin is fixed for the session.
-        assert_ne!(read(&mut file, 169 + 2048).0, ReadStatus::Expired);
+        assert_ne!(read(&mut file, 338 + 2048).0, ReadStatus::Expired);
         assert_eq!(origin_of(&file), origin);
         assert_eq!(counts(&file).0, 1);
     }
 
     #[test]
     fn a_metadata_read_of_the_head_is_never_a_resume_and_a_new_session_may_resume_again() {
-        let mut s = tagged(200 * 1024);
+        let mut s = tagged(400 * 1024);
         let mut r = Resume::new(true);
         let mut file = StreamFile::with_resume(&mut s, &mut r);
         file.begin_session();
@@ -1133,7 +1173,7 @@ mod tests {
         file.end_session();
         // Station change: the host detaches and attaches again, the stream goes on; the new session resumes.
         file.begin_session();
-        assert_eq!(read(&mut file, 169).0, ReadStatus::Ready);
+        assert_eq!(read(&mut file, 338).0, ReadStatus::Ready);
         assert_eq!(counts(&file).0, 1);
         file.end_session();
         file.begin_session();

@@ -574,7 +574,7 @@ mod tests {
         let stall: &'static Signal<CriticalSectionRawMutex, ()> =
             Box::leak(Box::new(Signal::new()));
         let link: &'static FakeLink = Box::leak(Box::new(FakeLink(Default::default())));
-        stream.fill_frames(80 * 1024, 0x55);
+        stream.fill_frames(160 * 1024, 0x55);
         // A reader is served and has drained the window: it starves, as in a stream interruption.
         let mut source = SharedStreamSource::new(stream);
         source.begin_session();
@@ -598,7 +598,7 @@ mod tests {
             Timer::after(Duration::from_millis(60)).await;
             // Held down: the stream has not delivered a fresh prebuffer yet.
             assert_eq!(*link.0.lock().unwrap(), vec![false]);
-            stream.fill_frames(stream.progress().0 + 70 * 1024, 0x55);
+            stream.fill_frames(stream.progress().0 + 140 * 1024, 0x55);
         }));
         assert_eq!(*link.0.lock().unwrap(), vec![false, true]);
         assert!(stream.progress().0 >= written_at_stall + PREBUFFER_BYTES);
@@ -633,7 +633,7 @@ mod tests {
             Box::leak(Box::new(Signal::new()));
         let link: &'static FakeLink = Box::leak(Box::new(FakeLink(Default::default())));
         let mut source = SharedStreamSource::new(stream);
-        stream.fill_frames(80 * 1024, 0x55);
+        stream.fill_frames(160 * 1024, 0x55);
         source.begin_session();
         let mut sector = [0; SECTOR_SIZE];
         let mut index = 0;
@@ -663,7 +663,7 @@ mod tests {
             embassy_futures::join::join(supervisor.cycle(), async {
                 Timer::after(Duration::from_millis(30)).await;
                 assert_eq!(*link.0.lock().unwrap(), vec![false]);
-                crate::stream::feed_test_mp3(stream, 171, 0x66).await;
+                crate::stream::feed_test_mp3(stream, 342, 0x66).await;
                 assert_eq!(stream.progress().1, consumed);
             }),
         ));
@@ -699,7 +699,7 @@ mod tests {
     fn a_throttled_producer_is_not_a_stalled_one() {
         use iobewi_fat16::FileSource;
         let stream: &'static SharedStream = Box::leak(Box::new(SharedStream::new()));
-        stream.fill_frames(80 * 1024, 0x55);
+        stream.fill_frames(160 * 1024, 0x55);
         // A reader that has read nothing: the window fills up to the lead and the producer is held.
         let mut source = SharedStreamSource::new(stream);
         source.begin_session();

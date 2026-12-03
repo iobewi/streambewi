@@ -19,7 +19,8 @@ usb-debug = ["streambewi/usb-debug"]
 qual = ["usb-debug", "esp-alloc/internal-heap-stats", "streambewi/qual"]
 
 [dependencies]
-streambewi = { path = "../../app" }
+streambewi-core = { path = "../../core" }
+streambewi = { path = "../../app", features = ["external-ring"] }
 esp-hal = { version = "~1.2", default-features = false, features = ["esp32s3", "rt", "unstable"] }
 esp-rtos = { version = "~0.4", default-features = false, features = ["esp32s3", "embassy", "esp-alloc", "esp-radio"] }
 esp-alloc = { version = "~0.11", default-features = false, features = ["esp32s3", "global-allocator", "compat"] }

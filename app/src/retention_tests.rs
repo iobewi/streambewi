@@ -107,7 +107,7 @@ async fn producer(stream: &'static SharedStream, body: &mut Fragmented) {
 /// 200 KiB of `then` frames. Returns the sectors that expired before the host read them.
 fn session_across(first: fn(usize) -> Vec<u8>, then: fn(usize) -> Vec<u8>, burst: u32) -> Vec<u32> {
     let stream: &'static SharedStream = Box::leak(Box::new(SharedStream::new()));
-    let mut body = body(audio(120 * 1024, first, 400 * 1024, then));
+    let mut body = body(audio(240 * 1024, first, 800 * 1024, then));
     let mut source = SharedStreamSource::new(stream);
     let reader = async {
         while stream.progress().0 < PREBUFFER_BYTES {
@@ -117,11 +117,11 @@ fn session_across(first: fn(usize) -> Vec<u8>, then: fn(usize) -> Vec<u8>, burst
         let mut expired = Vec::new();
         let mut sector = [0; SECTOR_SIZE];
         let mut index = 0u32;
-        let last = (320 * 1024 / SECTOR_SIZE) as u32;
+        let last = (640 * 1024 / SECTOR_SIZE) as u32;
         let started = Instant::now();
         while index < last {
             assert!(
-                started.elapsed() < Duration::from_secs(5),
+                started.elapsed() < Duration::from_secs(15),
                 "stuck at {index}"
             );
             for _ in 0..burst {
@@ -181,11 +181,11 @@ fn recovery_across(first: fn(usize) -> Vec<u8>, then: fn(usize) -> Vec<u8>) -> V
     let stall: &'static Signal<CriticalSectionRawMutex, ()> = Box::leak(Box::new(Signal::new()));
     let link: &'static Link = Box::leak(Box::new(Link(Default::default())));
     let mut source = SharedStreamSource::new(stream);
-    let mut before = body(audio(100 * 1024, first, 0, first));
+    let mut before = body(audio(200 * 1024, first, 0, first));
     let _ = embassy_futures::block_on(embassy_futures::select::select(
         producer(stream, &mut before),
         async {
-            while stream.progress().0 < 100 * 1024 {
+            while stream.progress().0 < 200 * 1024 {
                 Timer::after(Duration::from_millis(1)).await;
             }
         },
@@ -206,7 +206,7 @@ fn recovery_across(first: fn(usize) -> Vec<u8>, then: fn(usize) -> Vec<u8>) -> V
         poll: Duration::from_millis(5),
     };
     stall.signal(());
-    let mut after = body(audio(0, then, 400 * 1024, then));
+    let mut after = body(audio(0, then, 800 * 1024, then));
     let _ = embassy_futures::block_on(embassy_time::with_timeout(
         Duration::from_secs(5),
         embassy_futures::select::select(supervisor.cycle(), producer(stream, &mut after)),

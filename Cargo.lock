@@ -3278,6 +3278,7 @@ dependencies = [
  "log",
  "static_cell",
  "streambewi",
+ "streambewi-core",
 ]
 
 [[package]]

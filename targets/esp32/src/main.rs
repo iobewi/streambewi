@@ -331,6 +331,35 @@ async fn product(p: Resources, spawner: Spawner) {
     .await;
 }
 
+/// EXPERIMENT: the audio ring and its frame index live in external PSRAM. The PSRAM is not
+/// added to the heap: nothing else may move there. Without a usable PSRAM the product stops
+/// here, before Wi-Fi and USB.
+fn install_audio_ring(peripheral: esp_hal::peripherals::PSRAM<'static>) {
+    use esp_hal::psram::{Psram, PsramConfig};
+    use streambewi_core::Frames;
+
+    let psram = Psram::new(peripheral, PsramConfig::default());
+    let (start, len) = psram.raw_parts();
+    let size = core::mem::size_of::<Frames>();
+    if len < size || start.align_offset(core::mem::align_of::<Frames>()) != 0 {
+        log::error!("psram: unavailable, {len} B mapped, {size} B needed; stopping");
+        loop {
+            core::hint::spin_loop();
+        }
+    }
+    // Copied from flash: a `Frames` value must not pass through the stack.
+    const EMPTY: &Frames = &Frames::new();
+    let frames = start.cast::<Frames>();
+    // SAFETY: the PSRAM mapping is large and aligned enough, nothing else uses it (not a heap
+    // region) and it stays mapped for the life of the program; this runs once.
+    let frames = unsafe {
+        core::ptr::copy_nonoverlapping(EMPTY, frames, 1);
+        &mut *frames
+    };
+    log::info!("psram: {len} B mapped, audio ring {size} B at {start:p}");
+    streambewi::stream::STREAM.install_ring(frames);
+}
+
 #[esp_hal::main]
 fn main() -> ! {
     #[cfg(feature = "qual")]
@@ -372,6 +401,7 @@ fn main() -> ! {
         stack >= MIN_STACK_BYTES,
         "insufficient linker stack reservation"
     );
+    install_audio_ring(p.PSRAM);
     let timer = TimerGroup::new(p.TIMG0);
     esp_rtos::start(timer.timer0, p.FROM_CPU_INTR0);
     let resources = Resources {

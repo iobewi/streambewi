@@ -194,6 +194,13 @@ impl SharedStream {
         }
     }
 
+    /// Give the window its externally placed storage, once, at boot.
+    #[cfg(feature = "external-ring")]
+    pub fn install_ring(&self, frames: &'static mut streambewi_core::Frames) {
+        self.inner
+            .lock(|stream| stream.borrow_mut().install(frames));
+    }
+
     /// Recent file data requests; this cannot prove that the player's speaker is audible.
     pub fn is_reading(&self) -> bool {
         self.last_read.lock(|last| {
@@ -1257,7 +1264,7 @@ mod tests {
     #[test]
     fn a_station_change_ends_the_session_and_drops_the_hold() {
         let stream: &'static SharedStream = Box::leak(Box::new(SharedStream::new()));
-        stream.fill_frames(80 * 1024, 0x55);
+        stream.fill_frames(160 * 1024, 0x55);
         let written = stream.progress().0;
         let mut source = SharedStreamSource::new(stream);
         source.begin_session();
@@ -1279,7 +1286,7 @@ mod tests {
         // much longer than the limit; the read that follows is still given its full limit and succeeds.
         let stream: &'static SharedStream = Box::leak(Box::new(SharedStream::new()));
         let mut source = SharedStreamSource::new(stream);
-        stream.fill_frames(80 * 1024, 0x55);
+        stream.fill_frames(160 * 1024, 0x55);
         source.begin_session();
         stream.fill_to_capacity(0x55);
         assert_eq!(stream.writable(), 0);
@@ -1519,15 +1526,15 @@ mod tests {
     #[test]
     fn real_producer_wrap_drain_reopen_and_station_change() {
         let stream = fresh();
-        run(feed_test_mp3(stream, 400, 0x31));
-        assert_eq!(stream.progress().0, 400 * 384);
+        run(feed_test_mp3(stream, 800, 0x31));
+        assert_eq!(stream.progress().0, 800 * 384);
         let mut source = SharedStreamSource::new(stream);
         source.begin_session();
         let mut first = [0; SECTOR_SIZE];
         assert_eq!(source.read_file_sector(0, &mut first), ReadStatus::Ready);
         assert_eq!(&first[..4], &[0xff, 0xfb, 0x94, 0]);
         let before = stream.progress();
-        run(feed_test_mp3(stream, 100, 0x42));
+        run(feed_test_mp3(stream, 200, 0x42));
         let after = stream.progress();
         assert!(after.0 > before.0);
         assert_eq!(after.1, before.1);
@@ -1544,7 +1551,7 @@ mod tests {
         assert_eq!(source.read_file_sector(0, &mut sector), ReadStatus::Ready);
         assert_eq!(sector, reopened);
         let station_start = stream.begin_station_change();
-        run(feed_test_mp3(stream, 200, 0x63));
+        run(feed_test_mp3(stream, 400, 0x63));
         assert!(stream.progress().0 >= station_start + PREBUFFER_BYTES);
         source.begin_session();
         assert_eq!(source.read_file_sector(0, &mut sector), ReadStatus::Ready);
