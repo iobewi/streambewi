@@ -1,0 +1,257 @@
+09:48:34.505 INFO - streambewi::stream: station: switching, disk off the bus (live=1965120)
+09:48:34.505 INFO - streambewi::status: status: LED green pulsing (state rev 16)
+09:48:35.120 INFO - streambewi::stream: station: selection persisted=true in 151 ms
+09:48:35.120 INFO - streambewi::stream: stream: connecting attempt=3 to https://cast1.torontocast.com:4450
+09:48:35.120 DEBUG - streambewi::stream: stream: request to https://cast1.torontocast.com:4450
+09:48:35.120 INFO - streambewi::qual: qual-mem periodic: region0 size 81920 used 76648 free 5272
+09:48:35.120 INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 20024 free 53720
+09:48:35.120 INFO - streambewi::qual: qual-mem periodic: heap size 155664 used 96672 free 58992 max_used 137620 min_free 18044; stack reserved 137064 max_used 32588 margin 104476; painted 135048 B
+09:48:37.156 DEBUG - streambewi::stream: stream: tls up in 1528 ms
+09:48:37.156 INFO - streambewi::stream: stream: HTTP status=200 content_length=None chunked=false
+09:48:39.637 INFO - streambewi::stream: stream: fresh prebuffer accepted, ready
+09:48:39.637 INFO - streambewi::status: status: LED green steady (state rev 19)
+09:48:39.637 INFO - streambewi::stream: station: disk back after 5112 ms (live=2097822)
+09:48:39.637 TRACE - embassy_usb: usb: suspend
+09:48:39.637 INFO - streambewi::usb: usb: suspended=true
+09:48:39.637 TRACE - embassy_usb: usb: resume
+09:48:39.637 INFO - streambewi::usb: usb: suspended=false
+09:48:39.637 INFO - iobewi_usb_msc: msc: session end reads=915 blocks=3225 bytes=1651200 lba=0..3340
+09:48:39.637 INFO - streambewi::stream: stream: session end consumed=0 live=2097822
+09:48:39.637 INFO - iobewi_usb_msc: msc: disconnected
+09:48:39.637 TRACE - embassy_usb: usb: reset
+09:48:39.637 INFO - streambewi::usb: usb: bus reset
+09:48:39.637 TRACE - embassy_usb: control request: Request { direction: In, request_type: Standard, recipient: Device, request: 6, value: 256, index: 0, length: 18 }
+09:48:39.637 TRACE - embassy_usb: control request: Request { direction: Out, request_type: Standard, recipient: Device, request: 5, value: 2, index: 0, length: 0 }
+09:48:39.637 TRACE - embassy_usb:   control out data: []
+09:48:39.637 INFO - streambewi::usb: usb: addressed=2
+09:48:39.947 TRACE - embassy_usb: control request: Request { direction: In, request_type: Standard, recipient: Device, request: 6, value: 512, index: 0, length: 9 }
+09:48:39.947 TRACE - embassy_usb: control request: Request { direction: In, request_type: Standard, recipient: Device, request: 6, value: 512, index: 0, length: 32 }
+09:48:39.947 TRACE - embassy_usb: control request: Request { direction: Out, request_type: Standard, recipient: Device, request: 9, value: 1, index: 0, length: 0 }
+09:48:39.947 TRACE - embassy_usb:   control out data: []
+09:48:39.947 DEBUG - embassy_usb: SET_CONFIGURATION: configured
+09:48:39.947 INFO - streambewi::usb: usb: configured=true
+09:48:39.947 INFO - streambewi::stream: stream: session start live=2106182
+09:48:39.947 INFO - iobewi_usb_msc: msc: connected
+09:48:39.947 TRACE - embassy_usb: control request: Request { direction: In, request_type: Class, recipient: Interface, request: 254, value: 0, index: 0, length: 1 }
+09:48:39.947 INFO - iobewi_usb_msc: msc: get max lun
+09:48:39.947 INFO - iobewi_usb_msc: msc: cmd op=0x12 xfer=36 tag=1760100606
+09:48:39.947 INFO - iobewi_usb_msc: msc: cmd op=0x00 xfer=0 tag=1776877822
+09:48:39.947 INFO - iobewi_usb_msc: msc: cmd op=0x25 xfer=8 tag=1793655038
+09:48:51.036 INFO - iobewi_usb_msc: msc: progress reads=256 blocks=778 bytes=398336 lba=0..956
+09:49:00.944 INFO - iobewi_usb_msc: msc: progress reads=512 blocks=1613 bytes=825856 lba=0..1728
+09:49:05.195 INFO - streambewi::qual: qual-mem periodic: region0 size 81920 used 79864 free 2056
+09:49:05.195 INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 35204 free 38540
+09:49:05.195 INFO - streambewi::qual: qual-mem periodic: heap size 155664 used 115068 free 40596 max_used 139252 min_free 16412; stack reserved 137064 max_used 32588 margin 104476; painted 135048 B
+09:49:13.901 INFO - iobewi_usb_msc: msc: progress reads=768 blocks=2637 bytes=1350144 lba=0..2752
+09:49:27.554 INFO - iobewi_usb_msc: msc: progress reads=1024 blocks=3661 bytes=1874432 lba=0..3776
+09:49:35.345 INFO - streambewi::qual: qual-mem periodic: region0 size 81920 used 79864 free 2056
+09:49:35.345 INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 37252 free 36492
+09:49:35.345 INFO - streambewi::qual: qual-mem periodic: heap size 155664 used 117116 free 38548 max_used 139252 min_free 16412; stack reserved 137064 max_used 32588 margin 104476; painted 135048 B
+09:49:37.018 INFO - streambewi::stream: stream: live=4327635 consumed=4164369 lead=163266
+09:49:40.212 INFO - iobewi_usb_msc: msc: progress reads=1280 blocks=4685 bytes=2398720 lba=0..4800
+09:49:54.036 INFO - iobewi_usb_msc: msc: progress reads=1536 blocks=5709 bytes=2923008 lba=0..5824
+09:50:05.108 INFO - streambewi::qual: qual-mem periodic: region0 size 81920 used 79864 free 2056
+09:50:05.108 INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 35204 free 38540
+09:50:05.108 INFO - streambewi::qual: qual-mem periodic: heap size 155664 used 115068 free 40596 max_used 139252 min_free 16412; stack reserved 137064 max_used 32588 margin 104476; painted 135048 B
+09:50:07.499 INFO - iobewi_usb_msc: msc: progress reads=1792 blocks=6733 bytes=3447296 lba=0..6848
+09:50:19.516 INFO - iobewi_usb_msc: msc: progress reads=2048 blocks=7757 bytes=3971584 lba=0..7872
+09:50:32.461 INFO - iobewi_usb_msc: msc: progress reads=2304 blocks=8781 bytes=4495872 lba=0..8896
+09:50:35.376 INFO - streambewi::qual: qual-mem periodic: region0 size 81920 used 79864 free 2056
+09:50:35.376 INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 37252 free 36492
+09:50:35.376 INFO - streambewi::qual: qual-mem periodic: heap size 155664 used 117116 free 38548 max_used 139252 min_free 16412; stack reserved 137064 max_used 32588 margin 104476; painted 135048 B
+09:50:38.158 INFO - streambewi::stream: stream: live=6727765 consumed=6564113 lead=163652
+09:50:45.690 INFO - iobewi_usb_msc: msc: progress reads=2560 blocks=9805 bytes=5020160 lba=0..9920
+09:50:58.652 INFO - iobewi_usb_msc: msc: progress reads=2816 blocks=10829 bytes=5544448 lba=0..10944
+09:51:06.416 INFO - streambewi::qual: qual-mem periodic: region0 size 81920 used 79864 free 2056
+09:51:06.416 INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 35204 free 38540
+09:51:06.416 INFO - streambewi::qual: qual-mem periodic: heap size 155664 used 115068 free 40596 max_used 139252 min_free 16412; stack reserved 137064 max_used 32588 margin 104476; painted 135048 B
+09:51:11.913 INFO - iobewi_usb_msc: msc: progress reads=3072 blocks=11853 bytes=6068736 lba=0..11968
+09:51:26.674 INFO - iobewi_usb_msc: msc: progress reads=3328 blocks=12877 bytes=6593024 lba=0..12992
+09:51:35.752 INFO - streambewi::qual: qual-mem periodic: region0 size 81920 used 80060 free 1860
+09:51:35.752 INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 35204 free 38540
+09:51:35.752 INFO - streambewi::qual: qual-mem periodic: heap size 155664 used 115264 free 40596 max_used 139252 min_free 16412; stack reserved 137064 max_used 32588 margin 104476; painted 135048 B
+09:51:37.018 INFO - streambewi::stream: stream: live=9128941 consumed=8965393 lead=163548
+09:51:38.252 INFO - iobewi_usb_msc: msc: progress reads=3584 blocks=13901 bytes=7117312 lba=0..14016
+09:51:51.069 INFO - iobewi_usb_msc: msc: progress reads=3840 blocks=14925 bytes=7641600 lba=0..15040
+09:51:59.221 INFO - streambewi::stream: station: switching, disk off the bus (live=10012924)
+09:51:59.221 INFO - streambewi::status: status: LED green pulsing (state rev 22)
+09:51:59.221 INFO - streambewi::stream: station: selection persisted=true in 41 ms
+09:51:59.221 INFO - streambewi::stream: stream: connecting attempt=4 to https://icecast.walmradio.com:8443
+09:51:59.221 DEBUG - streambewi::stream: stream: request to https://icecast.walmradio.com:8443
+09:52:00.452 DEBUG - streambewi::stream: stream: tls up in 1341 ms
+09:52:00.868 INFO - streambewi::stream: stream: HTTP status=200 content_length=None chunked=true
+09:52:02.101 INFO - streambewi::stream: stream: fresh prebuffer accepted, ready
+09:52:02.101 INFO - streambewi::status: status: LED green steady (state rev 25)
+09:52:02.101 INFO - streambewi::stream: station: disk back after 3156 ms (live=10152508)
+09:52:02.101 TRACE - embassy_usb: usb: suspend
+09:52:02.101 INFO - streambewi::usb: usb: suspended=true
+09:52:02.101 TRACE - embassy_usb: usb: resume
+09:52:02.101 INFO - streambewi::usb: usb: suspended=false
+09:52:02.101 INFO - iobewi_usb_msc: msc: session end reads=3989 blocks=15521 bytes=7946752 lba=0..15636
+09:52:02.101 INFO - streambewi::stream: stream: session end consumed=0 live=10152508
+09:52:02.101 INFO - iobewi_usb_msc: msc: disconnected
+09:52:02.101 TRACE - embassy_usb: usb: reset
+09:52:02.101 INFO - streambewi::usb: usb: bus reset
+09:52:02.101 TRACE - embassy_usb: control request: Request { direction: In, request_type: Standard, recipient: Device, request: 6, value: 256, index: 0, length: 18 }
+09:52:02.101 TRACE - embassy_usb: control request: Request { direction: Out, request_type: Standard, recipient: Device, request: 5, value: 2, index: 0, length: 0 }
+09:52:02.101 TRACE - embassy_usb:   control out data: []
+09:52:02.101 INFO - streambewi::usb: usb: addressed=2
+09:52:02.101 TRACE - embassy_usb: control request: Request { direction: In, request_type: Standard, recipient: Device, request: 6, value: 512, index: 0, length: 9 }
+09:52:02.101 TRACE - embassy_usb: control request: Request { direction: In, request_type: Standard, recipient: Device, request: 6, value: 512, index: 0, length: 32 }
+09:52:02.101 TRACE - embassy_usb: control request: Request { direction: Out, request_type: Standard, recipient: Device, request: 9, value: 1, index: 0, length: 0 }
+09:52:02.101 TRACE - embassy_usb:   control out data: []
+09:52:02.101 DEBUG - embassy_usb: SET_CONFIGURATION: configured
+09:52:02.101 INFO - streambewi::usb: usb: configured=true
+09:52:02.101 INFO - streambewi::stream: stream: session start live=10162396
+09:52:02.101 INFO - iobewi_usb_msc: msc: connected
+09:52:02.101 TRACE - embassy_usb: control request: Request { direction: In, request_type: Class, recipient: Interface, request: 254, value: 0, index: 0, length: 1 }
+09:52:02.101 INFO - iobewi_usb_msc: msc: get max lun
+09:52:02.101 INFO - iobewi_usb_msc: msc: cmd op=0x12 xfer=36 tag=33095934
+09:52:02.101 INFO - iobewi_usb_msc: msc: cmd op=0x00 xfer=0 tag=49873150
+09:52:02.409 INFO - iobewi_usb_msc: msc: cmd op=0x25 xfer=8 tag=66650366
+09:52:06.464 INFO - streambewi::qual: qual-mem periodic: region0 size 81920 used 81808 free 112
+09:52:06.464 INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 34572 free 39172
+09:52:06.464 INFO - streambewi::qual: qual-mem periodic: heap size 155664 used 116380 free 39284 max_used 139252 min_free 16412; stack reserved 137064 max_used 32588 margin 104476; painted 135048 B
+09:52:17.251 INFO - iobewi_usb_msc: msc: progress reads=256 blocks=739 bytes=378368 lba=0..904
+09:52:27.949 INFO - iobewi_usb_msc: msc: progress reads=512 blocks=1613 bytes=825856 lba=0..1728
+09:52:35.370 INFO - streambewi::qual: qual-mem periodic: region0 size 81920 used 81808 free 112
+09:52:35.370 INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 34572 free 39172
+09:52:35.370 INFO - streambewi::qual: qual-mem periodic: heap size 155664 used 116380 free 39284 max_used 139252 min_free 16412; stack reserved 137064 max_used 32588 margin 104476; painted 135048 B
+09:52:43.336 INFO - streambewi::stream: station: switching, disk off the bus (live=11441308)
+09:52:43.645 INFO - streambewi::status: status: LED green pulsing (state rev 28)
+09:52:43.953 INFO - streambewi::stream: station: selection persisted=true in 78 ms
+09:52:43.953 INFO - streambewi::stream: stream: connecting attempt=5 to https://icecast.walmradio.com:8443
+09:52:43.953 DEBUG - streambewi::stream: stream: request to https://icecast.walmradio.com:8443
+09:52:45.737 DEBUG - streambewi::stream: stream: tls up in 1336 ms
+09:52:45.737 INFO - streambewi::stream: stream: HTTP status=200 content_length=None chunked=true
+09:52:46.355 INFO - streambewi::stream: stream: fresh prebuffer accepted, ready
+09:52:46.355 INFO - streambewi::status: status: LED green steady (state rev 31)
+09:52:46.355 INFO - streambewi::stream: station: disk back after 2931 ms (live=11572924)
+09:52:46.355 TRACE - embassy_usb: usb: suspend
+09:52:46.355 INFO - streambewi::usb: usb: suspended=true
+09:52:46.355 TRACE - embassy_usb: usb: resume
+09:52:46.355 INFO - streambewi::usb: usb: suspended=false
+09:52:46.355 INFO - iobewi_usb_msc: msc: session end reads=753 blocks=2577 bytes=1319424 lba=0..2692
+09:52:46.355 INFO - streambewi::stream: stream: session end consumed=0 live=11572924
+09:52:46.355 INFO - iobewi_usb_msc: msc: disconnected
+09:52:47.853 TRACE - embassy_usb: usb: reset
+09:52:47.853 INFO - streambewi::usb: usb: bus reset
+09:52:47.853 TRACE - embassy_usb: control request: Request { direction: In, request_type: Standard, recipient: Device, request: 6, value: 256, index: 0, length: 18 }
+09:52:47.853 TRACE - embassy_usb: control request: Request { direction: Out, request_type: Standard, recipient: Device, request: 5, value: 2, index: 0, length: 0 }
+09:52:47.853 TRACE - embassy_usb:   control out data: []
+09:52:47.853 INFO - streambewi::usb: usb: addressed=2
+09:52:47.853 TRACE - embassy_usb: control request: Request { direction: In, request_type: Standard, recipient: Device, request: 6, value: 512, index: 0, length: 9 }
+09:52:47.853 TRACE - embassy_usb: control request: Request { direction: In, request_type: Standard, recipient: Device, request: 6, value: 512, index: 0, length: 32 }
+09:52:47.853 TRACE - embassy_usb: control request: Request { direction: Out, request_type: Standard, recipient: Device, request: 9, value: 1, index: 0, length: 0 }
+09:52:47.853 TRACE - embassy_usb:   control out data: []
+09:52:47.853 DEBUG - embassy_usb: SET_CONFIGURATION: configured
+09:52:47.853 INFO - streambewi::usb: usb: configured=true
+09:52:47.853 INFO - streambewi::stream: stream: session start live=11583292
+09:52:47.853 INFO - iobewi_usb_msc: msc: connected
+09:52:47.853 TRACE - embassy_usb: control request: Request { direction: In, request_type: Class, recipient: Interface, request: 254, value: 0, index: 0, length: 1 }
+09:52:47.853 INFO - iobewi_usb_msc: msc: get max lun
+09:52:47.853 INFO - iobewi_usb_msc: msc: cmd op=0x12 xfer=36 tag=4126867710
+09:52:47.853 INFO - iobewi_usb_msc: msc: cmd op=0x00 xfer=0 tag=4143644926
+09:52:47.853 INFO - iobewi_usb_msc: msc: cmd op=0x25 xfer=8 tag=4160422142
+09:52:58.711 INFO - iobewi_usb_msc: msc: progress reads=256 blocks=760 bytes=389120 lba=0..932
+09:53:05.359 INFO - streambewi::qual: qual-mem periodic: region0 size 81920 used 81536 free 384
+09:53:05.359 INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 34848 free 38896
+09:53:05.359 INFO - streambewi::qual: qual-mem periodic: heap size 155664 used 116384 free 39280 max_used 139252 min_free 16412; stack reserved 137064 max_used 32588 margin 104476; painted 135048 B
+09:53:12.028 INFO - iobewi_usb_msc: msc: progress reads=512 blocks=1613 bytes=825856 lba=0..1728
+09:53:25.499 INFO - iobewi_usb_msc: msc: progress reads=768 blocks=2637 bytes=1350144 lba=0..2752
+09:53:26.526 INFO - streambewi::stream: station: switching, disk off the bus (live=12921724)
+09:53:26.526 INFO - streambewi::status: status: LED green pulsing (state rev 34)
+09:53:26.834 INFO - streambewi::stream: station: selection persisted=true in 42 ms
+09:53:26.834 INFO - streambewi::stream: stream: connecting attempt=6 to http://icecast.radiofrance.fr
+09:53:26.834 DEBUG - streambewi::stream: stream: request to http://icecast.radiofrance.fr
+09:53:26.834 DEBUG - streambewi::stream: stream: tcp up in 41 ms
+09:53:27.141 INFO - streambewi::stream: stream: HTTP status=200 content_length=None chunked=true
+09:53:30.442 INFO - streambewi::stream: stream: fresh prebuffer accepted, ready
+09:53:30.442 INFO - streambewi::status: status: LED green steady (state rev 37)
+09:53:30.442 INFO - streambewi::stream: station: disk back after 3979 ms (live=13053436)
+09:53:30.442 TRACE - embassy_usb: usb: suspend
+09:53:30.442 INFO - streambewi::usb: usb: suspended=true
+09:53:30.442 TRACE - embassy_usb: usb: resume
+09:53:30.442 INFO - streambewi::usb: usb: suspended=false
+09:53:30.442 INFO - iobewi_usb_msc: msc: session end reads=783 blocks=2697 bytes=1380864 lba=0..2812
+09:53:30.442 INFO - streambewi::stream: stream: session end consumed=0 live=13053436
+09:53:30.442 INFO - iobewi_usb_msc: msc: disconnected
+09:53:30.442 TRACE - embassy_usb: usb: reset
+09:53:30.442 INFO - streambewi::usb: usb: bus reset
+09:53:30.442 TRACE - embassy_usb: control request: Request { direction: In, request_type: Standard, recipient: Device, request: 6, value: 256, index: 0, length: 18 }
+09:53:30.442 TRACE - embassy_usb: control request: Request { direction: Out, request_type: Standard, recipient: Device, request: 5, value: 2, index: 0, length: 0 }
+09:53:30.442 TRACE - embassy_usb:   control out data: []
+09:53:30.442 INFO - streambewi::usb: usb: addressed=2
+09:53:30.442 TRACE - embassy_usb: control request: Request { direction: In, request_type: Standard, recipient: Device, request: 6, value: 512, index: 0, length: 9 }
+09:53:30.442 TRACE - embassy_usb: control request: Request { direction: In, request_type: Standard, recipient: Device, request: 6, value: 512, index: 0, length: 32 }
+09:53:30.442 TRACE - embassy_usb: control request: Request { direction: Out, request_type: Standard, recipient: Device, request: 9, value: 1, index: 0, length: 0 }
+09:53:30.442 TRACE - embassy_usb:   control out data: []
+09:53:30.442 DEBUG - embassy_usb: SET_CONFIGURATION: configured
+09:53:30.442 INFO - streambewi::usb: usb: configured=true
+09:53:30.442 INFO - streambewi::stream: stream: session start live=13053436
+09:53:30.442 INFO - iobewi_usb_msc: msc: connected
+09:53:30.442 TRACE - embassy_usb: control request: Request { direction: In, request_type: Class, recipient: Interface, request: 254, value: 0, index: 0, length: 1 }
+09:53:30.442 INFO - iobewi_usb_msc: msc: get max lun
+09:53:30.442 INFO - iobewi_usb_msc: msc: cmd op=0x12 xfer=36 tag=134152446
+09:53:30.442 INFO - iobewi_usb_msc: msc: cmd op=0x00 xfer=0 tag=150929662
+09:53:30.442 INFO - iobewi_usb_msc: msc: cmd op=0x25 xfer=8 tag=167706878
+09:53:35.389 INFO - streambewi::qual: qual-mem periodic: region0 size 81920 used 74984 free 6936
+09:53:35.389 INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 596 free 73148
+09:53:35.389 INFO - streambewi::qual: qual-mem periodic: heap size 155664 used 75580 free 80084 max_used 139252 min_free 16412; stack reserved 137064 max_used 33120 margin 103944; painted 135048 B
+09:53:46.678 INFO - iobewi_usb_msc: msc: progress reads=256 blocks=586 bytes=300032 lba=0..700
+09:54:05.258 INFO - streambewi::qual: qual-mem periodic: region0 size 81920 used 74984 free 6936
+09:54:05.258 INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 596 free 73148
+09:54:05.258 INFO - streambewi::qual: qual-mem periodic: heap size 155664 used 75580 free 80084 max_used 139252 min_free 16412; stack reserved 137064 max_used 33120 margin 103944; painted 135048 B
+09:54:09.068 INFO - streambewi::stream: station: switching, disk off the bus (live=13666300)
+09:54:09.068 INFO - streambewi::status: status: LED green pulsing (state rev 40)
+09:54:09.662 INFO - streambewi::stream: station: selection persisted=true in 215 ms
+09:54:09.662 INFO - streambewi::stream: stream: connecting attempt=7 to https://cast1.torontocast.com:4450
+09:54:09.662 DEBUG - streambewi::stream: stream: request to https://cast1.torontocast.com:4450
+09:54:10.896 DEBUG - streambewi::stream: stream: tls up in 1540 ms
+09:54:10.896 INFO - streambewi::stream: stream: HTTP status=200 content_length=None chunked=false
+09:54:13.898 INFO - streambewi::stream: stream: fresh prebuffer accepted, ready
+09:54:13.898 INFO - streambewi::status: status: LED green steady (state rev 43)
+09:54:13.898 INFO - streambewi::stream: station: disk back after 4982 ms (live=13799002)
+09:54:13.898 TRACE - embassy_usb: usb: suspend
+09:54:13.898 INFO - streambewi::usb: usb: suspended=true
+09:54:13.898 TRACE - embassy_usb: usb: resume
+09:54:13.898 INFO - streambewi::usb: usb: suspended=false
+09:54:13.898 INFO - iobewi_usb_msc: msc: session end reads=430 blocks=1282 bytes=656384 lba=0..1396
+09:54:13.898 INFO - streambewi::stream: stream: session end consumed=0 live=13799002
+09:54:13.898 INFO - iobewi_usb_msc: msc: disconnected
+09:54:13.898 TRACE - embassy_usb: usb: reset
+09:54:13.898 INFO - streambewi::usb: usb: bus reset
+09:54:14.207 TRACE - embassy_usb: control request: Request { direction: In, request_type: Standard, recipient: Device, request: 6, value: 256, index: 0, length: 18 }
+09:54:14.207 TRACE - embassy_usb: control request: Request { direction: Out, request_type: Standard, recipient: Device, request: 5, value: 2, index: 0, length: 0 }
+09:54:14.207 TRACE - embassy_usb:   control out data: []
+09:54:14.207 INFO - streambewi::usb: usb: addressed=2
+09:54:14.207 TRACE - embassy_usb: control request: Request { direction: In, request_type: Standard, recipient: Device, request: 6, value: 512, index: 0, length: 9 }
+09:54:14.207 TRACE - embassy_usb: control request: Request { direction: In, request_type: Standard, recipient: Device, request: 6, value: 512, index: 0, length: 32 }
+09:54:14.207 TRACE - embassy_usb: control request: Request { direction: Out, request_type: Standard, recipient: Device, request: 9, value: 1, index: 0, length: 0 }
+09:54:14.207 TRACE - embassy_usb:   control out data: []
+09:54:14.207 DEBUG - embassy_usb: SET_CONFIGURATION: configured
+09:54:14.207 INFO - streambewi::usb: usb: configured=true
+09:54:14.207 INFO - streambewi::stream: stream: session start live=13807361
+09:54:14.207 INFO - iobewi_usb_msc: msc: connected
+09:54:14.207 TRACE - embassy_usb: control request: Request { direction: In, request_type: Class, recipient: Interface, request: 254, value: 0, index: 0, length: 1 }
+09:54:14.207 INFO - iobewi_usb_msc: msc: get max lun
+09:54:14.207 INFO - iobewi_usb_msc: msc: cmd op=0x12 xfer=36 tag=3103785470
+09:54:14.207 INFO - iobewi_usb_msc: msc: cmd op=0x00 xfer=0 tag=3120562686
+09:54:14.207 INFO - iobewi_usb_msc: msc: cmd op=0x25 xfer=8 tag=3137339902
+09:54:25.800 INFO - iobewi_usb_msc: msc: progress reads=256 blocks=787 bytes=402944 lba=0..968
+09:55:09.980 INFO - iobewi_usb_msc: msc: progress reads=512 blocks=1613 bytes=825856 lba=0..1728
+09:55:09.980 INFO - streambewi::qual: qual-mem periodic: region0 size 81920 used 81544 free 376
+09:55:09.980 INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 35228 free 38516
+09:55:09.980 INFO - streambewi::qual: qual-mem periodic: heap size 155664 used 116772 free 37188 max_used 139256 min_free 16408; stack reserved 137064 max_used 33120 margin 103944; painted 135048 B
+09:55:09.980 INFO - iobewi_usb_msc: msc: progress reads=768 blocks=2637 bytes=1350144 lba=0..2752
+09:55:09.980 INFO - iobewi_usb_msc: msc: progress reads=1024 blocks=3661 bytes=1874432 lba=0..3776
+09:55:09.980 INFO - streambewi::qual: qual-mem periodic: region0 size 81920 used 79840 free 2080
+09:55:09.980 INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 35228 free 38516
+09:55:09.980 INFO - streambewi::qual: qual-mem periodic: heap size 155664 used 115068 free 40596 max_used 139256 min_free 16408; stack reserved 137064 max_used 33120 margin 103944; painted 135048 B
+09:55:10.909 INFO - streambewi::stream: stream: live=16025680 consumed=15861965 lead=163715
+09:55:14.591 INFO - iobewi_usb_msc: msc: progress reads=1280 blocks=4685 bytes=2398720 lba=0..4800
+09:55:27.531 INFO - iobewi_usb_msc: msc: progress reads=1536 blocks=5709 bytes=2923008 lba=0..5824
+09:55:35.320 INFO - streambewi::qual: qual-mem periodic: region0 size 81920 used 79840 free 2080
+09:55:35.320 INFO - streambewi::qual: qual-mem periodic: region1 size 73744 used 35228 free 38516
+09:55:35.320 INFO - streambewi::qual: qual-mem periodic: heap size 155664 used 115068 free 40596 max_used 139256 min_free 16408; stack reserved 137064 max_used 33120 margin 103944; painted 135048 B
+09:55:40.788 INFO - iobewi_usb_msc: msc: progress reads=1792 blocks=6733 bytes=3447296 lba=0..6848

@@ -1,0 +1,21 @@
+09:48:28.860 control acquired mode console generation c0ac7359adb74792ba5a6e00f7157fae
+09:48:28.872 retained history saved 18351 bytes, dropped 0
+09:48:29.013 api reading = True health {'stream': 'ready', 'system': 'running', 'usb': 'ready', 'wifi': 'connected'} selected 4
+09:48:59.900 api reading = URLError(ConnectionRefusedError(111, 'Connection refused')) health None selected None
+09:49:00.324 api reading = True health {'stream': 'ready', 'system': 'running', 'usb': 'ready', 'wifi': 'connected'} selected 5
+09:49:15.963 api reading = URLError(ConnectionRefusedError(111, 'Connection refused')) health None selected None
+09:49:17.416 api reading = True health {'stream': 'ready', 'system': 'running', 'usb': 'ready', 'wifi': 'connected'} selected 5
+09:49:43.161 api reading = URLError(ConnectionRefusedError(111, 'Connection refused')) health None selected None
+09:49:43.594 api reading = True health {'stream': 'ready', 'system': 'running', 'usb': 'ready', 'wifi': 'connected'} selected 5
+09:52:16.942 api reading = URLError(TimeoutError('timed out')) health None selected None
+09:52:17.365 api reading = True health {'stream': 'ready', 'system': 'running', 'usb': 'ready', 'wifi': 'connected'} selected 3
+09:52:26.093 api reading = URLError(ConnectionRefusedError(111, 'Connection refused')) health None selected None
+09:52:27.025 api reading = True health {'stream': 'ready', 'system': 'running', 'usb': 'ready', 'wifi': 'connected'} selected 3
+09:53:18.572 api reading = URLError(ConnectionRefusedError(111, 'Connection refused')) health None selected None
+09:53:20.016 api reading = True health {'stream': 'ready', 'system': 'running', 'usb': 'ready', 'wifi': 'connected'} selected 4
+09:53:34.352 api reading = URLError(ConnectionRefusedError(111, 'Connection refused')) health None selected None
+09:53:34.772 api reading = True health {'stream': 'ready', 'system': 'running', 'usb': 'ready', 'wifi': 'connected'} selected 1
+09:54:24.537 api reading = URLError(ConnectionRefusedError(111, 'Connection refused')) health None selected None
+09:54:25.489 api reading = True health {'stream': 'ready', 'system': 'running', 'usb': 'ready', 'wifi': 'connected'} selected 5
+09:55:44.083 capture stopped stop file
+09:55:44.086 control released

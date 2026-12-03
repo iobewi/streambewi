@@ -1,0 +1,37 @@
+07:53:08.795 INFO - streambewi::stream: station: switching, disk off the bus (live=3298464)
+07:53:08.796 INFO - streambewi::status: status: LED green pulsing (state rev 16)
+07:53:09.105 INFO - streambewi::stream: station: selection persisted=true in 84 ms
+07:53:09.105 INFO - streambewi::stream: stream: connecting attempt=3 to https://cast1.torontocast.com:4450
+07:53:10.791 INFO - streambewi::stream: stream: HTTP status=200 content_length=None chunked=false
+07:53:15.346 INFO - streambewi::stream: stream: fresh prebuffer accepted, ready
+07:53:15.346 INFO - streambewi::status: status: LED green steady (state rev 19)
+07:53:15.346 INFO - streambewi::stream: station: disk back after 6687 ms (live=3431166)
+07:53:15.346 INFO - streambewi::stream: stream: session end consumed=0 live=3431166
+07:53:15.657 INFO - streambewi::stream: stream: session start live=3431166
+07:53:26.334 INFO - streambewi::stream: stream: session end consumed=0 live=3606709
+07:53:26.334 INFO - streambewi::stream: stream: session start live=3606709
+07:53:26.642 INFO - streambewi::stream: stream: REBASE on read of sector 625 base Some(3475637) -> Some(3481907) live=3612979
+07:53:33.779 INFO - streambewi::stream: stream: session end consumed=0 live=3748815
+07:53:33.779 INFO - streambewi::stream: stream: session start live=3748815
+07:53:40.776 INFO - streambewi::stream: stream: session end consumed=0 live=3849126
+07:53:40.776 INFO - streambewi::stream: stream: session start live=3857485
+07:53:46.960 INFO - streambewi::stream: stream: session end consumed=0 live=3949436
+07:53:46.960 INFO - streambewi::stream: stream: session start live=3949436
+07:53:47.268 INFO - streambewi::stream: stream: REBASE on read of sector 2109 base Some(3818364) -> Some(3826723) live=3957795
+07:53:53.481 INFO - streambewi::stream: stream: session end consumed=0 live=4050791
+07:53:53.481 INFO - streambewi::stream: stream: session start live=4057060
+07:53:53.790 INFO - streambewi::stream: stream: REBASE on read of sector 2578 base Some(3925988) -> Some(3927033) live=4058105
+07:54:00.179 INFO - streambewi::stream: stream: session end consumed=0 live=4150056
+07:54:00.179 INFO - streambewi::stream: stream: session start live=4158415
+07:54:40.028 INFO - streambewi::stream: stream: session end consumed=0 live=4260815
+07:54:40.028 INFO - streambewi::stream: stream: session start live=4260815
+07:54:40.028 INFO - streambewi::stream: stream: live=4321419 consumed=4303259 lead=18160
+07:54:40.028 INFO - streambewi::stream: stream: session end consumed=0 live=4361126
+07:54:40.028 INFO - streambewi::stream: stream: session start live=4361126
+07:54:40.028 INFO - streambewi::stream: stream: session end consumed=0 live=4469795
+07:54:40.028 INFO - streambewi::stream: stream: session start live=4469795
+07:54:40.028 INFO - streambewi::stream: stream: session end consumed=0 live=4586823
+07:55:11.199 INFO - streambewi::stream: stream: live=5274367 consumed=0 lead=5274367
+07:56:11.434 INFO - streambewi::stream: stream: live=6217910 consumed=0 lead=6217910
+07:57:11.775 INFO - streambewi::stream: stream: live=7164588 consumed=0 lead=7164588
+07:58:11.823 INFO - streambewi::stream: stream: live=8161421 consumed=0 lead=8161421

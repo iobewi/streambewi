@@ -1,0 +1,5 @@
+08:28:35.678 control acquired mode console generation 3d21a0ac8ee0472d997fa4fb320e47b0
+08:28:35.689 retained history saved 13964 bytes, dropped 0
+08:28:35.828 api reading = False health {'stream': 'ready', 'system': 'running', 'usb': 'ready', 'wifi': 'connected'} selected 5
+08:31:28.379 api reading = URLError(TimeoutError('timed out')) health None selected None
+08:31:42.057 api reading = False health {'stream': 'reconnecting', 'system': 'running', 'usb': 'initializing', 'wifi': 'connected'} selected 5

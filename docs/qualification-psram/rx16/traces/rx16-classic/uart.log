@@ -1,0 +1,17 @@
+09:34:19.491 INFO - streambewi::stream: station: switching, disk off the bus (live=43695354)
+09:34:19.491 INFO - streambewi::stream: station: selection persisted=true in 56 ms
+09:34:19.491 INFO - streambewi::stream: stream: connecting attempt=7 to https://icecast.walmradio.com:8443
+09:34:19.491 INFO - streambewi::status: status: LED green pulsing (state rev 41)
+09:34:22.509 INFO - streambewi::stream: stream: HTTP status=200 content_length=None chunked=true
+09:34:22.509 INFO - streambewi::stream: stream: fresh prebuffer accepted, ready
+09:34:22.509 INFO - streambewi::status: status: LED green steady (state rev 43)
+09:34:22.509 INFO - streambewi::stream: station: disk back after 2874 ms (live=43837722)
+09:34:22.509 INFO - streambewi::stream: stream: session end consumed=0 live=43837722
+09:34:22.509 INFO - streambewi::stream: stream: session start live=43848282
+09:34:24.803 INFO - streambewi::stream: stream: REBASE on read of sector 3168 base Some(43717210) -> Some(43752922) live=43883994
+09:35:31.101 INFO - streambewi::stream: stream: live=45639066 consumed=45475418 lead=163648
+09:36:10.751 INFO - streambewi::stream: stream: consumer inactive, draining HTTP body
+09:37:12.837 INFO - streambewi::stream: stream: REBASE on read of sector 0 base Some(43752922) -> Some(46956538) live=47087610
+09:37:12.837 INFO - streambewi::stream: stream: consumer active, discarded=2216064 bytes
+09:37:12.837 INFO - streambewi::stream: stream: live=47087610 consumed=46958490 lead=129120
+09:37:16.211 INFO - streambewi::stream: stream: consumer inactive, draining HTTP body

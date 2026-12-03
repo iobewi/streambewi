@@ -1,0 +1,32 @@
+09:03:52.256 control acquired mode console generation c0ac7359adb74792ba5a6e00f7157fae
+09:03:52.268 retained history saved 5323 bytes, dropped 0
+09:03:52.411 api reading = True health {'stream': 'ready', 'system': 'running', 'usb': 'ready', 'wifi': 'connected'} selected 2
+select 5 sent 09:05:33
+09:05:37.045 api reading = URLError(TimeoutError('timed out')) health None selected None
+09:05:37.462 api reading = True health {'stream': 'connected', 'system': 'running', 'usb': 'unavailable', 'wifi': 'connected'} selected 5
+select 3 (Jazz) sent 09:18:00
+opérateur: STOP (Jazz cycle 1) signalé 09:18:55
+09:19:00.054 api reading = False health {'stream': 'ready', 'system': 'running', 'usb': 'ready', 'wifi': 'connected'} selected 3
+09:20:38.292 api reading = True health {'stream': 'ready', 'system': 'running', 'usb': 'ready', 'wifi': 'connected'} selected 3
+opérateur: PLAY (Jazz cycle 1) signalé 09:20:38
+opérateur: STOP (Jazz cycle 2) signalé 09:21:28
+09:21:35.293 api reading = False health {'stream': 'ready', 'system': 'running', 'usb': 'ready', 'wifi': 'connected'} selected 3
+09:22:45.275 api reading = True health {'stream': 'ready', 'system': 'running', 'usb': 'ready', 'wifi': 'connected'} selected 3
+opérateur: PLAY (Jazz cycle 2) son revenu, signalé 09:22:54
+opérateur: STOP (Jazz cycle 3) signalé 09:24:20
+09:24:26.611 api reading = False health {'stream': 'ready', 'system': 'running', 'usb': 'ready', 'wifi': 'connected'} selected 3
+09:25:27.922 api reading = True health {'stream': 'ready', 'system': 'running', 'usb': 'ready', 'wifi': 'connected'} selected 3
+09:25:32.488 api reading = False health {'stream': 'ready', 'system': 'running', 'usb': 'ready', 'wifi': 'connected'} selected 3
+opérateur: PLAY (Jazz cycle 3) son non revenu, signalé 09:25:48
+récupération: select 1 envoyé 09:26:49 (hors verdict)
+09:26:56.081 api reading = True health {'stream': 'ready', 'system': 'running', 'usb': 'ready', 'wifi': 'connected'} selected 1
+récupération: select 3 envoyé 09:27:14
+opérateur: STOP (Jazz cycle 4) signalé 09:28:24
+09:28:31.277 api reading = False health {'stream': 'ready', 'system': 'running', 'usb': 'ready', 'wifi': 'connected'} selected 3
+opérateur: PLAY (Jazz cycle 4) son revenu, signalé 09:30:17
+opérateur: STOP (Jazz cycle 5) signalé 09:31:03
+09:32:39.034 api reading = True health {'stream': 'ready', 'system': 'running', 'usb': 'ready', 'wifi': 'connected'} selected 3
+09:32:45.565 api reading = False health {'stream': 'ready', 'system': 'running', 'usb': 'ready', 'wifi': 'connected'} selected 3
+opérateur: PLAY (Jazz cycle 5) son non revenu, signalé 09:32:55
+09:33:20.463 capture stopped stop file
+09:33:20.467 control released

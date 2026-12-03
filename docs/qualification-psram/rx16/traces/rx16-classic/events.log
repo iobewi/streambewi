@@ -1,0 +1,12 @@
+09:34:12.720 control acquired mode console generation c0ac7359adb74792ba5a6e00f7157fae
+09:34:12.732 retained history saved 11577 bytes, dropped 0
+09:34:13.403 api reading = False health {'stream': 'ready', 'system': 'running', 'usb': 'ready', 'wifi': 'connected'} selected 3
+select 4 (Classic) sent 09:34:18
+09:34:24.936 api reading = True health {'stream': 'ready', 'system': 'running', 'usb': 'ready', 'wifi': 'connected'} selected 4
+opérateur: STOP (Classic cycle 1) signalé 09:36:10
+09:36:16.664 api reading = False health {'stream': 'ready', 'system': 'running', 'usb': 'ready', 'wifi': 'connected'} selected 4
+09:37:13.255 api reading = True health {'stream': 'ready', 'system': 'running', 'usb': 'ready', 'wifi': 'connected'} selected 4
+09:37:19.834 api reading = False health {'stream': 'ready', 'system': 'running', 'usb': 'ready', 'wifi': 'connected'} selected 4
+opérateur: PLAY (Classic cycle 1) son non revenu, signalé 09:37:26
+09:38:52.750 capture stopped stop file
+09:38:52.753 control released

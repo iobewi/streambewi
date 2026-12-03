@@ -1,0 +1,76 @@
+08:28:51.219 INFO - streambewi::stream: stream: live=2761666 consumed=0 lead=2761666
+08:29:51.403 INFO - streambewi::stream: stream: live=5169110 consumed=0 lead=5169110
+08:31:18.558 INFO - streambewi::stream: stream: live=7569241 consumed=0 lead=7569241
+08:31:25.062 ESP-ROM:esp32s3-20210327
+08:31:25.372 Build:Mar 27 2021
+08:31:25.372 rst:0x1 (POWERON),boot:0xb (SPI_FAST_FLASH_BOOT)
+08:31:25.372 SPIWP:0xee
+08:31:25.372 mode:DIO, clock div:2
+08:31:25.372 load:0x3fce2820,len:0x13b0
+08:31:25.372 load:0x403c8700,len:0xd74
+08:31:25.372 load:0x403cb700,len:0x2ef8
+08:31:25.372 entry 0x403c88f4
+08:31:25.372 I (29) boot: ESP-IDF v6.1-829-g9a97f6c54ec 2nd stage bootloader
+08:31:25.372 I (29) boot: chip revision: v0.2
+08:31:25.372 I (30) boot.esp32s3: Boot SPI Speed : 40MHz
+08:31:25.372 I (30) boot.esp32s3: SPI Mode       : DIO
+08:31:25.372 I (34) boot.esp32s3: SPI Flash Size : 4MB
+08:31:25.372 I (38) boot: Partition Table:
+08:31:25.372 I (40) boot: ## Label            Usage          Type ST Offset   Length
+08:31:25.372 I (47) boot:  0 config           Unknown data     01 40 00009000 00040000
+08:31:25.372 I (53) boot:  1 factory          factory app      00 00 00050000 00180000
+08:31:25.372 I (60) esp_image: segment 0: paddr=00050020 vaddr=3c000020 size=2d218h (184856) map
+08:31:25.372 I (114) esp_image: segment 1: paddr=0007d240 vaddr=3fc93cf0 size=02dd8h ( 11736) load
+08:31:25.372 I (123) esp_image: segment 2: paddr=00080020 vaddr=42030020 size=dc3ach (902060) map
+08:31:28.688 I (350) esp_image: segment 3: paddr=0015c3d4 vaddr=3fc96ac8 size=00b94h (  2964) load
+08:31:28.688 I (356) esp_image: segment 4: paddr=0015cf70 vaddr=40378000 size=0bcf0h ( 48368) load
+08:31:28.688 I (376) boot: Loaded app from partition at offset 0x50000
+08:31:28.688 INFO - strex3INFO - streambewi::usb: provisioning: CONFIGURED
+08:31:28.688 INFO - streambewi::usb: stream: waiting for the prebuffer written=0 consumed=0
+08:31:28.688 INFO - streambewi::status: status: LED blue blinking slowly (state rev 8)
+08:31:38.627 INFO - streambewi::usb: stream: waiting for the prebuffer written=0 consumed=0
+08:31:41.940 INFO - streambewi::provisioning: wifi: ready
+08:31:41.940 INFO - streambewi::stream: net: got IP <ip-locale>/24
+08:31:41.940 INFO - streambewi::stream: stream: connecting attempt=1 to https://cast1.torontocast.com:4450
+08:31:41.940 INFO - streambewi::stream: stream: tls connect to https://cast1.torontocast.com:4450 failed: clock not synchronized yet (SNTP) (failure 1)
+08:31:41.940 INFO - streambewi::status: status: LED green pulsing (state rev 11)
+08:31:42.368 INFO - streambewi::stream: stream: connecting attempt=2 to https://cast1.torontocast.com:4450
+08:31:43.915 INFO - streambewi::stream: stream: HTTP status=200 content_length=None chunked=false
+08:31:46.498 INFO - streambewi::usb: stream: waiting for the prebuffer written=107625 consumed=0
+08:31:46.923 INFO - streambewi::stream: stream: fresh prebuffer accepted, ready
+08:31:46.923 INFO - streambewi::stream: stream: live=132702 consumed=0 lead=132702
+08:31:46.923 INFO - streambewi::status: status: LED green steady (state rev 13)
+08:31:47.230 INFO - streambewi::usb: stream: prebuffer bytes=132702
+08:31:47.230 INFO - streambewi::usb: usb: enabling MSC for Metronic
+08:32:00.151 INFO - streambewi::stream: station: switching, disk off the bus (live=701127)
+08:32:01.593 INFO - streambewi::stream: station: selection persisted=true in 109 ms
+08:32:01.593 INFO - streambewi::stream: stream: connecting attempt=3 to http://icecast.radiofrance.fr
+08:32:01.593 INFO - streambewi::status: status: LED green pulsing (state rev 17)
+08:32:01.593 INFO - streambewi::stream: stream: HTTP status=200 content_length=None chunked=true
+08:32:04.185 INFO - streambewi::stream: stream: fresh prebuffer accepted, ready
+08:32:04.185 INFO - streambewi::status: status: LED green steady (state rev 19)
+08:32:04.185 INFO - streambewi::stream: station: disk back after 3833 ms (live=832839)
+08:32:35.039 INFO - streambewi::stream: station: switching, disk off the bus (live=1322439)
+08:32:35.039 INFO - streambewi::stream: station: selection persisted=true in 56 ms
+08:32:35.039 INFO - streambewi::stream: stream: connecting attempt=4 to https://icecast.walmradio.com:8443
+08:32:35.039 INFO - streambewi::status: status: LED green pulsing (state rev 23)
+08:32:36.272 INFO - streambewi::stream: stream: HTTP status=200 content_length=None chunked=true
+08:32:37.614 INFO - streambewi::stream: stream: fresh prebuffer accepted, ready
+08:32:37.614 INFO - streambewi::status: status: LED green steady (state rev 25)
+08:32:37.614 INFO - streambewi::stream: station: disk back after 2675 ms (live=1465191)
+08:32:43.337 INFO - streambewi::stream: station: switching, disk off the bus (live=1874247)
+08:32:43.337 INFO - streambewi::stream: station: selection persisted=true in 138 ms
+08:32:43.337 INFO - streambewi::stream: stream: connecting attempt=5 to http://icecast.radiofrance.fr
+08:32:43.337 INFO - streambewi::status: status: LED green pulsing (state rev 29)
+08:32:43.648 INFO - streambewi::stream: stream: HTTP status=200 content_length=None chunked=true
+08:32:46.873 INFO - streambewi::stream: stream: fresh prebuffer accepted, ready
+08:32:46.873 INFO - streambewi::status: status: LED green steady (state rev 31)
+08:32:46.873 INFO - streambewi::stream: station: disk back after 3756 ms (live=2008263)
+08:33:32.956 INFO - streambewi::stream: station: switching, disk off the bus (live=2583495)
+08:33:32.956 INFO - streambewi::stream: station: selection persisted=true in 39 ms
+08:33:32.956 INFO - streambewi::stream: stream: connecting attempt=6 to https://cast1.torontocast.com:4450
+08:33:32.956 INFO - streambewi::status: status: LED green pulsing (state rev 35)
+08:33:32.956 INFO - streambewi::stream: stream: HTTP status=200 content_length=None chunked=false
+08:33:32.956 INFO - streambewi::stream: stream: fresh prebuffer accepted, ready
+08:33:32.956 INFO - streambewi::status: status: LED green steady (state rev 37)
+08:33:32.956 INFO - streambewi::stream: station: disk back after 4882 ms (live=2716197)
