@@ -1,0 +1,7 @@
+10:43:30.870 control acquired mode console generation <generation>
+10:43:30.883 retained history saved 48530 bytes, dropped 0
+10:43:31.033 api reading = True health {'stream': 'ready', 'system': 'running', 'usb': 'ready', 'wifi': 'connected'} selected 2
+opérateur: France Inter son propre, signalé 10:49:08
+select 3 (Jazz) sent 10:49:08
+10:54:58.568 capture stopped stop file
+10:54:58.572 control released

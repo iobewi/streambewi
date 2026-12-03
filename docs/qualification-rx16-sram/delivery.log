@@ -1,0 +1,54 @@
+10:20:04 SDK idlab_client 0.2.0 board board_1
+10:20:04 control acquired, mode console generation <generation>
+10:20:05 live identity: chip esp32s3 mac <mac> flash 16777216 mode loader
+10:20:08 0x0..0x9000 sha e35b50491481660ae3fa5587554362e6ae6e0b1804003a64a1d465cbde858c52 equal to candidate image: True
+10:20:08 partition table [{"type": 1, "subtype": 64, "offset": 36864, "size": 262144, "label": "config"}, {"type": 0, "subtype": 0, "offset": 327680, "size": 1572864, "label": "factory"}]
+10:20:08 erase range 0x50000 .. 0x181000 inside factory 0x50000 + 0x180000 only
+10:20:31 data partition BEFORE config 262144 41f0b3421cff7e46f76b06ee449183432cacadd918e7d8db5efd6c0c5a26f872
+10:22:32 installed application psram-rx16 6be7e00ace57d50b0573a9c25bc3d55d4a4e12846d83173b4ad8474b285aadc3 saved 1150096 bytes
+10:22:32 plan {"images": [{"address": 327680, "size": 1246912, "sha256": "da9003b50ab34d739b20e24b4f4a0b502865b112e144ac6ba54ba61892c7c61e"}]}
+10:25:28 program_flash 176 s, result Terminée
+10:27:19 READBACK application da9003b50ab34d739b20e24b4f4a0b502865b112e144ac6ba54ba61892c7c61e PASS
+10:27:22 0x0..0x9000 UNCHANGED
+10:27:45 data partition AFTER  config 41f0b3421cff7e46f76b06ee449183432cacadd918e7d8db5efd6c0c5a26f872 UNCHANGED
+10:27:45 WRITE VERIFICATION PASS
+10:27:45 mode now: loader
+10:27:45 back to console (single restart): console generation <generation>
+10:28:31 boot capture bytes 46186 (retained history included)
+10:28:31 control released
+10:55:26 SDK idlab_client 0.2.0 board board_1
+10:55:26 control acquired, mode console generation <generation>
+10:55:28 live identity: chip esp32s3 mac <mac> flash 16777216 mode loader
+10:55:31 0x0..0x9000 sha e35b50491481660ae3fa5587554362e6ae6e0b1804003a64a1d465cbde858c52 equal to candidate image: True
+10:55:31 partition table [{"type": 1, "subtype": 64, "offset": 36864, "size": 262144, "label": "config"}, {"type": 0, "subtype": 0, "offset": 327680, "size": 1572864, "label": "factory"}]
+10:55:31 erase range 0x50000 .. 0x19b000 inside factory 0x50000 + 0x180000 only
+10:55:54 data partition BEFORE config 262144 78e0039d23f70f8ff89ac99c3167cb9462186587995b926947de6c2ed8d86de2
+10:57:54 installed application sram16 da9003b50ab34d739b20e24b4f4a0b502865b112e144ac6ba54ba61892c7c61e saved 1246912 bytes
+10:57:54 plan {"images": [{"address": 327680, "size": 1352880, "sha256": "d9b601f30adb508a5e0d5d10c443393f77a448547483a1bc7b21b6165096a91d"}]}
+11:01:04 program_flash 190 s, result Terminée
+11:03:04 READBACK application d9b601f30adb508a5e0d5d10c443393f77a448547483a1bc7b21b6165096a91d PASS
+11:03:07 0x0..0x9000 UNCHANGED
+11:03:30 data partition AFTER  config 78e0039d23f70f8ff89ac99c3167cb9462186587995b926947de6c2ed8d86de2 UNCHANGED
+11:03:30 WRITE VERIFICATION PASS
+11:03:30 mode now: loader
+11:03:31 back to console (single restart): console generation <generation>
+11:04:16 boot capture bytes 55445 (retained history included)
+11:04:16 control released
+11:18:21 SDK idlab_client 0.2.0 board board_1
+11:18:21 control acquired, mode console generation <generation>
+11:18:22 live identity: chip esp32s3 mac <mac> flash 16777216 mode loader
+11:18:26 0x0..0x9000 sha e35b50491481660ae3fa5587554362e6ae6e0b1804003a64a1d465cbde858c52 equal to candidate image: True
+11:18:26 partition table [{"type": 1, "subtype": 64, "offset": 36864, "size": 262144, "label": "config"}, {"type": 0, "subtype": 0, "offset": 327680, "size": 1572864, "label": "factory"}]
+11:18:26 erase range 0x50000 .. 0x181000 inside factory 0x50000 + 0x180000 only
+11:18:49 data partition BEFORE config 262144 d297f70c40f712854abfa135b65ac0bd9390395463b122268be7a1e868dc9d9b
+11:20:49 installed application sram16-qual d9b601f30adb508a5e0d5d10c443393f77a448547483a1bc7b21b6165096a91d saved 1352880 bytes
+11:20:49 plan {"images": [{"address": 327680, "size": 1246912, "sha256": "da9003b50ab34d739b20e24b4f4a0b502865b112e144ac6ba54ba61892c7c61e"}]}
+11:23:45 program_flash 176 s, result Terminée
+11:25:36 READBACK application da9003b50ab34d739b20e24b4f4a0b502865b112e144ac6ba54ba61892c7c61e PASS
+11:25:40 0x0..0x9000 UNCHANGED
+11:26:03 data partition AFTER  config d297f70c40f712854abfa135b65ac0bd9390395463b122268be7a1e868dc9d9b UNCHANGED
+11:26:03 WRITE VERIFICATION PASS
+11:26:03 mode now: loader
+11:26:03 back to console (single restart): console generation <generation>
+11:26:48 boot capture bytes 92298 (retained history included)
+11:26:48 control released

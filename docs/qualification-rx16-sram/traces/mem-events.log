@@ -1,0 +1,35 @@
+11:04:25.003 control acquired mode console generation <generation>
+11:04:25.019 retained history saved 55530 bytes, dropped 0
+11:04:25.182 api reading = True health {'stream': 'ready', 'system': 'running', 'usb': 'ready', 'wifi': 'connected'} selected 3
+11:05:00.541 api reading = URLError(ConnectionRefusedError(111, 'Connection refused')) health None selected None
+11:05:02.524 api reading = True health {'stream': 'ready', 'system': 'running', 'usb': 'ready', 'wifi': 'connected'} selected 5
+11:05:20.738 api reading = URLError(ConnectionRefusedError(111, 'Connection refused')) health None selected None
+11:05:23.570 api reading = True health {'stream': 'ready', 'system': 'running', 'usb': 'ready', 'wifi': 'connected'} selected 5
+11:05:30.072 api reading = URLError(ConnectionRefusedError(111, 'Connection refused')) health None selected None
+11:05:32.551 api reading = True health {'stream': 'ready', 'system': 'running', 'usb': 'ready', 'wifi': 'connected'} selected 5
+11:05:41.233 api reading = URLError(ConnectionRefusedError(111, 'Connection refused')) health None selected None
+11:05:41.692 api reading = True health {'stream': 'ready', 'system': 'running', 'usb': 'ready', 'wifi': 'connected'} selected 5
+11:05:50.312 api reading = URLError(ConnectionRefusedError(111, 'Connection refused')) health None selected None
+11:05:51.280 api reading = True health {'stream': 'ready', 'system': 'running', 'usb': 'ready', 'wifi': 'connected'} selected 5
+11:06:41.529 api reading = URLError(ConnectionRefusedError(111, 'Connection refused')) health None selected None
+11:06:42.477 api reading = True health {'stream': 'ready', 'system': 'running', 'usb': 'ready', 'wifi': 'connected'} selected 5
+11:06:50.714 api reading = URLError(ConnectionRefusedError(111, 'Connection refused')) health None selected None
+11:06:51.699 api reading = True health {'stream': 'ready', 'system': 'running', 'usb': 'ready', 'wifi': 'connected'} selected 5
+11:07:02.198 api reading = URLError(ConnectionRefusedError(111, 'Connection refused')) health None selected None
+11:07:02.643 api reading = True health {'stream': 'ready', 'system': 'running', 'usb': 'ready', 'wifi': 'connected'} selected 5
+11:07:20.455 api reading = URLError(ConnectionRefusedError(111, 'Connection refused')) health None selected None
+11:07:21.437 api reading = True health {'stream': 'ready', 'system': 'running', 'usb': 'ready', 'wifi': 'connected'} selected 5
+11:07:49.886 api reading = URLError(ConnectionRefusedError(111, 'Connection refused')) health None selected None
+11:07:51.344 api reading = True health {'stream': 'ready', 'system': 'running', 'usb': 'ready', 'wifi': 'connected'} selected 5
+11:08:00.630 api reading = URLError(ConnectionRefusedError(111, 'Connection refused')) health None selected None
+11:08:01.601 api reading = True health {'stream': 'ready', 'system': 'running', 'usb': 'ready', 'wifi': 'connected'} selected 5
+11:10:10.452 api reading = URLError(ConnectionRefusedError(111, 'Connection refused')) health None selected None
+11:10:11.412 api reading = True health {'stream': 'ready', 'system': 'running', 'usb': 'ready', 'wifi': 'connected'} selected 1
+11:10:26.107 api reading = URLError(ConnectionRefusedError(111, 'Connection refused')) health None selected None
+11:10:27.575 api reading = True health {'stream': 'ready', 'system': 'running', 'usb': 'ready', 'wifi': 'connected'} selected 5
+11:10:55.511 api reading = URLError(ConnectionRefusedError(111, 'Connection refused')) health None selected None
+11:10:55.954 api reading = True health {'stream': 'ready', 'system': 'running', 'usb': 'ready', 'wifi': 'connected'} selected 5
+11:13:35.703 api reading = URLError(TimeoutError('timed out')) health None selected None
+11:14:17.813 api reading = URLError(ConnectionRefusedError(111, 'Connection refused')) health None selected None
+11:16:12.293 capture stopped stop file
+11:16:12.297 control released

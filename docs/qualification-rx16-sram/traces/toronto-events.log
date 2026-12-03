@@ -1,0 +1,13 @@
+select 5 sent 10:28:47
+10:29:17.468 control acquired mode console generation <generation>
+10:29:17.482 retained history saved 46262 bytes, dropped 0
+10:29:17.625 api reading = True health {'stream': 'ready', 'system': 'running', 'usb': 'ready', 'wifi': 'connected'} selected 5
+opérateur: STOP (Toronto cycle 1) signalé 10:37:58
+10:38:03.802 api reading = False health {'stream': 'ready', 'system': 'running', 'usb': 'ready', 'wifi': 'connected'} selected 5
+10:39:02.707 api reading = True health {'stream': 'ready', 'system': 'running', 'usb': 'ready', 'wifi': 'connected'} selected 5
+opérateur: PLAY (cycle 1) son revenu (avant cycle 2); STOP (Toronto cycle 2) signalé 10:39:45
+10:39:52.408 api reading = False health {'stream': 'ready', 'system': 'running', 'usb': 'ready', 'wifi': 'connected'} selected 5
+10:40:48.986 api reading = True health {'stream': 'ready', 'system': 'running', 'usb': 'ready', 'wifi': 'connected'} selected 5
+opérateur: PLAY (cycle 2) son revenu, signalé 10:41:49
+10:42:41.756 capture stopped stop file
+10:42:41.760 control released

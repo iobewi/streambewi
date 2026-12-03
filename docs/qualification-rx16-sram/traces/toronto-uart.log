@@ -1,0 +1,28 @@
+10:29:53.985 INFO - streambewi::stream: stream: live=4791902 consumed=4709732 lead=82170
+10:30:53.781 INFO - streambewi::stream: stream: live=7192033 consumed=7109988 lead=82045
+10:31:53.677 INFO - streambewi::stream: stream: live=9592164 consumed=9510244 lead=81920
+10:33:50.875 INFO - streambewi::stream: stream: live=11992294 consumed=11910500 lead=81794
+10:33:53.905 INFO - streambewi::stream: stream: live=14391380 consumed=14309732 lead=81648
+10:35:14.844 INFO - streambewi::stream: stream: live=16791510 consumed=16709988 lead=81522
+10:35:53.948 INFO - streambewi::stream: stream: live=19191641 consumed=19109732 lead=81909
+10:36:54.024 INFO - streambewi::stream: stream: live=21591772 consumed=21509988 lead=81784
+10:37:53.908 INFO - streambewi::stream: stream: live=23991902 consumed=23910756 lead=81146
+10:37:58.806 INFO - streambewi::stream: stream: consumer inactive, draining HTTP body
+10:39:02.263 INFO - streambewi::stream: stream: REBASE on read of sector 0 base Some(17011) -> Some(24041305) live=24106841
+10:39:02.263 INFO - streambewi::stream: stream: consumer active, discarded=2936163 bytes
+10:39:02.263 INFO - streambewi::stream: stream: live=24108931 consumed=24044105 lead=64826
+10:39:46.515 INFO - streambewi::stream: stream: consumer inactive, draining HTTP body
+10:40:48.541 INFO - streambewi::stream: stream: REBASE on read of sector 0 base Some(24041305) -> Some(25738220) live=25803756
+10:40:48.541 INFO - streambewi::stream: stream: consumer active, discarded=2549551 bytes
+10:40:48.541 INFO - streambewi::stream: stream: live=25805845 consumed=25739484 lead=66361
+10:42:41.309 INFO - streambewi::stream: stream: live=28211201 consumed=28143324 lead=67877
+10:42:41.309 INFO - streambewi::stream: station: switching, disk off the bus (live=29107723)
+10:42:41.309 INFO - streambewi::status: status: LED green pulsing (state rev 16)
+10:42:41.309 INFO - streambewi::stream: station: selection persisted=true in 60 ms
+10:42:41.309 INFO - streambewi::stream: stream: connecting attempt=3 to https://icecast.radiofrance.fr
+10:42:41.309 INFO - streambewi::stream: stream: HTTP status=200 content_length=None chunked=true
+10:42:41.309 INFO - streambewi::stream: stream: fresh prebuffer accepted, ready
+10:42:41.309 INFO - streambewi::status: status: LED green steady (state rev 19)
+10:42:41.309 INFO - streambewi::stream: station: disk back after 1937 ms (live=29190283)
+10:42:41.309 INFO - streambewi::stream: stream: session end consumed=0 live=29192587
+10:42:41.309 INFO - streambewi::stream: stream: session start live=29192587
