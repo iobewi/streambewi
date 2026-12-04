@@ -193,6 +193,11 @@ Espressif's v6.0 partition generator (SHA-256 checked) for the table, and
 `python3 -m pip install esptool==5.5.0`. The partition generator is downloaded once
 to ignored `target/tools`; first packaging needs network access.
 
+## BootBeWI profile
+
+An optional profile starts the product under the precompiled BootBeWI loader, without OTA:
+[docs/bootbewi-profile.md](docs/bootbewi-profile.md).
+
 ## Radio interface
 
 The default page now presents station favorites with their logos, a Wi-Fi panel and settings.
