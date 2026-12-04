@@ -5,6 +5,7 @@
 # (the library repository has no lock file of its own).
 #   scripts/build-bootloader.sh OUT_DIR   writes OUT_DIR/bootloader.bin and OUT_DIR/otadata.bin, and the library's
 #                                         image validator in target/tools/validate_image
+#   VALIDATOR_ONLY=1 scripts/build-bootloader.sh OUT_DIR   only the image validator (BootBeWI profile)
 set -euo pipefail
 
 if [[ $# -ne 1 ]]; then
@@ -38,6 +39,19 @@ export RUSTFLAGS="--remap-path-prefix=$WORK/src=/mcu-libs --remap-path-prefix=$C
 export CARGO_TARGET_DIR="$WORK/target"
 TARGET=xtensa-esp32s3-none-elf
 
+build_validator() {
+    # The library's own image validator (the one the boot and the OTA use), for the packaging tools.
+    echo "== image validator"
+    RUSTFLAGS= cargo +stable build --locked --target x86_64-unknown-linux-gnu -p iobewi-esp-boot \
+        --example validate_image --features esp32s3
+    mkdir -p "$ROOT_DIR/target/tools"
+    cp "$WORK/target/x86_64-unknown-linux-gnu/debug/examples/validate_image" "$ROOT_DIR/target/tools/validate_image"
+}
+if [[ "${VALIDATOR_ONLY:-0}" == 1 ]]; then
+    build_validator
+    exit 0
+fi
+
 echo "== second stage from $LIB"
 cargo +esp build --locked -Z build-std=core,alloc --target "$TARGET" \
     -p iobewi-esp-bootloader --features esp32s3 --profile bootloader --bins
@@ -58,10 +72,5 @@ fi
 echo "== initial otadata"
 RUSTFLAGS= cargo +stable run --locked --target x86_64-unknown-linux-gnu -p iobewi-esp-boot \
     --example factory_otadata -- "$OUT/otadata.bin" 0
-# The library's own image validator (the one the boot and the OTA use), for tools/package_image.py.
-echo "== image validator"
-RUSTFLAGS= cargo +stable build --locked --target x86_64-unknown-linux-gnu -p iobewi-esp-boot \
-    --example validate_image --features esp32s3
-mkdir -p "$ROOT_DIR/target/tools"
-cp "$WORK/target/x86_64-unknown-linux-gnu/debug/examples/validate_image" "$ROOT_DIR/target/tools/validate_image"
+build_validator
 echo "second stage: $size bytes; otadata: $(stat -c %s "$OUT/otadata.bin") bytes"

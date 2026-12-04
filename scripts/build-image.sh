@@ -2,6 +2,8 @@
 # Build the firmware and package it, the one way, for the release script and for CI.
 #   scripts/build-image.sh OUT_DIR                     release image
 #   FEATURES=usb-debug scripts/build-image.sh OUT_DIR  same build with extra cargo features
+#   FEATURES=loader-bootbewi scripts/build-image.sh OUT_DIR   BootBeWI profile: segments and manifest
+#                                      (tools/package_bootbewi.py), no merged image, no second stage build
 # Writes in OUT_DIR: the ELF, the merged flashable image, the product layout, SHA256SUMS and build-info.txt.
 # Requires: the esp Rust toolchain, espflash 4.6.0, Python esptool 5.5.0, and the full git history.
 set -euo pipefail
@@ -22,6 +24,23 @@ echo "== firmware build: $BUILD_CMD"
 $BUILD_CMD
 
 mkdir -p "$OUT"
+if [[ ",${FEATURES:-}," == *,loader-bootbewi,* ]]; then
+    echo "== BootBeWI profile: image validator and segments"
+    VALIDATOR_ONLY=1 scripts/build-bootloader.sh "$OUT"
+    python3 tools/package_bootbewi.py "$ELF_SRC" "$OUT"
+    python3 tools/inspect_firmware_elf.py "$ELF_SRC" > "$OUT/firmware-layout.json"
+    ( cd "$OUT" && sha256sum bootbewi.bin partitions.bin bootdata-blank.bin "$NAME-app.bin" "$NAME.elf" manifest.json > SHA256SUMS )
+    {
+      echo "source:            $(git rev-parse HEAD)  (features: $FEATURES)"
+      echo "rustc (esp):       $(rustc +esp --version)"
+      echo "espflash:          $(espflash --version)"
+      echo "RUSTFLAGS:         $RUSTFLAGS"
+      echo "SOURCE_DATE_EPOCH: $SOURCE_DATE_EPOCH"
+      echo "build:             $BUILD_CMD"
+    } > "$OUT/build-info.txt"
+    cat "$OUT/SHA256SUMS"
+    exit 0
+fi
 cp "$ELF_SRC" "$OUT/$NAME.elf"
 echo "== second stage and initial otadata (OTA layout, #3)"
 scripts/build-bootloader.sh "$OUT"

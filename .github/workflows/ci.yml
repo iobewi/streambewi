@@ -20,6 +20,8 @@ jobs:
       - run: cargo +stable test -p streambewi --locked --target x86_64-unknown-linux-gnu
       - name: OTA partition layout (table, alignments, slots, EKV pages)
         run: python3 tools/package_image.py --check-layout
+      - name: BootBeWI partition layout (one APP, bootdata, unchanged config)
+        run: python3 tools/package_bootbewi.py --check-layout
 
   esp32s3:
     runs-on: ubuntu-latest
@@ -48,3 +50,15 @@ jobs:
           $BUILD_CMD
       - name: Check product descriptor and ELF layout
         run: python3 tools/inspect_firmware_elf.py target/xtensa-esp32s3-none-elf/release/streambewi-esp32
+      # The BootBeWI profile: segments from the pinned precompiled loader, the application checked by the
+      # library validator.
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: espflash@4.6.0
+      - name: Build and package the BootBeWI profile
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m pip install esptool==5.5.0
+          FEATURES=loader-bootbewi scripts/build-image.sh firmware-bootbewi

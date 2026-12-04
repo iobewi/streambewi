@@ -1,0 +1,18 @@
+{
+  "chip": "esp32s3",
+  "flash_size": "4MB",
+  "verified_boot": false,
+  "bootloader_offset": 0,
+  "partition_table_offset": 32768,
+  "commit": "8705ceb28b4886aa45e06b74f5aa7b4b51548cb0",
+  "files": {
+    "bootbewi.bin": {
+      "bytes": 30368,
+      "sha256": "ae24e17dba1d27ed7dd0ba9189d2e037d8645ec14a6a964b9ede4d6284df3728"
+    },
+    "bootbewi.elf": {
+      "bytes": 2002916,
+      "sha256": "ce53497fc0792da1142065867a9b9b1b5151d589c841161cf201546aed001e3c"
+    }
+  }
+}

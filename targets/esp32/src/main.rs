@@ -38,6 +38,7 @@ async fn status_led(
     )
     .await;
 }
+#[cfg(not(feature = "loader-bootbewi"))]
 mod ota;
 mod serial;
 
@@ -68,9 +69,13 @@ use esp_hal::{
     uart::{Config as UartConfig, Uart},
     usb::usb_serial_jtag::UsbSerialJtag,
 };
-use iobewi_config_space::storage::{EkvBackend, SpaceSpec, Store};
+#[cfg(not(feature = "loader-bootbewi"))]
+use iobewi_config_space::storage::EkvBackend;
+use iobewi_config_space::storage::{SpaceSpec, Store};
 use iobewi_esp_config_space::EspConfigFlash;
+#[cfg(not(feature = "loader-bootbewi"))]
 use iobewi_esp_firmware_a::{platform::SystemBoot, service::BootRuntime};
+#[cfg(not(feature = "loader-bootbewi"))]
 use iobewi_firmware_update::{
     config_space::ConfigSpaceMetadataStore,
     metadata::PendingCheckAction,
@@ -118,18 +123,22 @@ const MIN_STACK_BYTES: usize = 36 * 1024;
 const DETACH_BEFORE_RESET_MS: u32 = 1_500;
 const SPACES: &[SpaceSpec] = boot_policy::SPACES;
 
+#[cfg(not(feature = "loader-bootbewi"))]
 /// The probation watchdog (TIMG0), armed after the HAL and the RTOS timer, disarmed by the boot decision of
 /// `iobewi-esp-firmware-a` (a stable boot or a confirmation). The first start of a blank `config` formats
 /// 128 pages (a few seconds): the margin is for that, and for a candidate that never gets to its decision.
 const WATCHDOG_MS: u64 = 30_000;
+#[cfg(not(feature = "loader-bootbewi"))]
 /// The self-check of a candidate image is raced against this deadline (the reference's).
 const SELF_CHECK_MS: u64 = 15_000;
 
+#[cfg(not(feature = "loader-bootbewi"))]
 /// The minimal checks StreamBeWI asks of a candidate before confirming it: its configuration store reads
 /// back (every live record and its CRC, read only). Nothing external is asked: not the Wi-Fi network, not
 /// the radio station, not the player on the USB port. A broken candidate that cannot even read its
 /// configuration is rejected; one that merely has no Internet is kept.
 struct Check<'a>(&'a EkvBackend<'static, EspConfigFlash>);
+#[cfg(not(feature = "loader-bootbewi"))]
 impl BootSelfCheck for Check<'_> {
     async fn self_check(&self) -> bool {
         if cfg!(feature = "ota-hang-self-check") {
@@ -139,16 +148,19 @@ impl BootSelfCheck for Check<'_> {
     }
 }
 
+#[cfg(not(feature = "loader-bootbewi"))]
 /// A rollback (or a refused probation) restarts the product; the watchdog stays armed meanwhile.
 pub(crate) async fn reset_for_rollback() -> ! {
     embassy_time::Timer::after(embassy_time::Duration::from_millis(200)).await;
     esp_hal::system::software_reset()
 }
 
+#[cfg(not(feature = "loader-bootbewi"))]
 /// The one-shot request for a maintenance start: kept by the RTC RAM across a reset, zeroed by a power-on.
 #[esp_hal::ram(unstable(rtc_fast, persistent))]
 static mut MAINTENANCE_REQUEST: [u32; 2] = [0; 2];
 
+#[cfg(not(feature = "loader-bootbewi"))]
 fn keep_maintenance_request() {
     // SAFETY: one word pair, written before the restart and read once at the next start, from one task.
     unsafe {
@@ -159,6 +171,7 @@ fn keep_maintenance_request() {
     }
 }
 
+#[cfg(not(feature = "loader-bootbewi"))]
 /// Reads the request and clears it: the next restart is a normal one unless it asks again.
 fn take_maintenance_request() -> bool {
     // SAFETY: as above.
@@ -210,6 +223,7 @@ fn boot_result<T, E: core::fmt::Debug>(
     }
 }
 
+#[cfg(not(feature = "loader-bootbewi"))]
 /// The OTA boot gate (#3), as in `examples/firmware/ota-system`: which slot runs and in what state, the probation of
 /// a candidate, its confirmation or its rollback. Before anything else of the product starts.
 async fn ota_gate(
@@ -268,7 +282,10 @@ async fn ota_gate(
 #[embassy_executor::task]
 async fn product(p: Resources, spawner: Spawner) {
     // The maintenance request is consumed first, so that a start that fails is not followed by another one.
+    #[cfg(not(feature = "loader-bootbewi"))]
     let maintenance_requested = take_maintenance_request();
+    // Under BootBeWI there is no OTA: `streambewi::ota` stays unavailable and `/api/maintenance` refuses.
+    #[cfg(not(feature = "loader-bootbewi"))]
     streambewi::ota::set_available(ota::configured());
     // `Booting` shows from here. A fatal startup error below keeps it on (see `boot_result`).
     streambewi::status::init();
@@ -305,23 +322,31 @@ async fn product(p: Resources, spawner: Spawner) {
         boot_result(store.format().await, &mut uart, "STREAMBEWI:CONFIG-INIT");
     }
     boot_result(store.mount().await, &mut uart, "STREAMBEWI:CONFIG-MOUNT");
-    // The OTA boot gate (#3), as in `examples/firmware/ota-system`: which slot runs and in what state, the
-    // probation of a candidate, its confirmation or its rollback. Before anything else of the product starts.
-    let ota_space = boot_result(
-        BootPolicy::claim_ota(store.backend()),
-        &mut uart,
-        "STREAMBEWI:OTA-CLAIM",
-    );
+    // A/B only: neither `otadata` nor the OTA metadata is read under BootBeWI. The `ota` space stays in
+    // the manifest (`SPACES`), so that the existing `config` region mounts unchanged.
+    #[cfg(not(feature = "loader-bootbewi"))]
+    let (ota_space, system) = {
+        // The OTA boot gate (#3), as in `examples/firmware/ota-system`: which slot runs and in what state, the
+        // probation of a candidate, its confirmation or its rollback. Before anything else of the product starts.
+        let ota_space = boot_result(
+            BootPolicy::claim_ota(store.backend()),
+            &mut uart,
+            "STREAMBEWI:OTA-CLAIM",
+        );
+        let ota_store = ConfigSpaceMetadataStore(&ota_space);
+        let mut system = boot_result(
+            SystemBoot::discover(shared).await,
+            &mut uart,
+            "STREAMBEWI:OTA-DISCOVER",
+        );
+        // Out of line and boxed: the gate's frames are not those of the product task (`tools/stack_depth.py`).
+        let gate: core::pin::Pin<alloc::boxed::Box<dyn core::future::Future<Output = ()> + '_>> =
+            alloc::boxed::Box::pin(ota_gate(&mut system, shared, store.backend(), &ota_store));
+        gate.await;
+        (ota_space, system)
+    };
+    #[cfg(not(feature = "loader-bootbewi"))]
     let ota_store = ConfigSpaceMetadataStore(&ota_space);
-    let mut system = boot_result(
-        SystemBoot::discover(shared).await,
-        &mut uart,
-        "STREAMBEWI:OTA-DISCOVER",
-    );
-    // Out of line and boxed: the gate's frames are not those of the product task (`tools/stack_depth.py`).
-    let gate: core::pin::Pin<alloc::boxed::Box<dyn core::future::Future<Output = ()> + '_>> =
-        alloc::boxed::Box::pin(ota_gate(&mut system, shared, store.backend(), &ota_store));
-    gate.await;
     // The settings first: the status LED stays dark until the saved brightness is known, so that a LED saved
     // at 0 % does not light up while the rest of the configuration is read. Reading never fails and never
     // writes; whatever is wrong with the record, the default brightness applies.
@@ -371,8 +396,12 @@ async fn product(p: Resources, spawner: Spawner) {
     let mut serial = vec![(serial::Rx::Uart(rx), serial::Tx::Uart(tx))];
     // A maintenance start needs the saved Wi-Fi (the OTA is on the station network) and an image that can
     // serve it. Otherwise the request is dropped and the start is the normal one.
+    #[cfg(not(feature = "loader-bootbewi"))]
     let maintenance =
         maintenance_requested && boot.mode() == BootMode::MassStorage && ota::configured();
+    #[cfg(feature = "loader-bootbewi")]
+    let maintenance = false;
+    #[cfg(not(feature = "loader-bootbewi"))]
     if maintenance_requested && !maintenance {
         log::warn!(
             "maintenance: asked for, but no saved Wi-Fi or no OTA credentials in this image; normal start"
@@ -425,6 +454,7 @@ async fn product(p: Resources, spawner: Spawner) {
     let reset = move || {
         // The restart that `POST /api/maintenance` asked for is a maintenance start: the request is kept in
         // the RTC RAM (a power cut forgets it).
+        #[cfg(not(feature = "loader-bootbewi"))]
         if streambewi::ota::maintenance_pending() {
             keep_maintenance_request();
         }
@@ -449,6 +479,7 @@ async fn product(p: Resources, spawner: Spawner) {
         // The package version is what `esp_app_desc!` records in the image descriptor.
         version: env!("CARGO_PKG_VERSION").as_bytes(),
     };
+    #[cfg(not(feature = "loader-bootbewi"))]
     if maintenance {
         log::info!("maintenance: the OTA server alone (no stream, no disk, no local page)");
         let ota_store = &ota_store;
@@ -544,7 +575,11 @@ fn main() -> ! {
     let timer = TimerGroup::new(p.TIMG0);
     esp_rtos::start(timer.timer0, p.FROM_CPU_INTR0);
     // After the HAL and the RTOS timer reset TIMG0, before the partition discovery and the configuration.
+    // A/B only: this watchdog covers the probation, which BootBeWI does not have.
+    #[cfg(not(feature = "loader-bootbewi"))]
     iobewi_esp_watchdog::arm_ms(WATCHDOG_MS);
+    #[cfg(feature = "loader-bootbewi")]
+    log::info!("loader profile: BootBeWI (single APP, no A/B, no OTA)");
     let resources = Resources {
         flash: p.FLASH,
         wifi: p.WIFI,

@@ -13,6 +13,14 @@ on:
           - board-devkitc-1
           - board-devkitc-1-v1-1
           - board-s3-zero
+      loader:
+        description: Second stage (ab = historical A/B OTA, bootbewi = precompiled BootBeWI, segments only)
+        type: choice
+        required: true
+        default: ab
+        options:
+          - ab
+          - bootbewi
       profile:
         description: Firmware profile
         type: choice
@@ -51,6 +59,7 @@ jobs:
         env:
           BOARD: ${{ inputs.board }}
           PROFILE: ${{ inputs.profile }}
+          LOADER: ${{ inputs.loader }}
         run: |
           set -euo pipefail
           case "$BOARD" in
@@ -63,10 +72,15 @@ jobs:
             usb-debug|qual) FEATURES="${FEATURES:+$FEATURES,}$PROFILE" ;;
             *) echo "Unsupported profile" >&2; exit 1 ;;
           esac
+          case "$LOADER" in
+            ab) ;;
+            bootbewi) FEATURES="${FEATURES:+$FEATURES,}loader-bootbewi" ;;
+            *) echo "Unsupported loader" >&2; exit 1 ;;
+          esac
           export FEATURES
           scripts/build-image.sh firmware-out
       - uses: actions/upload-artifact@v4
         with:
-          name: streambewi-esp32s3-${{ inputs.board }}-${{ inputs.profile }}
+          name: streambewi-esp32s3-${{ inputs.board }}-${{ inputs.profile }}-${{ inputs.loader }}
           path: firmware-out/
           if-no-files-found: error
