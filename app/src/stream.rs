@@ -213,44 +213,49 @@ impl SharedStream {
         self.inner.lock(|cell| cell.borrow().writable())
     }
 
-    /// A held-session USB recovery must be able to write a complete fresh prebuffer
-    /// without depending on further reads from the disconnected host.
+    /// Fresh data a new session or a returning disk waits for: `Window::prebuffer`.
+    pub(crate) fn prebuffer(&self) -> u64 {
+        self.inner.lock(|cell| cell.borrow().prebuffer())
+    }
+
+    /// A held-session USB recovery must have room for a complete fresh prebuffer within the byte
+    /// lead, without depending on further reads from the disconnected host. Short frames can stop
+    /// the producer earlier, at its frame limit: the recovery then ends with what the window holds.
     pub(crate) fn recovery_start(&self) -> Option<u64> {
         self.inner.lock(|cell| {
             let stream = cell.borrow();
-            (stream.writable() as u64
-                >= PREBUFFER_BYTES + FRAME_LOOKAHEAD as u64 + MAX_FRAME_LEN as u64)
+            (stream.lead_room()
+                >= stream.prebuffer() + FRAME_LOOKAHEAD as u64 + MAX_FRAME_LEN as u64)
                 .then(|| stream.written())
         })
     }
 
+    /// Hand `filler(fill)` frames until `written()` reaches `end`.
     #[cfg(test)]
-    pub(crate) fn push(&self, input: &[u8]) -> usize {
-        let pushed = self.inner.lock(|cell| cell.borrow_mut().push(input));
-        if pushed > 0 {
-            self.note_producer_activity();
+    pub(crate) fn fill_frames(&self, end: u64, fill: u8) {
+        let frame = crate::stream_policy::test_frames::filler(fill);
+        let info = crate::stream_policy::test_frames::info(&frame);
+        while self.progress().0 < end {
+            assert!(self.push_frame(&frame, info));
         }
-        pushed
+    }
+
+    /// Hand `filler(fill)` frames while the producer may, as the producer does.
+    #[cfg(test)]
+    pub(crate) fn fill_to_capacity(&self, fill: u8) {
+        let frame = crate::stream_policy::test_frames::filler(fill);
+        let info = crate::stream_policy::test_frames::info(&frame);
+        while self.writable() > 0 {
+            assert!(self.push_frame(&frame, info));
+        }
     }
 
     fn push_frame(&self, frame: &[u8], info: FrameInfo) -> bool {
-        let accepted = self.inner.lock(|cell| {
-            let mut stream = cell.borrow_mut();
-            let position = stream.written();
-            if !stream.try_push_exact(frame) {
-                return false;
-            }
-            self.resume.lock(|resume| {
-                resume
-                    .borrow_mut()
-                    .record_frame(position, info.main_data_begin == 0);
-            });
-            true
-        });
-        if accepted {
-            self.note_producer_activity();
-        }
-        accepted
+        let published = self
+            .inner
+            .lock(|cell| cell.borrow_mut().push_frame(frame, info));
+        self.note_producer_activity();
+        published
     }
 
     fn note_producer_activity(&self) {
@@ -305,18 +310,20 @@ impl SharedStream {
         self.generation.load(Ordering::Acquire)
     }
 
-    /// Start a new station: the old consumer session ends, nothing is held across it, and the producer
-    /// counts as not having delivered yet. The window itself needs no clearing: positions are absolute
-    /// and the caller waits for `PREBUFFER_BYTES` written past the returned position, so the next
-    /// session (`begin_session`: 64 KiB behind the live edge) starts inside the new station's data.
+    /// Start a new station: the old consumer session ends, nothing is held across it, the previous
+    /// station's frames leave the window, and the producer counts as not having delivered yet. Positions
+    /// are absolute and the caller waits for `PREBUFFER_BYTES` written past the returned position, so the
+    /// next session (`begin_session`: 64 KiB behind the live edge) starts inside the new station's data.
     /// Returns the live position at the change.
     pub(crate) fn begin_station_change(&self) -> u64 {
         self.hold.store(false, Ordering::Release);
         self.generation.fetch_add(1, Ordering::AcqRel);
         self.inner.lock(|cell| {
-            cell.borrow_mut().end_session();
+            let mut window = cell.borrow_mut();
+            window.end_session();
+            window.discontinuity();
             self.resume
-                .lock(|resume| resume.borrow_mut().clear_origins());
+                .lock(|resume| resume.borrow_mut().clear_origin());
         });
         self.last_push.lock(|last| last.set(0));
         self.progress().0
@@ -452,7 +459,7 @@ where
         let url = active_url().await;
         let attach = async {
             if let (Some(link), Some((since, live))) = (link, pending_attach) {
-                while stream.progress().0 < live + PREBUFFER_BYTES {
+                while stream.progress().0 < live + stream.prebuffer() {
                     Timer::after(Duration::from_millis(100)).await;
                 }
                 Timer::at(since + SWITCH_DETACH).await;
@@ -659,7 +666,7 @@ where
     for<'a> <K::Connection<'a> as ErrorType>::Error: core::fmt::Display,
 {
     let scheme = if target.tls { "tls" } else { "tcp" };
-    let mut rx = alloc::vec![0u8; 4096];
+    let mut rx = alloc::vec![0u8; 16384];
     let mut tx = alloc::vec![0u8; 2048];
     let mut head_buf = alloc::vec![0u8; HEAD_BYTES];
 
@@ -985,7 +992,7 @@ where
     let _ = pump_with_limits(stream, body, CONSUMER_IDLE_LIMIT, READ_TIMEOUT).await;
 }
 
-async fn pump_with_limits<R: embedded_io_async::Read>(
+pub(crate) async fn pump_with_limits<R: embedded_io_async::Read>(
     stream: &'static SharedStream,
     body: &mut R,
     idle_limit: Duration,
@@ -1018,7 +1025,7 @@ where
             log::info!("stream: consumer active, discarded={} bytes", discarded);
             discarded = 0;
         }
-        if !draining && !stream.wait_for_room(FRAME_LOOKAHEAD + 1, idle_limit).await {
+        if !draining && !stream.wait_for_room(1, idle_limit).await {
             draining = true;
             log::info!("stream: consumer inactive, draining HTTP body");
         }
@@ -1026,10 +1033,7 @@ where
         let want = if draining {
             buf.len()
         } else {
-            stream
-                .writable()
-                .saturating_sub(FRAME_LOOKAHEAD)
-                .min(buf.len())
+            stream.writable().min(buf.len())
         };
         if want == 0 {
             continue;
@@ -1078,7 +1082,7 @@ where
                 let (written, consumed) = stream.progress();
                 if !ready {
                     delivered += pushed as u64;
-                    if delivered >= PREBUFFER_BYTES {
+                    if delivered >= stream.prebuffer() {
                         ready = true;
                         crate::status::stream_ready();
                         log::info!("stream: fresh prebuffer accepted, ready");
@@ -1163,6 +1167,7 @@ pub(crate) async fn feed_test_mp3(stream: &'static SharedStream, frames: usize, 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::stream_policy::test_frames::{FRAME, filler_sector};
     use core::convert::Infallible;
     use embedded_io_async::{ErrorType, Read};
 
@@ -1252,16 +1257,14 @@ mod tests {
     #[test]
     fn a_station_change_ends_the_session_and_drops_the_hold() {
         let stream: &'static SharedStream = Box::leak(Box::new(SharedStream::new()));
-        let data = [0x55u8; 1024];
-        for _ in 0..80 {
-            stream.push(&data);
-        }
+        stream.fill_frames(80 * 1024, 0x55);
+        let written = stream.progress().0;
         let mut source = SharedStreamSource::new(stream);
         source.begin_session();
         stream.hold_session();
         let before = stream.generation();
         let live = stream.begin_station_change();
-        assert_eq!(live, 80 * 1024);
+        assert_eq!(live, written);
         assert_eq!(stream.generation(), before + 1);
         assert!(stream.inner.lock(|c| c.borrow().session().is_none()));
         // The next enumeration starts a fresh session instead of keeping the old one.
@@ -1275,13 +1278,10 @@ mod tests {
         // As in the producer loop: wait for room first, then read with the limit. The reader is behind for
         // much longer than the limit; the read that follows is still given its full limit and succeeds.
         let stream: &'static SharedStream = Box::leak(Box::new(SharedStream::new()));
-        let data = [0x55u8; 1024];
         let mut source = SharedStreamSource::new(stream);
-        for _ in 0..80 {
-            stream.push(&data);
-        }
+        stream.fill_frames(80 * 1024, 0x55);
         source.begin_session();
-        while stream.push(&data) > 0 {}
+        stream.fill_to_capacity(0x55);
         assert_eq!(stream.writable(), 0);
         let limit = Duration::from_millis(60);
         let (out, took) = run(async {
@@ -1295,7 +1295,7 @@ mod tests {
                 }
             };
             let producing = async {
-                assert!(stream.wait_for_room(1, CONSUMER_IDLE_LIMIT).await);
+                assert!(stream.wait_for_room(FRAME, CONSUMER_IDLE_LIMIT).await);
                 let mut buf = [0u8; 64];
                 read_bounded(
                     &mut Body::After(Duration::from_millis(20), 5),
@@ -1313,12 +1313,9 @@ mod tests {
     fn saturated() -> (&'static SharedStream, SharedStreamSource) {
         let stream = fresh();
         let mut source = SharedStreamSource::new(stream);
-        let data = [0x55; CHUNK_BYTES];
-        for _ in 0..40 {
-            assert_eq!(stream.push(&data), data.len());
-        }
+        stream.fill_frames(40 * CHUNK_BYTES as u64, 0x55);
         source.begin_session();
-        while stream.push(&data) > 0 {}
+        stream.fill_to_capacity(0x55);
         assert_eq!(stream.writable(), 0);
         (stream, source)
     }
@@ -1344,9 +1341,9 @@ mod tests {
         assert_eq!(stream.progress(), before);
         let mut sector = [0; SECTOR_SIZE];
         assert_eq!(source.read_file_sector(0, &mut sector), ReadStatus::Ready);
-        assert_eq!(sector, [0x55; SECTOR_SIZE]);
+        assert_eq!(sector, filler_sector(0, 0x55));
         assert_eq!(source.read_file_sector(0, &mut sector), ReadStatus::Ready);
-        assert_eq!(sector, [0x55; SECTOR_SIZE]);
+        assert_eq!(sector, filler_sector(0, 0x55));
     }
 
     #[test]
@@ -1421,9 +1418,12 @@ mod tests {
         ));
         assert_eq!(stop, Some(ReadStop::Closed));
         assert_eq!(body.reads, 3);
+        // The resumed reads start at the session origin: the first frame boundary after the base.
+        let base = stream.inner.lock(|c| c.borrow().session().unwrap().base);
+        let origin = base.next_multiple_of(FRAME as u64);
         assert_eq!(
             stream.progress(),
-            (before.0 + 768, before.1 + 8 * SECTOR_SIZE as u64)
+            (before.0 + 768, origin + 8 * SECTOR_SIZE as u64)
         );
     }
 
@@ -1450,7 +1450,7 @@ mod tests {
                             self.source.read_file_sector(index, &mut sector),
                             ReadStatus::Ready
                         );
-                        assert_eq!(sector, [0x55; SECTOR_SIZE]);
+                        assert_eq!(sector, filler_sector(index as u64 * 512, 0x55));
                     }
                     buf[..388].fill(0x77);
                     buf[..4].copy_from_slice(&[0xff, 0xfb, 0x94, 0]);
@@ -1491,18 +1491,29 @@ mod tests {
         );
         let mut sector = [0; SECTOR_SIZE];
         assert_eq!(source.read_file_sector(0, &mut sector), ReadStatus::Ready);
-        assert_eq!(sector, [0x55; SECTOR_SIZE]);
-        let appended = ((written - base) / SECTOR_SIZE as u64) as u32;
-        assert_eq!(
-            source.read_file_sector(appended, &mut sector),
-            ReadStatus::Ready
-        );
-        let mut expected = [0x99; SECTOR_SIZE];
+        assert_eq!(sector, filler_sector(0, 0x55));
+        // The session origin is the first frame boundary after the base; the appended frames follow
+        // the last 0x55 frame in the session's file.
+        let origin = base.next_multiple_of(FRAME as u64);
+        let appended = written - origin;
+        // Whole sectors only: the sector holding the end of the appended frames is not ready yet.
+        let first = (appended / SECTOR_SIZE as u64) as u32;
+        let offset = (appended % SECTOR_SIZE as u64) as usize;
+        let mut got = alloc::vec::Vec::new();
+        let mut index = first;
+        while source.read_file_sector(index, &mut sector) == ReadStatus::Ready {
+            got.extend_from_slice(&sector);
+            index += 1;
+        }
+        assert_eq!(index, first + (offset + 768) as u32 / SECTOR_SIZE as u32);
+        assert!(got.len() > offset);
+        let mut expected = [0x99; 768];
         expected[..4].copy_from_slice(&[0xff, 0xfb, 0x94, 0]);
         expected[4..6].fill(0);
         expected[384..388].copy_from_slice(&[0xff, 0xfb, 0x94, 0]);
         expected[388..390].fill(0);
-        assert_eq!(sector, expected);
+        let end = got.len().min(offset + 768);
+        assert_eq!(got[offset..end], expected[..end - offset]);
     }
 
     #[test]
@@ -2104,3 +2115,7 @@ mod tests {
 #[cfg(test)]
 #[path = "stream_save_tests.rs"]
 mod save_tests;
+
+#[cfg(test)]
+#[path = "stream_framing_tests.rs"]
+mod framing_tests;

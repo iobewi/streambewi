@@ -31,7 +31,7 @@ Terminology:
 
 | Concept | Meaning |
 |---|---|
-| Production position (written/live) | Absolute count of bytes accepted into the rolling window, not bytes received from HTTP |
+| Production position (written/live) | Absolute count of bytes published in the MP3 frame window, not bytes received from HTTP. A frame is published as soon as the producer confirms it |
 | Consumption position (read_end/consumed) | Highest successfully read absolute byte end in the current window session |
 | File origin and shift | Mapping from logical file offsets into the rolling window |
 | MSC connection | USB attachment and protocol lifecycle; not necessarily one logical file session |
@@ -45,9 +45,11 @@ stable retained bytes within a committed mapping and recovery of the audible ser
 ## Inactive consumer and head-only retry (#47)
 
 The network pump uses `iobewi-mp3-framer` for each HTTP body, including during drain.
-Only complete, structurally confirmed MP3 frames are inserted via `try_push_exact()`.
-It reserves room for the maximum buffered framer tail before each normal read; after two seconds
-without sufficient room (`CONSUMER_IDLE_LIMIT`) it consumes the body and discards whole frames.
+Only complete, structurally confirmed MP3 frames are handed to the window (`iobewi-mp3-stream`,
+`Mp3Stream<98304, 1024>`, `push_frame`): each is published at once, without a second confirmation, so
+a change of sample rate or version between HTTP bodies keeps the retained frames.
+It reads while the published lead is below the limit; after two seconds without room
+(`CONSUMER_IDLE_LIMIT`) it consumes the body and discards whole frames.
 The retained bytes and virtual offsets do not move during drain. On forward consumer progress,
 normal writes resume. A connection or station change drops the incomplete framer tail.
 Genuine EOF, body errors and read timeout remain visible during drain.
@@ -60,12 +62,41 @@ also resets this policy. Loss and reacquisition within a single input chunk cann
 through the current framer API; that limitation is accepted pending material evidence (R2).
 This is a best-effort decoder restart, not a decoding guarantee.
 
-A sparse, bounded index records accepted frame starts (one candidate per 1 KiB bucket, 128 buckets).
-New logical sessions choose a known frame boundary within 4 KiB ahead of the default retained
-origin, preferring a zero-reservoir candidate. If no candidate is available the original byte origin
-is used. The positive displacement is fixed throughout the session, including repeated reads and
-remembered-offset handling. Station change invalidates the index. Existing head retry recognition
+New logical sessions choose a retained frame boundary within 4 KiB ahead of the default retained
+origin, preferring a zero-reservoir frame, from the window's own frame index. If no frame starts there
+the original byte origin is used. The positive displacement is fixed throughout the session, including
+repeated reads and remembered-offset handling. A station change is a discontinuity of the window: the
+previous station's frames expire. `Mp3Stream::select_origin` is not used for this: it does not bound
+the distance to an independent frame, so it would move session origins. Existing head retry recognition
 and expired-sector reopening remain in effect. No extra audio cache or USB detach is introduced.
+
+**Retained range.** The window's frame index (1,024 entries) can retain fewer than 96 KiB when frames
+are short: 24-byte MPEG-2 frames at 8 kbit/s fill it with 24 KiB. The session history (64 KiB, also the
+fresh prebuffer awaited before the disk is presented) then keeps its share of what is retained (2/3),
+so a new session never starts on bytes already gone. With MPEG-1 frames the byte capacity binds and it
+keeps its historical value.
+
+**Temporary producer lead.** The producer still waits for the consumer: the window wrapper keeps the
+previous window's lead limit over the session's read end, so that the storage migration changes the
+storage only. The limit applies to published bytes, as the file source's reachability rule does: the
+producer reads the HTTP body while the published lead is below the limit, and every confirmed frame it
+then holds is admitted, so every sector the file source waits for is produced (the previous read
+reservation stopped production about 1.4 KiB short of what was judged reachable). The window itself
+never waits. The gate is marked `TEMPORARY` in `stream_policy.rs` and goes with the step that makes the
+producer independent of the consumer.
+
+The lead is also bounded in frames, so that frame sizes falling in a VBR stream cannot expire unread
+bytes: at most 853 frames (`LEAD_FRAMES`, 5/6 of the index, as 80 KiB is of 96 KiB) start at or past
+the read end, whether or not the index is full. A producer read is sized so that it cannot publish
+more frames than remain: at most the remaining frames times the shortest Layer III frame at the
+current version and sample rate (96 bytes at 48 kHz, 24 bytes at 24 kHz). The producer's framer keeps
+less than one frame and a header, so a read of `n` bytes publishes at most `ceil(n / shortest)` frames;
+a read that changes the format publishes at most 86 (2 KiB at 24 bytes), and one that loses
+synchronization at most 60 more from the framer's tail. The unread frames stay below 1,024 and only
+frames already read leave the index. The file source treats as reachable the lead the producer is sure
+to publish (`lead_limit()`): 80 KiB, or 853 frames of the shortest length if less (81,888 bytes at
+48 kHz, 20,472 at 24 kHz), and at least what is already published. The producer stops only at one of the
+two limits, so every sector judged reachable is produced.
 
 Audible first-PLAY recovery, including STOP and HTTPS PAUSE, remains to be qualified; neither
 structural framing nor the bounded reservoir policy proves audio decoding.
@@ -82,8 +113,13 @@ This is a bounded-memory recovery opportunity, not a guarantee that a reader acc
 No USB detach is requested by either policy. The existing starvation recovery is only eligible when
 the held session has enough free space for the complete recovery prebuffer; a far-ahead pending
 read against a full window must not initiate an unrecoverable disconnect. The capacity guard
-reserves 65,536 + 1,444 + 1,441 bytes. A host test exercises the real framed producer and link
-supervisor at this boundary, without consumer progress during the detach.
+reserves the prebuffer (65,536 bytes, or its share of a shorter retention) + 1,444 + 1,441 bytes of
+byte lead. A host test exercises the real framed producer and link
+supervisor at this boundary, without consumer progress during the detach. While the disk is off the
+bus, the awaited prebuffer follows the retention as frames arrive, and the wait also ends when the
+producer reaches its lead limit: nothing read moves that limit during the detach, so shorter frames
+that stop the producer at 853 frames bring the disk back with what the window holds instead of
+keeping it off the bus.
 
 For qualification (R5), a newly connected HTTP body may remain Connected but not Ready during
 STOP/PAUSE while accepted bytes are below 64 KiB. After PLAY, verify the `fresh prebuffer accepted,

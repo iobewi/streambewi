@@ -1,19 +1,29 @@
 //! StreamBeWI product policy on top of the IOBEWI USB radio framework: the 1 GiB virtual
 //! `RADIO.MP3` geometry, the live-stream window and the far-ahead probe policy. FAT layout,
-//! rolling window and USB MSC themselves live in `iobewi-fat16`, `iobewi-rolling-stream` and
-//! `iobewi-usb-msc`.
+//! MP3 frame window and USB MSC themselves live in `iobewi-fat16`, `iobewi-mp3-stream` (over
+//! `iobewi-rolling-stream`) and `iobewi-usb-msc`.
 
 pub use iobewi_fat16::{Fat16Config, Geometry};
 use iobewi_fat16::{FileSource, ReadStatus, SECTOR_SIZE};
-use iobewi_rolling_stream::{ReadStatus as WindowStatus, RollingStream};
+use iobewi_mp3_stream::{FrameInfo, Mp3Stream, ReadStatus as WindowStatus};
 
 /// Rolling window capacity in RAM.
 pub const RING_CAPACITY: usize = 96 * 1024;
+/// Frame index of the window. No MPEG-1 Layer III frame at 32, 44.1 or 48 kHz is shorter than
+/// 96 bytes: with `RING_CAPACITY / 96` entries the index never expires a frame that the byte
+/// capacity would keep (`iobewi-mp3-stream`, "Sizing the index").
+pub const RING_INDEX: usize = RING_CAPACITY / 96;
 /// History kept behind a new USB session's origin, and the amount buffered before the USB
 /// disk is presented.
 pub const PREBUFFER_BYTES: u64 = 64 * 1024;
 /// Producer lead over the consumer (backpressure).
 pub const MAX_LEAD_BYTES: u64 = 80 * 1024;
+/// TEMPORARY, with the producer lead gate: frames the producer may publish past what the session
+/// has read, the share of the index that `MAX_LEAD_BYTES` is of `RING_CAPACITY` (853 of 1024). The
+/// unread frames never fill the index, so short frames cannot expire them.
+pub const LEAD_FRAMES: usize = RING_INDEX * MAX_LEAD_BYTES as usize / RING_CAPACITY;
+/// Shortest Layer III frame of any MPEG version (8 kbit/s, 24 kHz: `iobewi_mp3_framer::MIN_FRAME_LEN`).
+const SHORTEST_FRAME: u64 = 24;
 
 /// A read starting more than this many bytes past the live edge of the stream is answered at
 /// once with zeroes instead of waiting. The Metronic reads just behind the live edge; hosts such
@@ -32,15 +42,221 @@ pub const FAT16_CONFIG: Fat16Config = Fat16Config {
     volume_serial: 0x5241_4449, // "RADI"
 };
 
-pub type Stream = RollingStream<RING_CAPACITY>;
+pub type Stream = Window;
 
 pub const fn new_stream() -> Stream {
-    RollingStream::new(PREBUFFER_BYTES, MAX_LEAD_BYTES)
+    Window::new()
+}
+
+/// Consumer origin and highest absolute byte position served to the session.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Session {
+    pub base: u64,
+    pub read_end: u64,
+}
+
+/// The product's live window: complete MP3 frames in `iobewi-mp3-stream`, and the single MSC
+/// session that reads them.
+///
+/// The frame index can retain fewer bytes than `RING_CAPACITY` when frames are short (an MPEG-2
+/// Layer III frame can be 24 bytes). The session history (`PREBUFFER_BYTES`) keeps its share of what
+/// the window actually retains, so that a new session never starts on bytes already gone. The
+/// producer lead is bounded in bytes and in frames (`LEAD_FRAMES`), so that unread frames never
+/// expire while the host waits, whatever the frame sizes do.
+pub struct Window {
+    frames: Mp3Stream<RING_CAPACITY, RING_INDEX>,
+    session: Option<Session>,
+    /// Shortest Layer III frame at the MPEG version and sample rate of the latest frame.
+    shortest: u64,
+}
+
+impl Window {
+    pub const fn new() -> Self {
+        assert!(PREBUFFER_BYTES <= MAX_LEAD_BYTES && MAX_LEAD_BYTES <= RING_CAPACITY as u64);
+        Self {
+            frames: Mp3Stream::new(),
+            session: None,
+            shortest: SHORTEST_FRAME,
+        }
+    }
+
+    /// Exclusive end of the published frames.
+    pub fn written(&self) -> u64 {
+        self.frames.written()
+    }
+
+    pub fn session(&self) -> Option<Session> {
+        self.session
+    }
+
+    /// Bytes the window retains: `RING_CAPACITY`, or what the frames span once the index is full.
+    fn retained(&self) -> u64 {
+        let mut frames = self.frames.frames();
+        let Some(oldest) = frames.next() else {
+            return RING_CAPACITY as u64;
+        };
+        if frames.count() + 1 < RING_INDEX {
+            return RING_CAPACITY as u64;
+        }
+        (self.written() - oldest.position).min(RING_CAPACITY as u64)
+    }
+
+    /// `share` of the retained bytes, as `share` is of `RING_CAPACITY`.
+    fn share(&self, share: u64) -> u64 {
+        share.min(self.retained() * share / RING_CAPACITY as u64)
+    }
+
+    /// History behind the live edge where a session starts: `PREBUFFER_BYTES`, or its share of a
+    /// shorter retention. Also the fresh data awaited before the disk is presented.
+    pub fn prebuffer(&self) -> u64 {
+        self.share(PREBUFFER_BYTES)
+    }
+
+    /// Published bytes past what the session has read.
+    fn lead(&self) -> u64 {
+        self.session
+            .map_or(0, |s| self.written().saturating_sub(s.read_end))
+    }
+
+    /// How far past what the session has read the producer is sure to publish: `MAX_LEAD_BYTES`,
+    /// or `LEAD_FRAMES` frames of the shortest length at the current MPEG version and sample rate,
+    /// and at least what is already published.
+    pub fn lead_limit(&self) -> u64 {
+        MAX_LEAD_BYTES
+            .min(LEAD_FRAMES as u64 * self.shortest)
+            .max(self.lead())
+    }
+
+    /// Bytes the producer may still publish before its lead reaches `MAX_LEAD_BYTES`; `RING_CAPACITY`
+    /// without a session.
+    pub fn lead_room(&self) -> u64 {
+        self.session.map_or(RING_CAPACITY as u64, |_| {
+            MAX_LEAD_BYTES.saturating_sub(self.lead())
+        })
+    }
+
+    /// Rebase offset zero `prebuffer()` behind the live edge, including after a disconnected interval.
+    pub fn begin_session(&mut self) -> Session {
+        let written = self.written();
+        let base = written - written.min(self.prebuffer());
+        let session = Session {
+            base,
+            read_end: base,
+        };
+        self.session = Some(session);
+        session
+    }
+
+    pub fn end_session(&mut self) -> Option<Session> {
+        self.session.take()
+    }
+
+    /// TEMPORARY (storage migration): the producer lead over the session, as the previous window
+    /// enforced it, so that this step changes the storage only. It goes with the step that makes the
+    /// producer independent of the consumer; the window itself never waits.
+    ///
+    /// Bytes the producer may still read: while its published lead is below `MAX_LEAD_BYTES` and
+    /// fewer than `LEAD_FRAMES` frames start at or past `read_end`, and no more than the remaining
+    /// frames fill at the shortest length of the current version and sample rate. Frames it already
+    /// holds are always admitted, so the producer stops only at one of the two limits and every
+    /// sector below `lead_limit()` is produced.
+    ///
+    /// The producer's framer keeps less than one frame and a header, so a read of `n` bytes publishes
+    /// at most `n.div_ceil(shortest)` frames while the format holds. A read that changes the format
+    /// publishes at most `n.div_ceil(SHORTEST_FRAME)` (86 for a 2 KiB read), and one that loses
+    /// synchronization at most 60 more, found in the framer's tail: the unread frames stay below
+    /// `LEAD_FRAMES + 146 < RING_INDEX`, so short frames never expire unread bytes. The published
+    /// bytes exceed `MAX_LEAD_BYTES` by less than the framer's tail. No session means the live edge
+    /// keeps moving.
+    pub fn writable(&self) -> usize {
+        let written = self.written();
+        let frames = self.session.map_or(u64::MAX, |s| {
+            let unread = self
+                .frames
+                .frames()
+                .filter(|f| f.position >= s.read_end)
+                .count();
+            LEAD_FRAMES.saturating_sub(unread) as u64 * self.shortest
+        });
+        self.lead_room()
+            .min(frames)
+            .min(RING_CAPACITY as u64)
+            .min(u64::MAX - written) as usize
+    }
+
+    /// Publish one frame the producer's framer confirmed. `false`: the frame does not match `info`
+    /// or exceeds the window, and nothing changed.
+    pub fn push_frame(&mut self, frame: &[u8], info: FrameInfo) -> bool {
+        let published = self.frames.push_frame(frame, info);
+        if published && info.sample_rate > 0 {
+            // Layer III at the lowest bit rate: MPEG-1 (32 kHz and up) 32 kbit/s, else 8 kbit/s.
+            let (factor, bitrate) = if info.sample_rate >= 32_000 {
+                (144, 32_000)
+            } else {
+                (72, 8_000)
+            };
+            self.shortest = factor * bitrate / u64::from(info.sample_rate);
+        }
+        published
+    }
+
+    /// A new station: the previous frames expire.
+    pub fn discontinuity(&mut self) {
+        self.frames.discontinuity();
+    }
+
+    /// Session-relative read. Unavailable reads fill output with zeroes and do not advance the lead.
+    /// Far-ahead probe policy is left to `StreamFile`.
+    pub fn read(&mut self, offset: u64, out: &mut [u8]) -> WindowStatus {
+        let Some(mut session) = self.session else {
+            out.fill(0);
+            return WindowStatus::Pending;
+        };
+        let Some(start) = session.base.checked_add(offset) else {
+            out.fill(0);
+            return WindowStatus::Pending;
+        };
+        let status = self.frames.read_at(start, out);
+        if status == WindowStatus::Ready {
+            session.read_end = session.read_end.max(start + out.len() as u64);
+            self.session = Some(session);
+        }
+        status
+    }
+
+    /// Distance from `base` to the session origin: the first retained frame with no backward
+    /// reservoir reference at most 4 KiB ahead of `base`; otherwise the first frame boundary there;
+    /// otherwise `base` itself.
+    ///
+    /// The policy of the previous sparse origin table, now applied to the window's own frame index.
+    /// `Mp3Stream::select_origin` is not used: it picks the nearest eligible frame on either side of
+    /// its target and does not bound the distance of an independent frame, which would change where
+    /// sessions start.
+    fn origin_after(&self, base: u64) -> u64 {
+        let mut first = None;
+        for frame in self
+            .frames
+            .frames()
+            .filter(|f| f.position >= base && f.position - base <= 4096)
+        {
+            if frame.main_data_begin == 0 {
+                return frame.position - base;
+            }
+            first.get_or_insert(frame.position - base);
+        }
+        first.unwrap_or(0)
+    }
+}
+
+impl Default for Window {
+    fn default() -> Self {
+        Self::new()
+    }
 }
 
 /// True once enough data is buffered to present the USB disk.
 pub fn is_ready(stream: &Stream) -> bool {
-    stream.written() >= PREBUFFER_BYTES
+    stream.written() >= stream.prebuffer()
 }
 
 /// `(written, consumed)` absolute positions, for progress logs.
@@ -60,55 +276,6 @@ pub const HEAD_SECTORS: u32 = 8;
 /// Last sectors of the file (1 MiB): where Windows probes the tail. Never a resume.
 pub const TAIL_GUARD_SECTORS: u32 = 2048;
 
-/// Sparse frame origins: one candidate per 1 KiB of accepted stream bytes.
-const ORIGIN_BUCKET: u64 = 1024;
-const ORIGIN_SLOTS: usize = 128;
-const NO_ORIGIN: u64 = u64::MAX;
-
-struct FrameOrigins {
-    positions: [u64; ORIGIN_SLOTS],
-    independent: [bool; ORIGIN_SLOTS],
-}
-
-impl FrameOrigins {
-    const fn new() -> Self {
-        Self {
-            positions: [NO_ORIGIN; ORIGIN_SLOTS],
-            independent: [false; ORIGIN_SLOTS],
-        }
-    }
-
-    fn record(&mut self, position: u64, independent: bool) {
-        let bucket = position / ORIGIN_BUCKET;
-        let slot = (bucket % ORIGIN_SLOTS as u64) as usize;
-        let old = self.positions[slot];
-        if old == NO_ORIGIN
-            || old / ORIGIN_BUCKET != bucket
-            || independent && !self.independent[slot]
-        {
-            self.positions[slot] = position;
-            self.independent[slot] = independent;
-        }
-    }
-
-    // Search only ahead of the default origin, at most 4 KiB. Prefer a frame
-    // with no backward reservoir reference; otherwise use the first boundary.
-    fn choose(&self, base: u64, written: u64) -> u64 {
-        let mut first = None;
-        let mut independent = None;
-        for (&position, &safe) in self.positions.iter().zip(&self.independent) {
-            if position < base || position >= written || position - base > 4096 {
-                continue;
-            }
-            first = Some(first.map_or(position, |old: u64| old.min(position)));
-            if safe {
-                independent = Some(independent.map_or(position, |old: u64| old.min(position)));
-            }
-        }
-        independent.or(first).unwrap_or(base) - base
-    }
-}
-
 /// What a host that resumes at a remembered file offset needs (#31), and the counters that tell what happened.
 ///
 /// A live stream cannot serve a position that lies in its future, and a position that lies in its past is gone.
@@ -119,8 +286,8 @@ impl FrameOrigins {
 ///
 /// - **New session**: `begin_session` of the file (MSC connected, or the host reopening the file at sector 0).
 /// - **Trigger**: the first read of a sector `>= HEAD_SECTORS` in the session, if the stream *cannot reach it*:
-///   the producer may run at most `MAX_LEAD_BYTES` ahead of what the session has read (`read_end`), so a sector
-///   ending beyond `read_end + MAX_LEAD_BYTES` would stay `Pending` for as long as the host does not read, which
+///   the producer runs up to `lead_limit()` (`MAX_LEAD_BYTES`) ahead of what the session has read (`read_end`), so
+///   a sector ending beyond `read_end + lead_limit()` would stay `Pending` for as long as the host does not read, which
 ///   is for ever (the host resets the bus after about 3 s and asks again: #31). It is not in the last
 ///   `TAIL_GUARD_SECTORS` of the file.
 /// - **Not a resume** (no rebase): a first audio read the stream can reach, however close to the live edge: the
@@ -133,8 +300,7 @@ impl FrameOrigins {
 /// - **Later reads** use the same offset-to-stream mapping until the window moves past them (then `Expired`).
 pub struct Resume {
     enabled: bool,
-    origins: FrameOrigins,
-    /// Positive displacement from RollingStream's default base, fixed for the session.
+    /// Positive displacement from the session's default base, fixed for the session.
     origin_delta: u64,
     /// File offset (bytes) bound to the session origin; 0 when the session was not rebased.
     shift: u64,
@@ -150,7 +316,6 @@ impl Resume {
     pub const fn new(enabled: bool) -> Self {
         Self {
             enabled,
-            origins: FrameOrigins::new(),
             origin_delta: 0,
             shift: 0,
             committed: false,
@@ -166,23 +331,15 @@ impl Resume {
     pub fn shift(&self) -> u64 {
         self.shift
     }
-    pub(crate) fn record_frame(&mut self, position: u64, independent: bool) {
-        self.origins.record(position, independent);
-    }
-
-    pub(crate) fn clear_origins(&mut self) {
-        self.origins = FrameOrigins::new();
+    pub(crate) fn clear_origin(&mut self) {
         self.origin_delta = 0;
     }
 
-    fn new_session(&mut self, base: u64, written: u64) {
+    /// `origin_delta` is `Window::origin_after` the session base.
+    fn new_session(&mut self, origin_delta: u64) {
         self.shift = 0;
         self.committed = false;
-        self.origin_delta = if self.enabled {
-            self.origins.choose(base, written)
-        } else {
-            0
-        };
+        self.origin_delta = if self.enabled { origin_delta } else { 0 };
     }
 }
 
@@ -210,15 +367,21 @@ impl<'a> StreamFile<'a> {
         let origin_delta = self.resume.as_ref().map_or(0, |r| r.origin_delta);
         let consumed = session.read_end.saturating_sub(session.base + origin_delta);
         let head_bytes = u64::from(HEAD_SECTORS) * SECTOR_SIZE as u64;
-        let Some(resume) = self.resume.as_ref().filter(|r| r.enabled && r.shift == 0) else {
+        if !self
+            .resume
+            .as_ref()
+            .is_some_and(|r| r.enabled && r.shift == 0)
+        {
             return false;
-        };
+        }
         if consumed == 0 || consumed > head_bytes {
             return false;
         }
-        let written = self.stream.written();
-        let base = written.saturating_sub(PREBUFFER_BYTES);
-        let next = base + resume.origins.choose(base, written);
+        let base = self
+            .stream
+            .written()
+            .saturating_sub(self.stream.prebuffer());
+        let next = base + self.stream.origin_after(base);
         let current = session.base + origin_delta;
         if next.saturating_sub(current) < SECTOR_SIZE as u64 {
             return false;
@@ -240,7 +403,7 @@ impl FileSource for StreamFile<'_> {
     fn begin_session(&mut self) {
         let session = self.stream.begin_session();
         if let Some(r) = self.resume.as_deref_mut() {
-            r.new_session(session.base, self.stream.written());
+            r.new_session(self.stream.origin_after(session.base));
         }
     }
 
@@ -261,10 +424,10 @@ impl FileSource for StreamFile<'_> {
                     .saturating_add(r.origin_delta)
                     .saturating_add(offset)
                     .saturating_add(SECTOR_SIZE as u64);
-                let unreachable = end > session.read_end.saturating_add(MAX_LEAD_BYTES);
+                let unreachable = end > session.read_end.saturating_add(self.stream.lead_limit());
                 if unreachable && index < FILE_SECTORS - TAIL_GUARD_SECTORS {
                     let session = self.stream.begin_session();
-                    r.new_session(session.base, self.stream.written());
+                    r.new_session(self.stream.origin_after(session.base));
                     r.shift = offset;
                     r.rebases += 1;
                     r.last_index = index;
@@ -278,7 +441,7 @@ impl FileSource for StreamFile<'_> {
                     if index == 0 {
                         // The host reopened the file: the origin goes back to sector 0, as at an enumeration.
                         let session = self.stream.begin_session();
-                        r.new_session(session.base, self.stream.written());
+                        r.new_session(self.stream.origin_after(session.base));
                     } else {
                         out.fill(0);
                         return ReadStatus::Expired;
@@ -318,60 +481,168 @@ impl FileSource for StreamFile<'_> {
     }
 }
 
+/// Complete MP3 frames for tests: the window only holds confirmed frames.
+#[cfg(test)]
+pub(crate) mod test_frames {
+    use iobewi_fat16::SECTOR_SIZE;
+
+    /// MPEG-1 Layer III, 128 kbit/s, 48 kHz.
+    pub(crate) const FRAME: usize = 384;
+    pub(crate) const HEADER: [u8; 4] = [0xff, 0xfb, 0x94, 0];
+
+    /// Byte `i` of a frame filled with `fill` after its header and a zero `main_data_begin`.
+    fn filler_byte(i: usize, fill: u8) -> u8 {
+        match i {
+            0..4 => HEADER[i],
+            4 | 5 => 0,
+            _ => fill,
+        }
+    }
+
+    /// The `FrameInfo` the producer's framer gives `frame`.
+    pub(crate) fn info(frame: &[u8]) -> iobewi_mp3_stream::FrameInfo {
+        let mut framer = iobewi_mp3_framer::Framer::new();
+        let mut info = None;
+        framer.push(frame, |_, _| unreachable!());
+        framer.push(&frame[..4], |_, i| info = Some(i));
+        info.expect("a complete frame")
+    }
+
+    pub(crate) fn filler(fill: u8) -> [u8; FRAME] {
+        core::array::from_fn(|i| filler_byte(i, fill))
+    }
+
+    /// The sector at absolute position `p` of a stream of `filler(fill)` frames from position 0.
+    pub(crate) fn filler_sector(p: u64, fill: u8) -> [u8; SECTOR_SIZE] {
+        core::array::from_fn(|i| filler_byte(((p + i as u64) % FRAME as u64) as usize, fill))
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use iobewi_fat16::VirtualFat16;
 
+    /// Publish `frame` as the producer does.
+    fn push(s: &mut Stream, frame: &[u8]) {
+        assert!(s.push_frame(frame, test_frames::info(frame)));
+    }
+
+    // ---- test stream ----
+
+    /// Length of the test frames: MPEG-1 Layer III, 128 kbit/s, 48 kHz.
+    const FRAME: u64 = 384;
+
+    /// Byte `p` of the test stream: frames of `FRAME` bytes from position 0, with no backward reservoir
+    /// reference, whose other bytes say which 512-byte stream sector they are in.
+    fn fixture_byte(p: u64) -> u8 {
+        match p % FRAME {
+            0 => 0xff,
+            1 => 0xfb,
+            2 => 0x94,
+            3..=5 => 0,
+            _ => (p / 512) as u8 | 1,
+        }
+    }
+
+    /// The test stream from absolute position `p`.
+    fn sector_at(p: u64) -> [u8; SECTOR_SIZE] {
+        core::array::from_fn(|i| fixture_byte(p + i as u64))
+    }
+
+    /// Frame `k` of the test stream; `dependent` sets a nonzero `main_data_begin`.
+    fn test_frame(k: u64, dependent: bool) -> [u8; FRAME as usize] {
+        let mut frame: [u8; FRAME as usize] =
+            core::array::from_fn(|i| fixture_byte(k * FRAME + i as u64));
+        if dependent {
+            frame[4] = 1;
+        }
+        frame
+    }
+
+    /// Frames handed to the window so far: each is published at once.
+    fn handed(s: &Stream) -> u64 {
+        s.written() / FRAME
+    }
+
+    /// Hand frames until `written()` reaches `end`; `dependent(k)` chooses frame `k`'s reservoir.
+    fn fill_with(s: &mut Stream, end: u64, dependent: impl Fn(u64) -> bool) {
+        while s.written() < end {
+            let k = handed(s);
+            push(s, &test_frame(k, dependent(k)));
+        }
+    }
+
+    fn fill(s: &mut Stream, end: u64) {
+        fill_with(s, end, |_| false);
+    }
+
+    fn filled(n: u64) -> Stream {
+        let mut s = new_stream();
+        fill(&mut s, n);
+        s
+    }
+
+    /// The `written()` that `fill` reaches for `end`.
+    fn filled_end(end: u64) -> u64 {
+        end.div_ceil(FRAME) * FRAME
+    }
+
     #[test]
     fn origin_prefers_independent_boundary_and_never_changes_on_reread() {
-        let mut stream = tagged(80 * 1024);
+        let end = filled_end(80 * 1024);
+        let base = end - PREBUFFER_BYTES;
+        // The first frame after the default base depends on the reservoir; the next one does not.
+        let first_after = base.div_ceil(FRAME);
+        let mut stream = new_stream();
+        fill_with(&mut stream, end, |k| k == first_after);
         let mut resume = Resume::new(true);
-        let base = stream.written() - PREBUFFER_BYTES;
-        resume.record_frame(base + 123, false);
-        resume.record_frame(base + 700, true);
         let mut file = StreamFile::with_resume(&mut stream, &mut resume);
         file.begin_session();
-        assert_eq!(file.resume.as_ref().unwrap().origin_delta, 700);
+        let origin = (first_after + 1) * FRAME;
+        assert_eq!(file.resume.as_ref().unwrap().origin_delta, origin - base);
         let (status, first) = read(&mut file, 0);
         assert_eq!(status, ReadStatus::Ready);
-        assert_eq!(first[0], tag(base, 1));
+        assert_eq!(first, sector_at(origin));
         assert_eq!(read(&mut file, 0).1, first);
-        assert_eq!(file.stream.session().unwrap().read_end, base + 1212);
+        assert_eq!(file.stream.session().unwrap().read_end, origin + 512);
     }
 
     #[test]
     fn retry_requires_effective_progress_before_mutating_session() {
-        for advance in [0u64, 511, 512, 1024] {
-            let mut stream = tagged(80 * 1024);
+        // A new origin must lie at least one sector after the current one: two frames (768 bytes).
+        for advance in [0u64, 1, 2, 3] {
+            let end = filled_end(80 * 1024);
+            let base = end - PREBUFFER_BYTES;
+            // Initial effective origin: the only independent frame within 4 KiB of the default base.
+            let old = (base + 3072).div_ceil(FRAME);
+            let target = old + advance;
+            let independent = move |k: u64| k == old || k == target;
+            let mut stream = new_stream();
+            fill_with(&mut stream, end, |k| !independent(k));
             let mut resume = Resume::new(true);
-            let base = stream.written() - PREBUFFER_BYTES;
-            // Initial effective origin is three buckets ahead of the default base.
-            let old = base + 3072;
-            resume.record_frame(old, true);
             let mut file = StreamFile::with_resume(&mut stream, &mut resume);
             file.begin_session();
+            assert_eq!(
+                base + file.resume.as_ref().unwrap().origin_delta,
+                old * FRAME
+            );
             let first = read(&mut file, 0).1;
             let session = file.stream.session().unwrap();
-            // Advance the conventional base beyond the old candidate.
-            let target = old + advance;
-            let count = (target - base) as usize;
-            assert_eq!(file.stream.push(&vec![0x91; count]), count);
-            if advance != 0 {
-                file.resume
-                    .as_deref_mut()
-                    .unwrap()
-                    .record_frame(target, true);
-            }
+            // Advance the conventional base so that the first frame after it is the target frame:
+            // `written - PREBUFFER_BYTES` falls 128 bytes past a frame boundary.
+            let live = (target - 1) * FRAME + 128 + PREBUFFER_BYTES;
+            fill_with(file.stream, live, |k| !independent(k));
+            assert_eq!(file.stream.written(), live);
             let before = file.stream.session();
             let delta = file.resume.as_ref().unwrap().origin_delta;
             let accepted = file.retry_head();
-            assert_eq!(accepted, advance >= 512, "advance={advance}");
+            assert_eq!(accepted, advance * FRAME >= 512, "advance={advance}");
             if accepted {
                 let next = file.stream.session().unwrap();
                 assert_eq!(
                     next.base + file.resume.as_ref().unwrap().origin_delta,
-                    target
+                    target * FRAME
                 );
                 assert_eq!(next.read_end, next.base);
             } else {
@@ -384,28 +655,21 @@ mod tests {
     }
 
     #[test]
-    fn sparse_index_wraps_and_station_clear_invalidates_candidates() {
-        let mut resume = Resume::new(true);
-        for bucket in 0..300u64 {
-            resume.record_frame(bucket * ORIGIN_BUCKET + 37, true);
-        }
-        let base = 250 * ORIGIN_BUCKET;
-        let written = 300 * ORIGIN_BUCKET;
-        assert_eq!(resume.origins.choose(base, written), 37);
-        assert_eq!(resume.origins.choose(40 * ORIGIN_BUCKET, written), 0);
-        resume.clear_origins();
-        assert_eq!(resume.origins.choose(base, written), 0);
-    }
-
-    #[test]
-    fn origin_fallback_is_bounded_and_ignores_expired_candidates() {
-        let mut origins = FrameOrigins::new();
-        origins.record(900, true);
-        origins.record(1200, false);
-        origins.record(7000, true);
-        assert_eq!(origins.choose(1000, 9000), 200);
-        assert_eq!(origins.choose(2000, 9000), 0);
-        assert_eq!(origins.choose(1000, 1100), 0);
+    fn origin_falls_back_within_4_kib_and_a_station_change_clears_candidates() {
+        // Frames 0..300; only frames 100 and 120 are independent.
+        let mut stream = new_stream();
+        fill_with(&mut stream, 300 * FRAME, |k| k != 100 && k != 120);
+        // An independent frame within 4 KiB wins over an earlier dependent boundary.
+        assert_eq!(stream.origin_after(95 * FRAME + 1), 5 * FRAME - 1);
+        assert_eq!(stream.origin_after(100 * FRAME), 0);
+        // None within 4 KiB: the first boundary after the base.
+        assert_eq!(stream.origin_after(101 * FRAME + 7), FRAME - 7);
+        // Independent frame 120 is 4,224 bytes after frame 109: out of reach, the next boundary wins.
+        assert_eq!(stream.origin_after(109 * FRAME), 0);
+        // Nothing past the live edge.
+        assert_eq!(stream.origin_after(stream.written()), 0);
+        stream.discontinuity();
+        assert_eq!(stream.origin_after(250 * FRAME + 1), 0);
     }
 
     #[test]
@@ -417,33 +681,124 @@ mod tests {
         assert_eq!(g.data_start_lba, 1 + 2 * 129 + 2);
     }
 
-    fn filled(n: usize) -> Stream {
-        let mut s = new_stream();
-        let data: [u8; 1024] = core::array::from_fn(|i| i as u8);
-        let mut left = n;
-        while left > 0 {
-            let k = left.min(1024);
-            assert_eq!(s.push(&data[..k]), k);
-            left -= k;
+    #[test]
+    fn the_published_lead_reaches_the_limit() {
+        let mut s = filled(70 * 1024);
+        let session = s.begin_session();
+        assert_eq!(
+            s.writable() as u64,
+            MAX_LEAD_BYTES - (s.written() - session.read_end)
+        );
+        // The producer reads while the published lead is below the limit, and every frame it then
+        // holds is admitted: the lead reaches the limit, by less than two frames beyond it.
+        while s.writable() > 0 {
+            let k = handed(&s);
+            push(&mut s, &test_frame(k, false));
         }
-        s
+        let lead = s.written() - session.read_end;
+        assert!(
+            (MAX_LEAD_BYTES..MAX_LEAD_BYTES + FRAME).contains(&lead),
+            "lead={lead}"
+        );
+        let k = handed(&s);
+        push(&mut s, &test_frame(k, false));
+        assert_eq!(s.writable(), 0);
+        // A new station: the previous frames expire, the lead stays measured on published bytes.
+        let written = s.written();
+        s.discontinuity();
+        assert_eq!(s.written(), written);
+        assert_eq!(s.origin_after(0), 0);
+    }
+
+    #[test]
+    fn a_short_frame_retention_scales_the_history_and_the_lead() {
+        // MPEG-2 Layer III, 8 kbit/s, 24 kHz, mono: 24-byte frames; the index holds 24 KiB.
+        let short: [u8; 24] = core::array::from_fn(|i| match i {
+            0 => 0xff,
+            1 => 0xf3,
+            2 => 0x14,
+            3 => 0xc0,
+            _ => 0,
+        });
+        let mut s = new_stream();
+        assert_eq!(s.prebuffer(), PREBUFFER_BYTES);
+        for _ in 0..2 * RING_INDEX {
+            push(&mut s, &short);
+        }
+        let retained = 24 * RING_INDEX as u64;
+        assert_eq!(s.retained(), retained);
+        assert_eq!(
+            s.prebuffer(),
+            retained * PREBUFFER_BYTES / RING_CAPACITY as u64
+        );
+        assert_eq!(s.lead_limit(), LEAD_FRAMES as u64 * 24);
+        let session = s.begin_session();
+        assert_eq!(session.base, s.written() - s.prebuffer());
+        // The session origin is a retained frame boundary within 4 KiB of the base.
+        let delta = s.origin_after(session.base);
+        assert!(delta < 24);
+        let mut out = [0u8; SECTOR_SIZE];
+        assert_eq!(s.read(delta, &mut out), WindowStatus::Ready);
+        assert_eq!(&out[..4], &short[..4]);
+    }
+
+    #[test]
+    fn the_lead_is_bounded_in_frames_and_reaches_its_limit() {
+        assert_eq!(LEAD_FRAMES, 853);
+        assert_eq!(SHORTEST_FRAME, iobewi_mp3_framer::MIN_FRAME_LEN as u64);
+        // 24-byte frames from the start: the producer stops at LEAD_FRAMES unread frames, before
+        // the index is full, and that is what the stream promises to reach.
+        let short: [u8; 24] = core::array::from_fn(|i| match i {
+            0 => 0xff,
+            1 => 0xf3,
+            2 => 0x14,
+            3 => 0xc0,
+            _ => 0,
+        });
+        let mut s = new_stream();
+        for _ in 0..100 {
+            push(&mut s, &short);
+        }
+        let session = s.begin_session();
+        while s.writable() > 0 {
+            let n = s.writable().div_ceil(24);
+            for _ in 0..n {
+                push(&mut s, &short);
+            }
+        }
+        let lead = s.written() - session.read_end;
+        assert_eq!(lead, LEAD_FRAMES as u64 * 24);
+        assert_eq!(s.lead_limit(), lead);
+        let mut out = [0u8; SECTOR_SIZE];
+        assert_eq!(s.read(0, &mut out), WindowStatus::Ready);
+        // MPEG-1: 853 of the shortest frames at 48 kHz, 96 bytes; the byte limit at 44.1 kHz.
+        let mut s = filled(70 * 1024);
+        s.begin_session();
+        assert_eq!(s.lead_limit(), LEAD_FRAMES as u64 * 96);
+        // 128 kbit/s at 44.1 kHz, 417 bytes.
+        push(&mut s, &[&[0xff, 0xfb, 0x90, 0][..], &[0; 413]].concat());
+        assert_eq!(s.lead_limit(), MAX_LEAD_BYTES);
     }
 
     #[test]
     fn readiness_follows_prebuffer() {
-        assert!(!is_ready(&filled(PREBUFFER_BYTES as usize - 1)));
-        assert!(is_ready(&filled(PREBUFFER_BYTES as usize)));
+        let mut s = new_stream();
+        fill(&mut s, PREBUFFER_BYTES - FRAME);
+        assert!(s.written() < PREBUFFER_BYTES);
+        assert!(!is_ready(&s));
+        fill(&mut s, PREBUFFER_BYTES);
+        assert!(is_ready(&s));
     }
 
     #[test]
     fn session_rebases_behind_live_edge() {
         let mut s = filled(80 * 1024);
+        let live = s.written();
         let mut file = StreamFile::new(&mut s);
         file.begin_session();
         let mut sector = [0u8; SECTOR_SIZE];
-        // base = live - 64 KiB = 16 KiB; byte 16 KiB of the stream is (16384 % 256)=0 pattern.
         assert_eq!(file.read_file_sector(0, &mut sector), ReadStatus::Ready);
-        assert_eq!(sector[1], 1);
+        assert_eq!(sector, sector_at(live - PREBUFFER_BYTES));
     }
 
     #[test]
@@ -468,15 +823,16 @@ mod tests {
         file.begin_session();
         let base = file.stream.session().unwrap().base;
         // A player consuming sequentially lets the live edge run far past the 96 KiB window.
-        let data: [u8; 1024] = core::array::from_fn(|i| (i as u8) | 1);
         let mut sector = [0u8; SECTOR_SIZE];
         let mut pos = 0u32;
         while file.stream.written() < base + 300 * 1024 {
             while file.read_file_sector(pos, &mut sector) == ReadStatus::Ready {
                 pos += 1;
             }
-            let n = file.stream.writable().min(1024);
-            file.stream.push(&data[..n]);
+            let k = handed(file.stream);
+            if file.stream.writable() > 0 {
+                push(file.stream, &test_frame(k, false));
+            }
         }
         // Any other expired sector is still answered as Expired (zeroes): no hidden rebase.
         assert_eq!(file.read_file_sector(5, &mut sector), ReadStatus::Expired);
@@ -484,8 +840,9 @@ mod tests {
         // Reopening the file (first sector) rebases on the live edge and serves valid data.
         sector.fill(0);
         assert_eq!(file.read_file_sector(0, &mut sector), ReadStatus::Ready);
-        assert!(sector.iter().all(|b| *b != 0));
-        assert!(file.stream.session().unwrap().base > base);
+        let rebased = file.stream.session().unwrap().base;
+        assert_eq!(sector, sector_at(rebased));
+        assert!(rebased > base);
         assert_eq!(file.read_file_sector(1, &mut sector), ReadStatus::Ready);
     }
 
@@ -508,17 +865,8 @@ mod tests {
 
     // ---- the resume policy (#31) ----
 
-    /// A stream whose byte at absolute position `p` is `(p / 512) as u8`: a sector read says where it came from.
-    fn tagged(n: usize) -> Stream {
-        let mut s = new_stream();
-        let mut pos = 0usize;
-        while pos < n {
-            let k = 1024.min(n - pos);
-            let chunk: Vec<u8> = (pos..pos + k).map(|p| (p / 512) as u8).collect();
-            assert_eq!(s.push(&chunk), k);
-            pos += k;
-        }
-        s
+    fn tagged(n: u64) -> Stream {
+        filled(n)
     }
 
     fn read(file: &mut StreamFile<'_>, index: u32) -> (ReadStatus, [u8; SECTOR_SIZE]) {
@@ -527,9 +875,14 @@ mod tests {
         (status, sector)
     }
 
-    /// The tag of the stream sector `index` of the file maps to, given the session base.
-    fn tag(base: u64, delta: u64) -> u8 {
-        ((base + delta * SECTOR_SIZE as u64) / 512) as u8
+    /// The session origin: its base plus the distance to the frame the resume policy chose.
+    fn origin_of(file: &StreamFile<'_>) -> u64 {
+        file.stream.session().unwrap().base + file.resume.as_ref().map_or(0, |r| r.origin_delta)
+    }
+
+    /// The stream sector the file sector `offset` sectors after the origin maps to.
+    fn tag(origin: u64, offset: u64) -> [u8; SECTOR_SIZE] {
+        sector_at(origin + offset * SECTOR_SIZE as u64)
     }
 
     #[test]
@@ -558,30 +911,33 @@ mod tests {
         let mut r = Resume::new(true);
         let mut file = StreamFile::with_resume(&mut s, &mut r);
         file.begin_session();
-        let base = file.stream.session().unwrap().base;
+        let base = origin_of(&file);
         // The header probe: sectors 0 to 4, served from the session origin as always.
         for i in 0..5 {
             let (status, sector) = read(&mut file, i);
             assert_eq!(status, ReadStatus::Ready);
-            assert_eq!(sector[0], tag(base, i as u64));
+            assert_eq!(sector, tag(base, i as u64));
         }
         // The remembered position, 800 KiB past the edge: the origin is bound to the live edge, real audio comes.
         let (status, sector) = read(&mut file, 1688);
         assert_eq!(status, ReadStatus::Ready);
-        let origin = file.stream.session().unwrap().base;
-        assert_eq!(origin, file.stream.written() - PREBUFFER_BYTES);
-        assert_eq!(sector[0], tag(origin, 0));
-        assert!(
-            sector.iter().all(|b| *b == sector[0]),
-            "a whole sector of the stream, not a mix"
+        assert_eq!(
+            file.stream.session().unwrap().base,
+            file.stream.written() - PREBUFFER_BYTES
+        );
+        let origin = origin_of(&file);
+        assert_eq!(
+            sector,
+            tag(origin, 0),
+            "a whole sector of the stream, from the origin"
         );
         // Following sectors are the following stream sectors; a re-read answers the same bytes.
         for i in 1..4 {
             let (status, sector) = read(&mut file, 1688 + i);
             assert_eq!(status, ReadStatus::Ready);
-            assert_eq!(sector[0], tag(origin, i as u64));
+            assert_eq!(sector, tag(origin, i as u64));
         }
-        assert_eq!(read(&mut file, 1688).1[0], tag(origin, 0));
+        assert_eq!(read(&mut file, 1688).1, tag(origin, 0));
         // At the live edge the player paces as usual.
         let to_edge = (PREBUFFER_BYTES / SECTOR_SIZE as u64) as u32;
         assert_eq!(read(&mut file, 1688 + to_edge).0, ReadStatus::Pending);
@@ -597,12 +953,12 @@ mod tests {
         let mut file = StreamFile::with_resume(&mut s, &mut r);
         file.begin_session();
         assert_eq!(read(&mut file, 1688).0, ReadStatus::Ready);
-        let origin = file.stream.session().unwrap().base;
+        let origin = origin_of(&file);
         // Sectors 1686..=1689 as one READ(10) would ask them: two before the origin, two after.
         assert_eq!(read(&mut file, 1686).0, ReadStatus::Expired);
         assert_eq!(read(&mut file, 1687).0, ReadStatus::Expired);
-        assert_eq!(read(&mut file, 1688).1[0], tag(origin, 0));
-        assert_eq!(read(&mut file, 1689).1[0], tag(origin, 1));
+        assert_eq!(read(&mut file, 1688).1, tag(origin, 0));
+        assert_eq!(read(&mut file, 1689).1, tag(origin, 1));
     }
 
     #[test]
@@ -618,13 +974,13 @@ mod tests {
         // Sector 0: the host reopened the file; the origin returns to sector 0, as at an enumeration.
         let (status, sector) = read(&mut file, 0);
         assert_eq!(status, ReadStatus::Ready);
-        let origin = file.stream.session().unwrap().base;
-        assert_eq!(sector[0], tag(origin, 0));
+        let origin = origin_of(&file);
+        assert_eq!(sector, tag(origin, 0));
         assert_eq!(
             file.stream.session().unwrap().base,
             file.stream.written() - PREBUFFER_BYTES
         );
-        assert_eq!(read(&mut file, 1).1[0], tag(origin, 1));
+        assert_eq!(read(&mut file, 1).1, tag(origin, 1));
         assert_eq!(r.shift(), 0);
     }
 
@@ -635,13 +991,13 @@ mod tests {
         let mut file = StreamFile::with_resume(&mut s, &mut r);
         file.begin_session();
         assert_eq!(read(&mut file, 1688).0, ReadStatus::Ready);
-        let origin = file.stream.session().unwrap().base;
+        let origin = origin_of(&file);
         // 400 sectors past the edge: waits; 2 MiB past: zeroes at once. Neither moves the origin.
         assert_eq!(read(&mut file, 1688 + 128 + 400).0, ReadStatus::Pending);
         let (status, sector) = read(&mut file, 1688 + 128 + 5000);
         assert_eq!(status, ReadStatus::Ready);
         assert!(sector.iter().all(|b| *b == 0));
-        assert_eq!(file.stream.session().unwrap().base, origin);
+        assert_eq!(origin_of(&file), origin);
         assert_eq!(r.rebases, 1);
     }
 
@@ -651,11 +1007,11 @@ mod tests {
         let mut r = Resume::new(true);
         let mut file = StreamFile::with_resume(&mut s, &mut r);
         file.begin_session();
-        let base = file.stream.session().unwrap().base;
+        let base = origin_of(&file);
         for i in 0..5 {
             assert_eq!(read(&mut file, i).0, ReadStatus::Ready);
         }
-        assert_eq!(read(&mut file, 8).1[0], tag(base, 8));
+        assert_eq!(read(&mut file, 8).1, tag(base, 8));
         // The origin is fixed by that read: a seek far ahead later waits, it does not rebase.
         assert_eq!(read(&mut file, 1688).0, ReadStatus::Pending);
         assert_eq!(r.rebases, 0);
@@ -700,11 +1056,11 @@ mod tests {
         assert_eq!(r.shift(), 3000 * 512);
     }
 
-    /// The sector a first audio read can still reach: the producer may run `MAX_LEAD_BYTES` past what was read.
+    /// The sector a first audio read can still reach: the producer runs `lead_limit()` past what was read.
     fn last_reachable_index(file: &StreamFile<'_>) -> u32 {
         let session = file.stream.session().unwrap();
-        let end = session.read_end + MAX_LEAD_BYTES;
-        ((end - session.base) / SECTOR_SIZE as u64) as u32 - 1
+        let end = session.read_end + file.stream.lead_limit();
+        ((end - origin_of(file)) / SECTOR_SIZE as u64) as u32 - 1
     }
 
     fn counts(file: &StreamFile<'_>) -> (u32, u32, u64) {
@@ -726,10 +1082,10 @@ mod tests {
         assert!(169 > last_reachable_index(&file));
         let (status, sector) = read(&mut file, 169);
         assert_eq!(status, ReadStatus::Ready);
-        let origin = file.stream.session().unwrap().base;
-        assert_eq!(sector[0], tag(origin, 0));
-        assert_eq!(read(&mut file, 170).1[0], tag(origin, 1));
-        assert_eq!(read(&mut file, 169).1[0], tag(origin, 0));
+        let origin = origin_of(&file);
+        assert_eq!(sector, tag(origin, 0));
+        assert_eq!(read(&mut file, 170).1, tag(origin, 1));
+        assert_eq!(read(&mut file, 169).1, tag(origin, 0));
         assert_eq!(counts(&file), (1, 0, 169 * 512));
         assert_eq!(file.resume.as_deref().unwrap().last_index, 169);
     }
@@ -743,18 +1099,17 @@ mod tests {
         for i in 0..4 {
             assert_eq!(read(&mut file, i).0, ReadStatus::Ready);
         }
-        let base = file.stream.session().unwrap().base;
+        let base = origin_of(&file);
         // 70 KiB: 6 KiB past the live edge, reachable (the lead is 80 KiB): the producer gets there.
         let index = 140;
         assert!(index <= last_reachable_index(&file));
         assert_eq!(read(&mut file, index).0, ReadStatus::Pending);
         assert_eq!(counts(&file).0, 0);
-        let data: [u8; 8192] =
-            core::array::from_fn(|i| ((file.stream.written() + i as u64) / 512) as u8);
-        assert!(file.stream.push(&data) > 0);
+        let more = file.stream.written() + 8192;
+        fill(file.stream, more);
         let (status, sector) = read(&mut file, index);
         assert_eq!(status, ReadStatus::Ready);
-        assert_eq!(sector[0], tag(base, index as u64));
+        assert_eq!(sector, tag(base, index as u64));
         assert_eq!(counts(&file), (0, 0, 0));
     }
 
@@ -780,10 +1135,10 @@ mod tests {
         let mut file = StreamFile::with_resume(&mut s, &mut r);
         file.begin_session();
         assert_eq!(read(&mut file, 169).0, ReadStatus::Ready);
-        let origin = file.stream.session().unwrap().base;
+        let origin = origin_of(&file);
         // 1 MiB further on: unreachable, but the origin is fixed for the session.
         assert_ne!(read(&mut file, 169 + 2048).0, ReadStatus::Expired);
-        assert_eq!(file.stream.session().unwrap().base, origin);
+        assert_eq!(origin_of(&file), origin);
         assert_eq!(counts(&file).0, 1);
     }
 
